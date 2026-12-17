@@ -17,8 +17,61 @@ function llmrToggleStudios(event) {
 }
 
 document.addEventListener('keydown', function(event) {
-  if (event.key === 'Escape' && document.getElementById('studiosPanel').style.display !== 'none') llmrToggleStudios();
+  if (event.key === 'Escape' && document.getElementById('studiosPanel').style.display !== 'none') {
+    llmrToggleStudios();
+    document.getElementById('nav-studios').focus();
+  }
 });
+
+// Reuse the desktop destinations so the two navigation layouts stay in sync.
+(function() {
+  var toggle = document.getElementById('ritaMobMenuBtn');
+  var drawer = document.getElementById('ritaMobMenu');
+  var studios = document.getElementById('nav-studios');
+  var mobile = window.matchMedia('(max-width: 980px)');
+  function setOpen(open) {
+    drawer.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  var gallery = document.createElement('button');
+  gallery.type = 'button';
+  gallery.textContent = studios.textContent;
+  gallery.setAttribute('aria-controls', 'studiosPanel');
+  gallery.onclick = function() {
+    setOpen(false);
+    llmrToggleStudios();
+    document.querySelector('#studiosPanel a').focus();
+  };
+  drawer.appendChild(gallery);
+  ['#nav-cli', '#nav-docs', '#ohAssets', '#ohMenu a[href="/settings"]', '.rita-site-link'].forEach(function(selector) {
+    var source = document.querySelector(selector);
+    var link = document.createElement('a');
+    link.href = source.href;
+    link.textContent = source.textContent.trim();
+    if (source.target) {
+      link.target = source.target;
+      link.rel = 'noopener';
+    }
+    drawer.appendChild(link);
+  });
+  toggle.onclick = function() {
+    if (studios.getAttribute('aria-expanded') === 'true') llmrToggleStudios();
+    setOpen(drawer.hidden);
+  };
+  document.addEventListener('click', function(event) {
+    if (!drawer.hidden && !toggle.contains(event.target) && !drawer.contains(event.target)) setOpen(false);
+  }, true);
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !drawer.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('focusin', function(event) {
+    if (!drawer.hidden && !drawer.contains(event.target) && event.target !== toggle) setOpen(false);
+  });
+  mobile.addEventListener('change', function() { setOpen(false); });
+})();
 
 // Image / Video / Audio switch in place on the create page; elsewhere they are ordinary links.
 function ohGo(event, kind) {

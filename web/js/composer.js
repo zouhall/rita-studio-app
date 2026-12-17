@@ -525,25 +525,24 @@ function renderSubtabRow(kind) {
     var card = document.querySelector("#stGenView .studio-card");
     if (cur && cur.type === "create") card.insertBefore(row, card.firstChild); else groupRow.parentNode.insertBefore(row, groupRow.nextSibling);
   }
-  var tabs = SUBTABS[kind].map(function(s, i) {
-    return {
-      s: s,
-      i: i
-    };
+  function choose(subtab) {
+    if (subtab.href) location.href = subtab.href;
+    else stSetSubtab(kind, subtab.id);
+  }
+  row.replaceChildren();
+  var picker = document.createElement("select");
+  picker.setAttribute("aria-label", "Image mode");
+  SUBTABS[kind].forEach(function(subtab) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = subtab.label;
+    if (subtab === cur) button.className = "active";
+    button.onclick = function() { choose(subtab); };
+    row.appendChild(button);
+    picker.add(new Option(subtab.label, subtab.id, false, subtab === cur));
   });
-  row.innerHTML = tabs.map(function(x) {
-    return '<button data-i="' + x.i + '" class="' + (x.s.id === ST.subtab ? "active" : "") + '">' + x.s.label + "</button>";
-  }).join("");
-  Array.prototype.forEach.call(row.querySelectorAll("button"), function(el) {
-    el.onclick = function() {
-      var s = SUBTABS[kind][Number(el.getAttribute("data-i"))];
-      if (s.href) {
-        location.href = s.href;
-        return;
-      }
-      stSetSubtab(kind, s.id);
-    };
-  });
+  picker.onchange = function() { choose(SUBTABS[kind][picker.selectedIndex]); };
+  row.appendChild(picker);
 }
 
 function stSetSubtab(kind, subtabId, hub) {
@@ -1622,9 +1621,11 @@ function stShowFlyout(rowEl) {
     };
   });
   var r = rowEl.getBoundingClientRect();
-  flyout.style.left = document.getElementById("stModelDD").getBoundingClientRect().right - 6 + "px";
-  flyout.style.top = r.top + "px";
   flyout.classList.add("open");
+  var menu = document.getElementById("stModelDD").getBoundingClientRect();
+  var width = flyout.offsetWidth;
+  var left = menu.right + width + 12 <= window.innerWidth ? menu.right : menu.left - width;
+  flyout.style.left = Math.max(12, left) + "px";
   var maxTop = window.innerHeight - flyout.offsetHeight - 8;
   flyout.style.top = Math.max(8, Math.min(r.top, maxTop)) + "px";
 }
@@ -3260,6 +3261,16 @@ function stRenderVTabs() {
   } else if (gen && box.parentNode !== gen.parentNode) {
     gen.parentNode.insertBefore(box, gen);
   }
+  // The mobile workspace combines the mode picker and history controls in one row.
+  var mode = document.getElementById("stVideoMode");
+  mode.replaceChildren();
+  mode.onchange = function() {
+    var tab = tabs[mode.selectedIndex];
+    stSetSubtab("video", tab.go, tab.hub);
+  };
+  tabs.forEach(function(t) {
+    mode.add(new Option(t.label, t.go, false, t.ids.includes(ST.subtab)));
+  });
   box.classList.toggle("in-card", grp === "create" || grp === "motion" || grp === "edit");
   box.innerHTML = "";
   tabs.forEach(function(t) {

@@ -1,7 +1,9 @@
 <!DOCTYPE html><html lang="en" data-theme="dark" data-mode="creator"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>RITA STUDIO · Layers</title><link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap"/>
-<link rel="icon" type="image/svg+xml" href="/assets/rita-favicon.svg"/><script>(function() {
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png"/>
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png"/><script>(function() {
   try {
     var t = localStorage.getItem("llmr-theme");
     if (t !== "light" && t !== "dark") t = "dark";
@@ -954,29 +956,6 @@ oaiq("init", {
 .ly-mdl .ico{width:44px;height:44px;border-radius:10px;background:#34343a;display:grid;place-items:center;color:#e6ff4f;flex:0 0 auto}
 .ly-mdl select{flex:1;max-width:none;height:44px;background:none;border:0;font-size:15px}
 .ly-reset{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:10px;border:1px solid #ffffff2a;font-size:14px}
-.content:has(#stPhotoEnhanceView:not([style*="none"])){width:100%;max-width:none;padding-left:0;padding-right:0;padding-top:0}
-#stPhotoEnhanceView>.section-title,#stPhotoEnhanceView>.studio-gallery,#stPhotoEnhanceView>.studio-err{margin-left:20px;margin-right:20px}
-.uphero{position:relative;display:flex;justify-content:center;width:100%;min-height:calc(100vh - 215px);padding:16px 100px;box-sizing:border-box;
-  color:var(--text,#f3f3f5)}
-.uphero-box{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:660px;padding:28px 20px;
-  box-sizing:border-box;text-align:center;border:1.5px dashed var(--border-2,#3a3a40);border-radius:14px}
-.uphero-box.over{border-color:var(--accent,#e6ff4f)}
-.uphero-add{position:absolute;left:max(20px,4%);top:50%;transform:translateY(-50%);width:60px;height:60px;border-radius:16px;
-  border:1px solid var(--border,#26262b);background:var(--surface,#19191c);color:var(--text,#fff);font-size:22px;line-height:1;cursor:pointer}
-.uphero-add:hover{border-color:var(--accent,#e6ff4f)}
-.uphero-cmp{position:relative;width:min(280px,100%);flex-shrink:0;aspect-ratio:4/3;border-radius:14px;overflow:hidden;--x:50%}
-.uphero-cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.uphero-cmp img.low{filter:blur(2px);clip-path:inset(0 calc(100% - var(--x)) 0 0)}
-.uphero-cmp .line{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff}
-.uphero-cmp .knob{position:absolute;top:50%;left:var(--x);transform:translate(-50%,-50%);padding:8px 11px;border-radius:10px;
-  background:#fff;color:#111;font:700 18px/.7 sans-serif;white-space:nowrap}
-.uphero-cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
-.uphero h2{margin:24px 0 10px;font-size:30px;font-weight:800;text-transform:uppercase;color:inherit}
-.uphero p{max-width:280px;margin:0 0 18px;font-size:14px;line-height:1.5;color:var(--text-muted,#85858d)}
-.uphero .uphero-cta{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--accent,#e6ff4f);
-  color:var(--accent-fg,#15160a);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.uphero .uphero-cta:hover{filter:brightness(1.07)}
-@media(max-width:640px){.uphero{padding:12px}.uphero-add{display:none}.uphero h2{font-size:26px}}
 </style>
 <link rel="stylesheet" href="/rita-theme.css"/>
 </head><body><div class="ly" id="ly">
@@ -987,7 +966,7 @@ oaiq("init", {
   <div class="uphero-box" id="lyUpDrop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')"
        ondrop="event.preventDefault();this.classList.remove('over');var f=event.dataTransfer.files[0];if(f&amp;&amp;/^image/.test(f.type)){lyFileChosen({files:[f]})}">
     <div class="uphero-cmp">
-      <img src="/assets/studios/hero-ugc.jpg" alt=""/><img class="low" src="/assets/studios/hero-ugc.jpg" alt=""/>
+      <img src="/assets/rita/casting-anastasia.jpg" alt=""/><img class="low" src="/assets/rita/casting-anastasia.jpg" alt=""/>
       <span class="line"></span><span class="knob">&#8249; &#8250;</span>
       <input type="range" min="0" max="100" value="50" aria-label="compare" oninput="this.parentNode.style.setProperty('--x',this.value+'&#37;')"/>
     </div>

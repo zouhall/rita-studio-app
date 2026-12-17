@@ -6,6 +6,13 @@
     (kids || []).forEach(function(c) { n.appendChild(c); });
     return n;
   }
+  var covers = {
+    "product-ad": "blue-bag-desert.webp", "social-post": "worlds-portofino.webp",
+    "food-steam": "cinema.webp", "logo-reveal": "worlds-school.webp",
+    "album-cover": "portofino.webp", storyboard: "film-1.jpg",
+    "character-sheet": "mimi-sheet.webp", "real-estate": "about-studio.webp",
+    "fashion-lookbook": "red-ruffles.webp", "travel-reel": "paris-street.webp"
+  };
   var KIND = { image: "Picture", video: "Video" };
   document.addEventListener("DOMContentLoaded", function() {
     var grid = el("div", { class: "ap-grid" });
@@ -16,6 +23,7 @@
         flow.appendChild(el("span", { class: "ap-" + s.type, text: KIND[s.type] }));
       });
       grid.appendChild(el("div", { class: "ap-card" }, [
+        el("img", { src: "/assets/rita/" + (covers[a.id] || "fashion-hero.webp"), alt: "", loading: "lazy" }),
         el("small", { text: a.category }), el("h3", { text: a.name }), el("p", { text: a.blurb }), flow,
         el("a", { class: "btn btn-accent", href: "/studio/workflows?app=" + encodeURIComponent(a.id), text: "Use this" })]));
     });

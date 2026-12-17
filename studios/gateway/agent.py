@@ -22,9 +22,17 @@ _SKILLS_DIR = Path(__file__).resolve().parent.parent / "skills"
 _EXCLUDED_SKILL_DIRS = {"_shared", "videorouter"}
 _PINNED_SKILLS = ["video-editor"]
 _SKILL_COVERS = {
-    "video-editor": "/assets/studios/editor-cover.jpg",
-    "image-to-video": "/samples/ads-cinematic.jpg",
-    "reference-to-video": "/samples/ads-talking-object.jpg",
+    "video-editor": "/assets/rita/about-studio.webp",
+    "text-to-image": "/assets/rita/fashion-hero.webp",
+    "edit-image": "/assets/rita/red-ruffles.webp",
+    "image-upscale": "/assets/rita/casting-anastasia.jpg",
+    "image-to-video": "/assets/rita/worlds-portofino.webp",
+    "text-to-video": "/assets/rita/blue-bag-desert.webp",
+    "reference-to-video": "/assets/rita/casting-elara.jpg",
+    "lip-sync": "/assets/rita/casting-jiae.jpg",
+    "motion-control": "/assets/rita/paris-street.webp",
+    "video-edit": "/assets/rita/cinema.webp",
+    "video-upscale": "/assets/rita/mimi-sheet.webp",
 }
 
 AGENT_MODEL = "claude-sonnet-5"
