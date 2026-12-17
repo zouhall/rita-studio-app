@@ -22,17 +22,17 @@ _SKILLS_DIR = Path(__file__).resolve().parent.parent / "skills"
 _EXCLUDED_SKILL_DIRS = {"_shared", "videorouter"}
 _PINNED_SKILLS = ["video-editor"]
 _SKILL_COVERS = {
-    "video-editor": "/assets/rita/about-studio.webp",
-    "text-to-image": "/assets/rita/fashion-hero.webp",
-    "edit-image": "/assets/rita/red-ruffles.webp",
+    "video-editor": "/assets/previews/ads-cinematic.webp",
+    "text-to-image": "/assets/rita/red-ruffles.webp",
+    "edit-image": "/assets/rita/beige-studio.webp",
     "image-upscale": "/assets/rita/casting-anastasia.jpg",
-    "image-to-video": "/assets/rita/worlds-portofino.webp",
-    "text-to-video": "/assets/rita/blue-bag-desert.webp",
-    "reference-to-video": "/assets/rita/casting-elara.jpg",
-    "lip-sync": "/assets/rita/casting-jiae.jpg",
-    "motion-control": "/assets/rita/paris-street.webp",
-    "video-edit": "/assets/rita/cinema.webp",
-    "video-upscale": "/assets/rita/mimi-sheet.webp",
+    "image-to-video": "/assets/previews/video-step3-result.webp",
+    "text-to-video": "/assets/rita/film-1.jpg",
+    "reference-to-video": "/assets/previews/video-step1-frame.webp",
+    "lip-sync": "/assets/rita/ugc.webp",
+    "motion-control": "/assets/rita/catwalk.webp",
+    "video-edit": "/assets/previews/video-step2-kling.webp",
+    "video-upscale": "/assets/rita/portofino.webp",
 }
 
 AGENT_MODEL = "claude-sonnet-5"
