@@ -1,14 +1,14 @@
 """Hosting RITA STUDIO for several people at one address (`OH_HOSTED=1`).
 
-The app is made for one person on their own computer. Hosted, each visitor pastes their own API key; the key decides
-whose library they see: a visitor's pictures, videos, folders and studio projects live in a database of their own
-(`DATA_DIR/tenants/<id>/`), where `<id>` is a keyed hash of the key. Nobody can list another visitor's library. Files
-are kept in one folder under random 128-bit names, like on a single computer: whoever has the link to a file can open it.
+Hosted, MuAPI runs at the platform level via the server's `MUAPI_API_KEY`, so visitors never enter a MuAPI API key.
+Each browser receives an automatic HttpOnly session cookie (`rita_sid`) whose keyed hash decides its isolated workspace
+(`DATA_DIR/tenants/<id>/`). Nobody can list another visitor's library, Brand Kits, Elements, or studio projects. Files
+are kept in one folder under random 128-bit names: whoever has the link to a file can open it.
 
 Behind a reverse proxy at a sub-path (`OH_BASE_PATH=/rita-studio`, the proxy removes the prefix), the page's links
 are rewritten on the way out and the app's own links are accepted on the way in, so the pages need no change.
 
-No server key is ever used, models that run on this computer are off, and each visitor has a storage limit.
+Models that run on this computer are off in hosted mode, and each visitor has a storage limit.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import hashlib
 import hmac
 import os
 import re
+import secrets
 from pathlib import Path
 from urllib.parse import quote
 
@@ -25,7 +26,9 @@ BASE = os.environ.get("OH_BASE_PATH", "").rstrip("/")
 SECRET = os.environ.get("OH_TENANT_SECRET", "")
 QUOTA_BYTES = int(os.environ.get("HOSTED_QUOTA_MB", "2048")) * 1024 * 1024
 WEB = Path(__file__).parent / "web"
-NO_KEY = "_none"     # what a visitor without a key sees: an empty library that nothing can be saved into
+NO_KEY = "_none"     # fallback empty tenant for read-only / non-session paths
+SESSION_COOKIE = "rita_sid"
+SESSION_RE = re.compile(r"^[A-Za-z0-9_-]{24,80}$")
 
 if HOSTED and len(SECRET) < 32:
     raise SystemExit("OH_HOSTED=1 needs OH_TENANT_SECRET: at least 32 random characters.")
@@ -34,8 +37,19 @@ if BASE and not re.fullmatch(r"/[a-z0-9-]+", BASE):
 
 
 def tenant_of(key: str) -> str:
-    """Who this key is: the same key always gives the same id, and the id does not reveal the key."""
+    """Who this visitor is: the same token always gives the same id, and the id does not reveal the token."""
     return hmac.new(SECRET.encode(), key.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def new_session_id() -> str:
+    """Create a fresh opaque browser session identifier for hosted multi-tenant isolation."""
+    return secrets.token_urlsafe(24)
+
+
+def is_https(request) -> bool:
+    """True when the request arrived over HTTPS (directly or behind a TLS-terminating proxy)."""
+    proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    return request.url.scheme == "https" or proto == "https"
 
 
 # ── links ────────────────────────────────────────────────────────────────────────────────

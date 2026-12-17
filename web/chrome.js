@@ -123,6 +123,7 @@ document.addEventListener('keydown', function(event) {
     asking = new Promise(function(resolve) {
       plainFetch('/studio/api/providers').then(function(r) { return r.json(); }).then(function(d) {
         if (d.has_key) return resolve(true);
+        if (d.platform_managed) return resolve(false);
         var provider = d.providers.filter(function(p) { return p.id === d.current; })[0] || d.providers[0];
         var trigger = document.activeElement;   // focus goes back here when the dialog closes
         var overlay = document.createElement('div');

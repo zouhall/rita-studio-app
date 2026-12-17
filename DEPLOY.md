@@ -16,8 +16,9 @@ python3 -c "import secrets; print('OH_TENANT_SECRET=' + secrets.token_hex(32))"
 ```
 
 Edit `.env`:
-- **Hosted multi-user mode (`app.rita.studio`)**: keep `OH_HOSTED=1`, set `OH_TENANT_SECRET`, and leave `MUAPI_API_KEY` empty so each visitor enters their own key in **Settings** (stored in an `HttpOnly`, `SameSite=Strict`, `Secure` browser cookie).
-- **Private team studio (shared studio key)**: set `OH_HOSTED=0`, put your studio `MUAPI_API_KEY` in `.env`, and protect the hostname with Cloudflare Access / Basic Auth.
+- **Platform MuAPI key (`MUAPI_API_KEY`)**: configured **once at the platform/server level** in `.env`. End-users never enter a MuAPI API key and never see the platform key or billing balance.
+- **Hosted multi-user mode (`app.rita.studio`)**: keep `OH_HOSTED=1` and set `OH_TENANT_SECRET`. Every visitor automatically gets an isolated workspace (`DATA_DIR/tenants/<hash>/`) via an `HttpOnly` session cookie (`rita_sid`), while all AI generations run transparently through the platform `MUAPI_API_KEY`.
+- **Single-user / private team studio**: set `OH_HOSTED=0`, set `MUAPI_API_KEY` in `.env`, and protect the hostname with Cloudflare Access / Basic Auth if exposed publicly.
 
 ## 3. Launch with Docker Compose
 

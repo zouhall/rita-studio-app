@@ -19,10 +19,15 @@ def _error(exc: ProviderError) -> JSONResponse:
     return JSONResponse(status_code=status, content={"error": {"message": exc.message}})
 
 
+from common import PLATFORM_MISSING_MSG, is_platform_provider
+
+
 async def _unpack(req) -> tuple:
     api_user = req.state.api_user
     provider, key = api_user["provider"], api_user["key"]
     if not key:
+        if is_platform_provider(provider.id):
+            raise ProviderError(PLATFORM_MISSING_MSG, 503)
         raise ProviderError("Add your API key first.", 401)
     return provider, key, dict(await req.json())
 

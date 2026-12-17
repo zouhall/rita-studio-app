@@ -78,14 +78,28 @@
   <p class="oh-why" id="keyWhy" hidden>Add your API key to generate. You will go back to where you were.</p>
   <form class="card" id="keyForm">
     <div id="providerRow" hidden><label for="provider">API provider</label><select id="provider"></select></div>
-    <p id="providerHint" style="margin:0 0 12px;font-size:13px;color:var(--text-muted)"></p>
-    <label for="key">API key</label>
-    <input type="password" id="key" autocomplete="off" required/>
-    <p><span id="keyStatus"></span> <span id="keyBalance" style="font-weight:600;color:var(--accent)"></span> It is kept in this browser and sent only to your provider.
-      <a id="keyGet" target="_blank" rel="noopener">Get a key</a></p>
-    <div class="oh-actions">
-      <button type="submit" class="btn btn-accent">Save</button>
-      <button type="button" class="btn" id="keyRemove" hidden>Remove key</button>
+    <p id="providerHint" style="margin:0 0 14px;font-size:13px;color:var(--text-muted)"></p>
+
+    <div id="platformBox" hidden style="padding:14px 16px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2, rgba(255,255,255,0.03));margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span id="platformBadge" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(34,197,94,0.14);color:#4ade80;border:1px solid rgba(34,197,94,0.32)">Platform-managed</span>
+        <span id="platformBalance" style="font-size:12.5px;font-weight:600;color:var(--accent)"></span>
+      </div>
+      <p id="platformDesc" style="margin:0;font-size:13.5px;line-height:1.5;color:var(--text)"></p>
+      <div class="oh-actions" id="platformActions" hidden style="margin-top:12px">
+        <button type="button" class="btn btn-accent" id="platformUseBtn">Use platform MuAPI</button>
+      </div>
+    </div>
+
+    <div id="byokFields">
+      <label for="key">API key</label>
+      <input type="password" id="key" autocomplete="off"/>
+      <p><span id="keyStatus"></span> <span id="keyBalance" style="font-weight:600;color:var(--accent)"></span> It is kept in this browser and sent only to your provider.
+        <a id="keyGet" target="_blank" rel="noopener">Get a key</a></p>
+      <div class="oh-actions">
+        <button type="submit" class="btn btn-accent">Save</button>
+        <button type="button" class="btn" id="keyRemove" hidden>Remove key</button>
+      </div>
     </div>
     <div class="oh-error" id="keyError"></div>
   </form>

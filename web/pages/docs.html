@@ -664,18 +664,18 @@
           <span class="rdoc-badge">2 min</span>
         </div>
         <p data-lang-block="en">
-          RITA STUDIO is a unified creative workspace for fashion editorials, commercial campaigns, cinema-grade video, voice/music production, and autonomous AI direction. You bring your own provider API key — or run open-weight models directly on your own GPU — and every file stays inside your private workspace library.
+          RITA STUDIO is a unified creative workspace for fashion editorials, commercial campaigns, cinema-grade video, voice/music production, and autonomous AI direction. <strong>MuAPI</strong> is configured once at the platform level — so creators start generating immediately with zero API key setup — while local open-weight GPU models are also available on self-hosted machines.
         </p>
         <p data-lang-block="fr">
-          RITA STUDIO est un studio créatif unifié conçu pour les éditoriaux mode, les campagnes commerciales, la vidéo cinématographique, la production audio/musicale et la direction par Agent IA. Vous connectez votre propre clé API — ou exécutez des modèles open-weight directement sur votre GPU — et chaque création reste stockée dans votre bibliothèque privée.
+          RITA STUDIO est un studio créatif unifié conçu pour les éditoriaux mode, les campagnes commerciales, la vidéo cinématographique, la production audio/musicale et la direction par Agent IA. <strong>MuAPI</strong> est configuré une seule fois au niveau de la plateforme — les créateurs génèrent immédiatement sans saisir de clé API — et les modèles open-weight sur GPU local restent disponibles en auto-hébergement.
         </p>
         <div class="rdoc-steps">
           <div class="rdoc-step">
             <div class="rdoc-step-n">1</div>
-            <h4 data-lang-block="en">Choose a Provider</h4>
-            <h4 data-lang-block="fr">Choisissez un fournisseur</h4>
-            <p data-lang-block="en">Open <a href="/settings" class="rdoc-link-btn">Settings</a> and paste your <strong>MuAPI</strong> key (default — powers Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap &amp; AI Agent), or switch to OpenRouter or Vercel AI Gateway anytime.</p>
-            <p data-lang-block="fr">Ouvrez <a href="/settings" class="rdoc-link-btn">Paramètres</a> et collez votre clé <strong>MuAPI</strong> (par défaut — alimente Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap et AI Agent), ou passez sur OpenRouter ou Vercel AI Gateway à tout moment.</p>
+            <h4 data-lang-block="en">Platform-Managed MuAPI Engine</h4>
+            <h4 data-lang-block="fr">Moteur MuAPI géré par la plateforme</h4>
+            <p data-lang-block="en"><strong>MuAPI</strong> runs at the platform level via the server’s <code>MUAPI_API_KEY</code> — powering Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap &amp; AI Agent out of the box. Check status in <a href="/settings" class="rdoc-link-btn">Settings</a> (optional BYOK providers like OpenRouter or Vercel AI Gateway are also supported).</p>
+            <p data-lang-block="fr"><strong>MuAPI</strong> fonctionne au niveau de la plateforme via la variable serveur <code>MUAPI_API_KEY</code> — alimentant Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap et AI Agent immédiatement. Vérifiez le statut dans <a href="/settings" class="rdoc-link-btn">Paramètres</a> (les fournisseurs BYOK optionnels comme OpenRouter ou Vercel AI Gateway restent disponibles).</p>
           </div>
           <div class="rdoc-step">
             <div class="rdoc-step-n">2</div>
@@ -1112,16 +1112,20 @@ docker compose up -d</pre>
             </thead>
             <tbody>
               <tr>
+                <td><code>MUAPI_API_KEY</code></td>
+                <td><span data-lang-block="en"><strong>Platform-level</strong> MuAPI key powering Image, Video, Audio, Music, Lip Sync, Face Swap &amp; AI Agent for all users automatically (never exposed to browsers).</span><span data-lang-block="fr">Clé MuAPI <strong>au niveau plateforme</strong> alimentant Image, Vidéo, Audio, Musique, Lip Sync, Face Swap et AI Agent pour tous les utilisateurs (jamais exposée aux navigateurs).</span></td>
+              </tr>
+              <tr>
                 <td><code>HOST</code> / <code>PORT</code></td>
                 <td><span data-lang-block="en">Bind address and port (default <code>127.0.0.1:8787</code>).</span><span data-lang-block="fr">Adresse et port d’écoute (par défaut <code>127.0.0.1:8787</code>).</span></td>
               </tr>
               <tr>
-                <td><code>OH_DATA_DIR</code></td>
-                <td><span data-lang-block="en">Directory for SQLite databases, Elements, Brand Kits, and rendered media files.</span><span data-lang-block="fr">Dossier des bases SQLite, Éléments, Brand Kits et fichiers générés.</span></td>
+                <td><code>DATA_DIR</code></td>
+                <td><span data-lang-block="en">Directory for SQLite databases, Elements, Brand Kits, shares, and rendered media files.</span><span data-lang-block="fr">Dossier des bases SQLite, Éléments, Brand Kits, partages et fichiers générés.</span></td>
               </tr>
               <tr>
                 <td><code>OH_HOSTED=1</code></td>
-                <td><span data-lang-block="en">Enables multi-tenant workspace isolation keyed by each user’s encrypted session / API key (pair with <code>OH_TENANT_SECRET</code>).</span><span data-lang-block="fr">Active l’isolation multi-utilisateurs par clé API / session (à combiner avec <code>OH_TENANT_SECRET</code>).</span></td>
+                <td><span data-lang-block="en">Enables multi-tenant workspace isolation via automatic <code>HttpOnly</code> session cookies (<code>rita_sid</code>, pair with <code>OH_TENANT_SECRET</code>).</span><span data-lang-block="fr">Active l’isolation multi-utilisateurs via cookies de session <code>HttpOnly</code> automatiques (<code>rita_sid</code>, à combiner avec <code>OH_TENANT_SECRET</code>).</span></td>
               </tr>
             </tbody>
           </table>

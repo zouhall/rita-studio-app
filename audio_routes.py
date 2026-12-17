@@ -170,6 +170,8 @@ async def live_voice(ws: WebSocket):
         return await ws.close(code=4403, reason="cross-site connection refused")
     provider, key = provider_and_key(ws.cookies)
     if not key:
+        if provider.id == "muapi":
+            return await ws.close(code=4503, reason="Platform MuAPI key is not configured on this server.")
         return await ws.close(code=4401, reason="Add your API key first.")
     query = urlencode({k: v for k, v in ws.query_params.items() if k in ("voice", "model", "max_segment_ms")})
     try:

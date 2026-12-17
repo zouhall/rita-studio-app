@@ -1,6 +1,6 @@
 # Production Docker Compose stack for app.rita.studio
 # Usage:
-#   1. cp .env.example .env && edit OH_TENANT_SECRET (and optional MUAPI_API_KEY / CLOUDFLARE_TUNNEL_TOKEN)
+#   1. cp .env.example .env && set OH_TENANT_SECRET and platform MUAPI_API_KEY (plus optional CLOUDFLARE_TUNNEL_TOKEN)
 #   2. docker compose -f docker-compose.prod.yml up -d --build
 #   3. With Cloudflare Named Tunnel:
 #      docker compose -f docker-compose.prod.yml --profile tunnel up -d --build

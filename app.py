@@ -25,7 +25,19 @@ import layers
 import library
 import localgen
 import portrait
-from common import cookie_key, current, error, json_body, need_key, seen_keys, seen_name
+from common import (
+    PLATFORM_MISSING_MSG,
+    cookie_key,
+    current,
+    error,
+    is_platform_provider,
+    json_body,
+    need_key,
+    platform_key,
+    seen_keys,
+    seen_name,
+    seen_tenants,
+)
 from providers import DEFAULT, PROVIDERS, Provider, ProviderError
 import studios_app
 from saving import collect_video, keep, publish_local
@@ -39,25 +51,59 @@ MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 POLL_SECONDS = float(os.environ.get("POLL_SECONDS", "15"))
 log = logging.getLogger("rita-studio")
 
-# what calls a model (and costs money): without a key the page is sent to Settings
+# Static/public paths that do not need to mint a visitor workspace cookie
+_STATIC_PREFIXES = ("/assets/", "/js/", "/files/", "/samples/", "/share/", "/studio/api/share/public/")
+_STATIC_EXTS = (".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".woff", ".woff2", ".mp4", ".mp3")
+
+# what calls a model (and costs money): without a key the page is sent to Settings (or 503 if platform key missing)
 NEEDS_KEY = re.compile(
     r"^POST /studio/api/(generate/(lipsync|face-swap|face-swap-photo|ai-influencer)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
     r"|agent/sessions(/\d+/messages)?|ads/(generate|avatars/generate)|marketing/generate|shorts/(generate|script)"
     r"|faceless/(reference|channels(/\d+/(topics|episodes))?))$"
     r"|^GET /studio/api/shorts/voice-preview$")
 
+
+def _needs_workspace(path: str) -> bool:
+    if path == "/health" or path.startswith(_STATIC_PREFIXES):
+        return False
+    if path.startswith("/studio/api/"):
+        return True
+    return not path.endswith(_STATIC_EXTS)
+
+
+def _hosted_owners() -> set[str]:
+    owners = set(seen_tenants) | {name.split("/")[0] for name in list(seen_keys)}
+    tenants_root = library.DATA / "tenants"
+    if tenants_root.is_dir():
+        for child in tenants_root.iterdir():
+            if child.is_dir() and child.name != hosted.NO_KEY:
+                owners.add(child.name)
+    owners.discard(hosted.NO_KEY)
+    owners.discard("")
+    return owners
+
+
 # ── videos ───────────────────────────────────────────────────────────────────────────────
 async def collector() -> None:
     while True:
         await asyncio.sleep(POLL_SECONDS)
-        # hosted: the unfinished videos of every visitor whose key this process has seen, each in their own library
-        for owner in ({name.split("/")[0] for name in list(seen_keys)} if hosted.HOSTED else {""}):
+        # hosted: unfinished videos across all tenant libraries (platform MuAPI key works across restarts too)
+        for owner in (_hosted_owners() if hosted.HOSTED else {""}):
             library.tenant.set(owner)
-            for creation in library.pending_jobs():
+            try:
+                jobs = library.pending_jobs()
+            except Exception:
+                continue
+            for creation in jobs:
                 provider = PROVIDERS.get(creation["provider"])
-                key = seen_keys.get(seen_name(creation["provider"])) or (
-                    provider and not hosted.HOSTED and os.environ.get(provider.key_env))
-                if not provider or not key:
+                if not provider:
+                    continue
+                if is_platform_provider(provider.id):
+                    key = platform_key(provider)
+                else:
+                    key = seen_keys.get(seen_name(creation["provider"])) or (
+                        "" if hosted.HOSTED else platform_key(provider))
+                if not key:
                     continue
                 try:
                     await collect_video(provider, key, creation["job_id"])
@@ -80,33 +126,62 @@ COOKIE = {"max_age": YEAR, "httponly": True, "samesite": "strict", "secure": hos
           "path": hosted.BASE or "/"}
 
 
+def _cookie_opts(request: Request, *, samesite: str = "strict") -> dict:
+    return {
+        "max_age": YEAR,
+        "httponly": True,
+        "samesite": samesite,
+        "secure": hosted.is_https(request),
+        "path": hosted.BASE or "/",
+    }
+
+
 def key_required() -> JSONResponse:
-    """The page sends you to Settings on this."""
+    """The page prompts for a personal BYOK key on this."""
     return JSONResponse(status_code=401, content={"error": {
         "message": "Add your API key in Settings first.", "code": "api_key_required"}})
 
 
+def platform_key_missing() -> JSONResponse:
+    """Platform-managed provider (MuAPI) has no server env key configured yet."""
+    return JSONResponse(status_code=503, content={"error": {
+        "message": PLATFORM_MISSING_MSG, "code": "platform_key_missing"}})
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    """Other websites open in the same browser must not be able to use your key or read your library."""
+    """Other websites open in the same browser must not be able to use your session or read your library."""
     host = request.headers.get("host", "")
     if LOOPBACK and not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:\d+)?", host):
         return error(403, "Forbidden host")
     origin = request.headers.get("origin")
     if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc != host:
         return error(403, "Cross-origin request refused")
+    mint_sid: Optional[str] = None
     if hosted.HOSTED:
-        # whose library this is; a visitor without a key sees an empty one and cannot save anything
-        key = cookie_key(request.cookies)
-        owner = hosted.tenant_of(key) if key else hosted.NO_KEY
-        library.tenant.set(owner)
-        await run_in_threadpool(library.ensure_tenant, owner)
-        if (not key and request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path.startswith("/studio/api/")
-                and request.url.path != "/studio/api/key"):
-            return key_required()
-    if NEEDS_KEY.match(f"{request.method} {request.url.path}") and not current(request)[1]:
-        return key_required()
+        if _needs_workspace(request.url.path):
+            sid = request.cookies.get(hosted.SESSION_COOKIE) or ""
+            if hosted.SESSION_RE.fullmatch(sid):
+                owner = hosted.tenant_of(f"sid:{sid}")
+            else:
+                legacy_key = cookie_key(request.cookies)
+                if legacy_key:
+                    owner = hosted.tenant_of(legacy_key)
+                else:
+                    mint_sid = hosted.new_session_id()
+                    owner = hosted.tenant_of(f"sid:{mint_sid}")
+            library.tenant.set(owner)
+            seen_tenants.add(owner)
+            await run_in_threadpool(library.ensure_tenant, owner)
+        else:
+            library.tenant.set(hosted.NO_KEY)
+    if NEEDS_KEY.match(f"{request.method} {request.url.path}"):
+        provider, key = current(request)
+        if not key:
+            return platform_key_missing() if is_platform_provider(provider.id) else key_required()
     response = await call_next(request)
+    if mint_sid:
+        response.set_cookie(hosted.SESSION_COOKIE, mint_sid, **_cookie_opts(request, samesite="lax"))
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     return response
@@ -125,42 +200,94 @@ async def library_error(_: Request, exc: library.LibraryError):
     return error(exc.status, exc.message)
 
 
-# ── key ──────────────────────────────────────────────────────────────────────────────────
+# ── key & provider ───────────────────────────────────────────────────────────────────────
 @app.get("/studio/api/providers")
 async def providers(request: Request):
     provider, key = current(request)
-    return {"current": provider.id, "has_key": bool(key), "key_hint": key[-4:] if key else "",
-            "from_env": bool(key) and not request.cookies.get(f"oh_key_{provider.id}"), "providers": [
-        {"id": p.id, "name": p.name, "key_url": p.key_url, "placeholder": p.key_placeholder}
-        for p in sorted(PROVIDERS.values(), key=lambda p: (p.id != DEFAULT, p.name))]}
+    platform_managed = is_platform_provider(provider.id)
+    from_env = bool(key) and (platform_managed or not request.cookies.get(f"oh_key_{provider.id}"))
+    # Never leak any suffix of a platform-managed key to browser clients
+    key_hint = "" if (platform_managed or (hosted.HOSTED and from_env)) else (key[-4:] if key else "")
+    return {
+        "current": provider.id,
+        "has_key": bool(key),
+        "key_hint": key_hint,
+        "from_env": from_env,
+        "platform_managed": platform_managed,
+        "platform_configured": bool(platform_key(PROVIDERS.get("muapi"))),
+        "hosted": hosted.HOSTED,
+        "providers": [
+            {
+                "id": p.id,
+                "name": p.name,
+                "key_url": p.key_url,
+                "placeholder": "" if is_platform_provider(p.id) else p.key_placeholder,
+                "platform_managed": is_platform_provider(p.id),
+                "configured": bool(platform_key(p)) if is_platform_provider(p.id) else False,
+            }
+            for p in sorted(PROVIDERS.values(), key=lambda p: (p.id != DEFAULT, p.name))
+        ],
+    }
+
+
+@app.post("/studio/api/provider")
+async def set_provider(request: Request):
+    """Switch active provider (used to select the platform-managed MuAPI engine)."""
+    body = await json_body(request)
+    provider = PROVIDERS.get(str(body.get("provider") or DEFAULT))
+    if not provider:
+        return error(400, "Unknown provider.")
+    if not is_platform_provider(provider.id):
+        return error(400, "Use /studio/api/key to configure a personal BYOK provider.")
+    response = JSONResponse({"ok": True, "provider": provider.id, "platform_managed": True})
+    response.set_cookie("oh_provider", provider.id, **_cookie_opts(request))
+    return response
 
 
 @app.post("/studio/api/key")
 async def set_key(request: Request):
     body = await json_body(request)
     provider = PROVIDERS.get(str(body.get("provider") or DEFAULT))
+    if not provider:
+        return error(400, "Unknown provider.")
+    if is_platform_provider(provider.id):
+        return error(403, "MuAPI is managed at the platform level via the server environment (MUAPI_API_KEY), not per-user browser keys.")
     key = str(body.get("key") or "").strip()
-    if not provider or not re.fullmatch(r"[\x21-\x7e]{8,300}", key):
+    if not re.fullmatch(r"[\x21-\x7e]{8,300}", key):
         return error(400, "Paste your API key.")
     await provider.check_key(key)
     response = JSONResponse({"ok": True})
+    opts = _cookie_opts(request)
     for name, value in (("oh_provider", provider.id), (f"oh_key_{provider.id}", key)):
-        response.set_cookie(name, value, **COOKIE)
+        response.set_cookie(name, value, **opts)
     return response
 
 
 @app.delete("/studio/api/key")
 async def forget_key(request: Request):
     provider, _ = current(request)
+    if is_platform_provider(provider.id):
+        return error(403, "MuAPI is managed at the platform level and cannot be removed from the browser.")
     seen_keys.pop(seen_name(provider.id), None)
     response = JSONResponse({"ok": True})
     response.delete_cookie(f"oh_key_{provider.id}", path=COOKIE["path"])
+    response.delete_cookie("oh_provider", path=COOKIE["path"])
     return response
 
 
 @app.get("/studio/api/providers/balance")
 async def provider_balance(request: Request):
     provider, key = current(request)
+    platform_managed = is_platform_provider(provider.id)
+    # Never expose platform billing balance or raw billing JSON to hosted end-users
+    if hosted.HOSTED and (platform_managed or not request.cookies.get(f"oh_key_{provider.id}")):
+        return {
+            "supported": hasattr(provider, "get_balance"),
+            "has_key": bool(key),
+            "provider": provider.id,
+            "platform_managed": platform_managed,
+            "balance_hidden": True,
+        }
     if not key or not hasattr(provider, "get_balance"):
         return {"supported": hasattr(provider, "get_balance"), "has_key": bool(key), "provider": provider.id}
     try:
@@ -681,7 +808,12 @@ app.include_router(studios_app.public_router)
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "default_provider": DEFAULT, "hosted": hosted.HOSTED}
+    return {
+        "ok": True,
+        "default_provider": DEFAULT,
+        "hosted": hosted.HOSTED,
+        "platform_muapi_configured": bool(platform_key(PROVIDERS.get("muapi"))),
+    }
 
 
 # ── pages ────────────────────────────────────────────────────────────────────────────────
