@@ -98,7 +98,7 @@ def _message(data: object, status: int) -> str:
         for k in ("detail", "message", "error"):
             v = data.get(k)
             if isinstance(v, dict):
-                v = v.get("message") or v.get("detail")
+                v = v.get("error") or v.get("message") or v.get("detail")
             if v:
                 return str(v)[:400]
     if status == 401:
@@ -558,7 +558,10 @@ class MuAPI(Provider):
         if body.get("aspect_ratio") not in (None, "", "auto") and ("aspect_ratio" in fields or not fields):
             payload["aspect_ratio"] = body["aspect_ratio"]
         if body.get("duration_secs") and ("duration" in fields or not fields):
-            payload["duration"] = int(round(float(body["duration_secs"])))
+            dur = int(round(float(body["duration_secs"])))
+            if "grok-imagine" in slug and dur < 6:
+                dur = 6
+            payload["duration"] = dur
         if body.get("resolution") and "resolution" in fields:
             payload["resolution"] = body["resolution"]
         if body.get("seed") is not None and "seed" in fields:
@@ -598,7 +601,10 @@ class MuAPI(Provider):
 
     async def video_status(self, key: str, job_id: str) -> VideoStatus:
         status, data = await self._call(key, "GET", f"/api/v1/predictions/{quote(job_id, safe='')}/result")
-        if status in (404, 410):
+        detail = data.get("detail") if isinstance(data, dict) else None
+        if status in (404, 410) or (
+            status == 400 and isinstance(detail, dict) and str(detail.get("status") or "").lower() in ("failed", "cancelled", "error")
+        ):
             return VideoStatus("failed", error=_message(data, status))
         if status >= 400:
             raise ProviderError(_message(data, status), status)
@@ -720,9 +726,19 @@ class MuAPI(Provider):
         self._load()
         req = dict(body)
         model = str(req.get("model") or "")
+        wants_tools = bool(req.get("tools"))
         if not model or (self._text_models and model not in self._text_models):
             req["model"] = self.chat_models[0]
-        return await self._call(key, "POST", "/v1/chat/completions", bearer=True, json=req)
+        elif wants_tools and model not in self.chat_models:
+            # Several MuAPI text endpoints reject OpenAI function/tool calling; use verified tool-capable models.
+            req["model"] = self.chat_models[0]
+        status, data = await self._call(key, "POST", "/v1/chat/completions", bearer=True, json=req)
+        if status == 400 and wants_tools and req["model"] != self.chat_models[0]:
+            msg = _message(data, status).lower()
+            if "tool" in msg:
+                req["model"] = self.chat_models[0]
+                status, data = await self._call(key, "POST", "/v1/chat/completions", bearer=True, json=req)
+        return status, data
 
     # ── cost estimates ────────────────────────────────────────────────────────
     def _quote(self, query: dict) -> dict:

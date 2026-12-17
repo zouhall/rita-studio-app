@@ -136,8 +136,10 @@ def _cookie_opts(request: Request, *, samesite: str = "strict") -> dict:
     }
 
 
-def key_required() -> JSONResponse:
-    """The page prompts for a personal BYOK key on this."""
+def key_required(provider: Optional[Provider] = None) -> JSONResponse:
+    """The page prompts for a personal BYOK key on this, or reports missing platform key."""
+    if provider and is_platform_provider(provider.id):
+        return platform_key_missing()
     return JSONResponse(status_code=401, content={"error": {
         "message": "Add your API key in Settings first.", "code": "api_key_required"}})
 
@@ -454,7 +456,7 @@ async def generate_image(request: Request):
 async def make_image(provider: Provider, key: str, body: dict):
     local = localgen.is_local(body.get("model"))
     if not local and not key:
-        return key_required()
+        return key_required(provider)
     creation = library.add_creation(provider=localgen.PROVIDER_ID if local else provider.id, mode="images", body=body,
                                     running=True, params=reuse_params("images", body),
                                     tool="" if local else tool_of(provider, "images", body))
@@ -478,7 +480,7 @@ async def make_image(provider: Provider, key: str, body: dict):
 def portrait_error(provider: Provider, key: str, built):
     """AI Influencer and photo Face Swap send only option ids and photo links; `built` is the request or a refusal."""
     if not key:
-        return key_required()
+        return key_required(provider)
     if provider.id != "videorouter":
         return error(400, "AI Influencer and Face Swap run on VideoRouter. Pick it in Settings.")
     return error(400, built) if isinstance(built, str) else None
@@ -525,7 +527,7 @@ async def layers_detect_text(request: Request):
     sent = await json_body(request)
     url = sent.get("image_url") if isinstance(sent, dict) else None
     if not key:
-        return key_required()
+        return key_required(provider)
     if not portrait.link_ok(url):
         return error(400, "Add a picture first.")
     try:
@@ -544,7 +546,7 @@ async def generate_background_remove(request: Request):
     sent = await json_body(request)
     url = sent.get("image_url") if isinstance(sent, dict) else None
     if not key:
-        return key_required()
+        return key_required(provider)
     if not portrait.link_ok(url):
         return error(400, "image_url is required")
     return await make_image(provider, key, {"model": layers.BACKGROUND_REMOVE_MODEL, "input_references": [{"image_url": {"url": url}}]})
@@ -607,7 +609,7 @@ async def generate_video(request: Request):
         return start_local_video(body)
     provider, key = current(request)
     if not key:
-        return key_required()
+        return key_required(provider)
     record = {"provider": provider.id, "mode": "video", "body": body, "params": reuse_params("video", body),
               "tool": tool_of(provider, "video", body)}
     try:
