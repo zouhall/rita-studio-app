@@ -1,4 +1,5 @@
-/* Explore Apps: a list of ready-made workflows (window.OH_APPS); "Use this" opens it on the Workflows page. */
+/* Explore Apps: a list of ready-made workflows (window.OH_APPS); "Use this" opens it on the Workflows page.
+   Each app carries its own "cover" picture; FALLBACK covers an app added without one. */
 (function() {
   function el(tag, props, kids) {
     var n = document.createElement(tag);
@@ -6,13 +7,7 @@
     (kids || []).forEach(function(c) { n.appendChild(c); });
     return n;
   }
-  var covers = {
-    "product-ad": "blue-bag-desert.webp", "social-post": "worlds-portofino.webp",
-    "food-steam": "cinema.webp", "logo-reveal": "worlds-school.webp",
-    "album-cover": "portofino.webp", storyboard: "film-1.jpg",
-    "character-sheet": "mimi-sheet.webp", "real-estate": "about-studio.webp",
-    "fashion-lookbook": "red-ruffles.webp", "travel-reel": "paris-street.webp"
-  };
+  var FALLBACK = "/assets/rita/fashion-hero.webp";
   var KIND = { image: "Picture", video: "Video" };
   document.addEventListener("DOMContentLoaded", function() {
     var grid = el("div", { class: "ap-grid" });
@@ -22,10 +17,14 @@
         if (i) flow.appendChild(el("i", { text: "→" }));
         flow.appendChild(el("span", { class: "ap-" + s.type, text: KIND[s.type] }));
       });
-      grid.appendChild(el("div", { class: "ap-card" }, [
-        el("img", { src: "/assets/rita/" + (covers[a.id] || "fashion-hero.webp"), alt: "", loading: "lazy" }),
-        el("small", { text: a.category }), el("h3", { text: a.name }), el("p", { text: a.blurb }), flow,
-        el("a", { class: "btn btn-accent", href: "/studio/workflows?app=" + encodeURIComponent(a.id), text: "Use this" })]));
+      var img = el("img", { src: a.cover || FALLBACK, alt: "", loading: "lazy", decoding: "async" });
+      img.addEventListener("error", function() { if (img.getAttribute("src") !== FALLBACK) img.setAttribute("src", FALLBACK); });
+      var href = "/studio/workflows?app=" + encodeURIComponent(a.id);
+      grid.appendChild(el("article", { class: "ap-card", "data-cat": a.category }, [
+        el("a", { class: "ap-cover", href: href, tabindex: "-1", "aria-hidden": "true" }, [img, el("span", { class: "ap-badge", text: a.category })]),
+        el("div", { class: "ap-body" }, [
+          el("h3", { text: a.name }), el("p", { text: a.blurb }), flow,
+          el("a", { class: "btn btn-accent", href: href, text: "Use this" })])]));
     });
     document.getElementById("apList").appendChild(grid);
   });

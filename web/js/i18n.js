@@ -21,6 +21,45 @@
   document.documentElement.lang = lang;
   window.ohLang = lang;
 
+  // ohPlural(5, { one: "{0} element", other: "{0} elements" }) -> "5 elements"; in Russian
+  // ohPlural(5, { one: "{0} элемент", few: "{0} элемента", many: "{0} элементов" }) -> "5 элементов".
+  // Arrays are short for the same: [one, few, many] (Russian) or [one, other] (English). A form without {0}
+  // gets the number in front ("5 элементов" from "элементов"). The rules come from Intl.PluralRules for the page language.
+  var pluralRules = {};
+  function pluralCategory(n, code) {
+    try {
+      if (!pluralRules[code]) pluralRules[code] = new Intl.PluralRules(code);
+      return pluralRules[code].select(n);
+    } catch (e) {                                    // no Intl: the Russian and English rules by hand
+      var abs = Math.abs(n);
+      if (code !== "ru") return abs === 1 ? "one" : "other";
+      if (abs % 1 !== 0) return "other";
+      var m10 = abs % 10, m100 = abs % 100;
+      if (m10 === 1 && m100 !== 11) return "one";
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "few";
+      return "many";
+    }
+  }
+  window.ohPlural = function(count, forms, code) {
+    var n = Number(count);
+    if (!isFinite(n)) n = 0;
+    code = code || window.ohLang || "en";
+    if (Array.isArray(forms)) {
+      forms = forms.length >= 3 ? { one: forms[0], few: forms[1], many: forms[2], other: forms[3] || forms[2] }
+        : { one: forms[0], other: forms[1] === undefined ? forms[0] : forms[1] };
+    }
+    forms = forms || {};
+    var cat = pluralCategory(n, code);
+    var form = forms[cat];
+    if (form === undefined) form = forms.other !== undefined ? forms.other : forms.many !== undefined ? forms.many : forms.one;
+    if (form === undefined || form === null) return String(n);
+    var shown;
+    try { shown = n.toLocaleString(code); } catch (e) { shown = String(n); }
+    form = String(form);
+    return /\{(0|n|count)\}/.test(form) ? form.replace(/\{(0|n|count)\}/g, shown) : shown + " " + form;
+  };
+  window.ohPlural.category = function(count, code) { return pluralCategory(Number(count) || 0, code || window.ohLang || "en"); };
+
   window.ohSetLang = function(code) {
     if (!NAMES[code]) return;
     var stale = queryLang();

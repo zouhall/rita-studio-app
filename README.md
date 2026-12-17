@@ -15,8 +15,8 @@ your server. You bring an API key from VideoRouter, OpenRouter or Vercel AI Gate
 you generate. There is no subscription, and the app adds no content filter of its own. Some models can also run on your
 own GPU, with no key at all.
 
-RITA STUDIO is a fork of [synvia-corp/Open-Higgsfield](https://github.com/synvia-corp/Open-Higgsfield), released under
-the MIT License. See [Credits and license](#credits-and-license).
+RITA STUDIO is a fork of Open Higgsfield, released under the MIT License. Source:
+[zouhall/rita-studio-app](https://github.com/zouhall/rita-studio-app). Docs: `/docs` in the running app. See [Credits and license](#credits-and-license).
 
 <p align="center"><img src="docs/screenshots/video.jpg" width="760" alt="The RITA STUDIO video page"></p>
 
@@ -189,7 +189,7 @@ Vibe Motion и AI Clipping, CLI и MCP-сервер для ИИ-ассистен
 
 ## Credits and license
 
-RITA STUDIO is built on [Open Higgsfield](https://github.com/synvia-corp/Open-Higgsfield) by Synvia Corp, used under
+RITA STUDIO is built on Open Higgsfield by Synvia Corp, used under
 the [MIT License](LICENSE). The original copyright notice is kept in `LICENSE`, as the license requires.
 
 RITA STUDIO is an independent project. It is not affiliated with, endorsed by or connected to Higgsfield.

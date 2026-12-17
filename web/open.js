@@ -14,9 +14,9 @@ _TOOL_INIT.faceswap = function() {
 };
 ST_TOOL_GALLERY.stFaceSwapView = ['fswGallery', 'face_swap'];
 
-// Saved characters aren't shipped: the shared composer checks for them.
-function stElementsStale() { return false; }
-function stLoadElements(done) { if (done) done(); }
+// Saved Elements: /js/elements.js (deferred) replaces these. Until it loads, the composer sees an empty library.
+window.stElementsStale = window.stElementsStale || function() { return false; };
+window.stLoadElements = window.stLoadElements || function(done) { if (done) done(); };
 
 // Assets > Voices: the voices you cloned.
 function stLoadVoices(done) {
@@ -52,8 +52,8 @@ function renderVoicesGallery() {
     list.appendChild(row);
   });
 }
-function elAddHistoryImage() {}
-function stOpenElementPicker() {}
+window.elAddHistoryImage = window.elAddHistoryImage || function() {};
+window.stOpenElementPicker = window.stOpenElementPicker || function() {};
 
 function llmrNavKind(kind) {
   ['image', 'video', 'audio'].forEach(function(k) {

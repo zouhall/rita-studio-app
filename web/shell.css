@@ -1,6 +1,5 @@
 /* Only the tabs this app has. */
-#stElementsBtn,#assetsTabElements,#stTileMenu [onclick*="'elements'"],
-[onclick="stOpenElementPicker()"],a[href^="/logs"],a[href^="/community"]{display:none!important}
+a[href^="/logs"],a[href^="/community"]{display:none!important}
 html[data-st-kind="video"] .st-vtabs.in-card{gap:10px}
 html[data-st-kind="video"] .st-vtabs.in-card button{font-size:12.5px}
 /* making your own voice-changer voice needs an account on the hosted site */

@@ -9,9 +9,10 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).parent / "studios"))
 
-from gateway import ads_store, agent_store, faceless_store, marketing_store, shorts_store  # noqa: E402
-from gateway.studio import (agent_routes, ads_studio, elements, faceless_studio, marketing_studio,  # noqa: E402,F401
-                            shorts_studio)
+from gateway import (ads_store, agent_store, brand_store, elements_store, faceless_store,  # noqa: E402
+                     marketing_store, shorts_store)
+from gateway.studio import (agent_routes, ads_studio, brand, elements, faceless_studio,  # noqa: E402,F401
+                            marketing_studio, shorts_studio)
 from gateway.studio._router import router  # noqa: E402
 
 import hosted  # noqa: E402
@@ -34,7 +35,7 @@ class _LocalAwareHttpx:
 
 
 def init_stores() -> None:
-    for store in (agent_store, ads_store, marketing_store, shorts_store, faceless_store):
+    for store in (agent_store, ads_store, brand_store, elements_store, marketing_store, shorts_store, faceless_store):
         store.init_db()
 
 

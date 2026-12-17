@@ -211,11 +211,6 @@ async def act_examples():
     return {"examples": []}
 
 
-@app.get("/studio/api/elements")
-async def elements():
-    return {"elements": []}
-
-
 @app.get("/studio/api/estimate")
 async def estimate(request: Request):
     provider, key = current(request)
@@ -678,6 +673,12 @@ async def apps_page():
 @app.get("/studio/mcp-cli")
 async def mcp_cli_page():
     return page("pages/mcp-cli.html")
+
+
+@app.get("/docs")
+@app.get("/studio/docs")
+async def docs_page():
+    return page("pages/docs.html")
 
 
 @app.get("/oh.py")

@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-mode="creator" data-shell="creator">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RITA STUDIO · Docs &amp; Tutorials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png"/>
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png"/>
+<script>(function(){try{var t=localStorage.getItem('llmr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script src="/js/i18n.js"></script>
+<link rel="stylesheet" href="/base.css"/>
+<link rel="stylesheet" href="/shell.css"/>
+<link rel="stylesheet" href="/rita-theme.css"/>
+<style>
+  body[data-page="docs"] main { min-width: 0; overflow-x: clip; }
+  .rdoc-wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 24px 88px;
+    box-sizing: border-box;
+  }
+  .rdoc-wrap *, .rdoc-wrap *::before, .rdoc-wrap *::after { box-sizing: border-box; }
+  .rdoc-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    gap: 28px;
+    align-items: center;
+    padding: 32px;
+    border-radius: 24px;
+    background:
+      radial-gradient(640px 280px at 90% 10%, rgba(217, 43, 122, 0.20), transparent 65%),
+      linear-gradient(145deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--border);
+    margin-bottom: 28px;
+    overflow: hidden;
+    max-width: 100%;
+  }
+  .rdoc-hero > * { min-width: 0; }
+  .rdoc-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(217, 43, 122, 0.12);
+    border: 1px solid rgba(217, 43, 122, 0.28);
+    margin-bottom: 14px;
+  }
+  .rdoc-hero h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(26px, 3.4vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    color: var(--text);
+  }
+  .rdoc-hero h1 span { color: var(--accent); }
+  .rdoc-hero-lead {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin: 0 0 20px;
+    max-width: 60ch;
+  }
+  .rdoc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .rdoc-lang-seg {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    gap: 4px;
+  }
+  .rdoc-lang-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .rdoc-lang-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-fg, #fff);
+    box-shadow: 0 4px 14px rgba(217, 43, 122, 0.34);
+  }
+  .rdoc-search {
+    flex: 1 1 220px;
+    min-width: 190px;
+    max-width: 320px;
+    position: relative;
+  }
+  .rdoc-search input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .rdoc-search input:focus { border-color: var(--accent); }
+  .rdoc-search svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .rdoc-hero-mosaic {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .rdoc-hero-tile {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .rdoc-hero-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .rdoc-hero-tile span {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: rgba(13, 10, 14, 0.78);
+    color: #fff;
+    backdrop-filter: blur(6px);
+  }
+
+  .rdoc-layout {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .rdoc-toc {
+    position: sticky;
+    top: 84px;
+    padding: 18px 14px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .rdoc-toc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 10px 10px;
+  }
+  .rdoc-toc a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .rdoc-toc a:hover,
+  .rdoc-toc a.is-active {
+    background: rgba(217, 43, 122, 0.12);
+    color: var(--text);
+  }
+  .rdoc-toc a.is-active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .rdoc-toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    opacity: 0.72;
+    min-width: 20px;
+  }
+  .rdoc-toc-cta {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rdoc-toc-cta a {
+    justify-content: center;
+    background: var(--accent);
+    color: var(--accent-fg, #fff);
+    font-weight: 600;
+  }
+  .rdoc-toc-cta a:hover { opacity: 0.92; background: var(--accent); color: var(--accent-fg, #fff); }
+
+  .rdoc-mob-toc {
+    display: none;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 2px 0 14px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .rdoc-mob-toc::-webkit-scrollbar { display: none; }
+  .rdoc-mob-toc a {
+    flex: 0 0 auto;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .rdoc-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+  .rdoc-section {
+    padding: 28px 30px;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    scroll-margin-top: 86px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .rdoc-section[hidden] { display: none; }
+  .rdoc-sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .rdoc-sec-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .rdoc-section h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(19px, 2.2vw, 24px);
+    line-height: 1.25;
+    margin: 0;
+    color: var(--text);
+  }
+  .rdoc-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: var(--bg);
+  }
+  .rdoc-section p {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin: 0 0 14px;
+  }
+  .rdoc-section h3 {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 22px 0 10px;
+  }
+  .rdoc-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .rdoc-step {
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .rdoc-step-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(217, 43, 122, 0.15);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .rdoc-step h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: var(--text);
+  }
+  .rdoc-step p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .rdoc-callout {
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(217, 43, 122, 0.08);
+    border: 1px solid rgba(217, 43, 122, 0.25);
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text);
+    margin: 16px 0;
+  }
+  .rdoc-callout strong { color: var(--accent); }
+
+  .rdoc-code-wrap {
+    position: relative;
+    margin: 14px 0;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .rdoc-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+  }
+  .rdoc-copy-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .rdoc-copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .rdoc-code-wrap pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .rdoc-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .rdoc-card {
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .rdoc-card-img {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    object-fit: cover;
+    display: block;
+    background: var(--bg);
+  }
+  .rdoc-card-body {
+    padding: 15px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .rdoc-card-body h4 {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--text);
+  }
+  .rdoc-card-body p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .rdoc-card-prompt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .rdoc-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .rdoc-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .rdoc-link-btn:hover { text-decoration: underline; }
+
+  .rdoc-table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .rdoc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .rdoc-table th,
+  .rdoc-table td {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .rdoc-table th {
+    background: var(--surface-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .rdoc-table tr:last-child td { border-bottom: 0; }
+  .rdoc-table code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .rdoc-empty {
+    padding: 36px 24px;
+    text-align: center;
+    border-radius: 18px;
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+  }
+
+  /* Language visibility */
+  [data-docs-lang="en"] [data-lang-block="fr"] { display: none !important; }
+  [data-docs-lang="fr"] [data-lang-block="en"] { display: none !important; }
+
+  @media (max-width: 960px) {
+    .rdoc-hero { grid-template-columns: 1fr; padding: 22px; }
+    .rdoc-hero-mosaic { grid-template-columns: repeat(3, 1fr); }
+    .rdoc-layout { grid-template-columns: 1fr; }
+    .rdoc-toc { display: none; }
+    .rdoc-mob-toc { display: flex; }
+    .rdoc-section { padding: 20px 18px; }
+    .rdoc-wrap { padding: 18px 14px 72px; }
+  }
+</style>
+</head>
+<body data-page="docs">
+<aside id="sb">
+  <a class="rail-logo" href="/studio" aria-label="RITA STUDIO" data-tip="RITA STUDIO">
+    <img src="/assets/brand/logo.png" width="52" height="29" alt=""/>
+  </a>
+  <a class="rail-btn" href="/studio/assets" id="ohAssets" aria-label="Assets" data-tip="Assets">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span>Assets</span>
+  </a>
+  <div class="rail-spacer"></div>
+  <button type="button" class="rail-avatar" id="ohMenuBtn" onclick="ohToggleMenu(event)" aria-label="Menu" data-tip="Menu" aria-haspopup="true" aria-controls="ohMenu" aria-expanded="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+  </button>
+</aside>
+<div class="umenu" id="ohMenu" role="menu">
+  <button type="button" class="um-item" onclick="ohToggleTheme()"><span>Toggle theme</span></button>
+  <a class="um-item" href="/settings"><span>Settings</span></a>
+</div>
+<main>
+<header class="topbar">
+  <a class="vn-brand" href="/studio" data-no-i18n><img src="/assets/brand/logo.png" alt="RITA STUDIO" width="72" height="48"/></a>
+  <nav class="vnav" id="vnav" aria-label="Studio tools">
+    <a class="vn-item" data-kind="image" href="/studio?kind=image" onclick="ohGo(event,'image')">Image</a>
+    <a class="vn-item" data-kind="video" href="/studio?kind=video" onclick="ohGo(event,'video')">Video</a>
+    <a class="vn-item" data-kind="audio" href="/studio?kind=audio" onclick="ohGo(event,'audio')">Audio</a>
+    <a class="vn-item" data-page="agent" href="/studio/agent">AI Agent</a>
+    <button type="button" class="vn-item" id="nav-studios" aria-haspopup="true" aria-controls="studiosPanel" aria-expanded="false" onclick="llmrToggleStudios(event)">Studios</button>
+    <a class="vn-item" id="nav-cli" href="/studio/mcp-cli">CLI &amp; MCP</a>
+    <a class="vn-item on" id="nav-docs" href="/docs" aria-current="page">Docs</a>
+  </nav>
+  <div class="rita-topbar-actions">
+    <a class="rita-site-link" href="https://rita.studio/" target="_blank" rel="noopener" aria-label="rita.studio" data-no-i18n>
+      <span>rita.studio</span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+    <div id="ritaLangSwitch" class="rita-lang-switch" role="group" aria-label="Language" data-no-i18n>
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="ohSetLang('en')">EN</button>
+      <button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false" onclick="ohSetLang('ru')">RU</button>
+    </div>
+    <button id="ritaThemeBtn" type="button" class="rita-theme-btn" aria-label="Toggle theme" title="Toggle theme" onclick="ohToggleTheme()">
+      <svg class="rita-sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      <svg class="rita-moon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.8 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z"/></svg>
+    </button>
+    <button type="button" id="ritaMobMenuBtn" aria-label="Menu" aria-controls="ritaMobMenu" aria-expanded="false"></button>
+  </div>
+  <nav id="ritaMobMenu" aria-label="Navigation" hidden></nav>
+</header>
+
+<div class="rdoc-wrap" id="ritaDocsRoot" data-docs-lang="en" data-no-i18n>
+  <!-- HERO -->
+  <section class="rdoc-hero">
+    <div>
+      <div class="rdoc-eyebrow">
+        <span data-lang-block="en">RITA STUDIO · Playbook &amp; Documentation</span>
+        <span data-lang-block="fr">RITA STUDIO · Guide &amp; Tutoriels Officiels</span>
+      </div>
+      <h1 data-lang-block="en">Direct worlds.<br/><span>Master the studio.</span></h1>
+      <h1 data-lang-block="fr">Dirigez vos mondes.<br/><span>Maîtrisez le studio.</span></h1>
+      <p class="rdoc-hero-lead" data-lang-block="en">
+        Original documentation and production-ready tutorials for RITA STUDIO — from 3-photo AI Casting and Brand Kits to cinematic video direction, browser typography overlays, CLI/MCP automation, and local GPU workflows.
+      </p>
+      <p class="rdoc-hero-lead" data-lang-block="fr">
+        La documentation originale et les tutoriels de production de RITA STUDIO — du casting IA verrouillé sur 3 photos au Brand Kit, en passant par la réalisation vidéo, l’habillage typographique dans le navigateur, l’automatisation CLI/MCP et les modèles GPU en local.
+      </p>
+      <div class="rdoc-controls">
+        <div class="rdoc-lang-seg" role="group" aria-label="Documentation language">
+          <button type="button" class="rdoc-lang-btn" data-doclang="en" aria-pressed="true" onclick="ritaSetDocsLang('en')">English</button>
+          <button type="button" class="rdoc-lang-btn" data-doclang="fr" aria-pressed="false" onclick="ritaSetDocsLang('fr')">Français</button>
+        </div>
+        <div class="rdoc-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="rdocSearch" placeholder="Filter guides &amp; tutorials..." aria-label="Filter documentation" oninput="ritaFilterDocs(this.value)"/>
+        </div>
+      </div>
+    </div>
+    <div class="rdoc-hero-mosaic" aria-hidden="true">
+      <div class="rdoc-hero-tile"><img src="/assets/rita/fashion-hero.webp" alt="" loading="eager"/><span>01 · CASTING</span></div>
+      <div class="rdoc-hero-tile"><img src="/assets/rita/blue-bag-desert.webp" alt="" loading="eager"/><span>02 · CAMPAIGN</span></div>
+      <div class="rdoc-hero-tile"><img src="/assets/rita/cinema.webp" alt="" loading="eager"/><span>03 · CINEMA</span></div>
+    </div>
+  </section>
+
+  <!-- MOBILE JUMP PILLS -->
+  <nav class="rdoc-mob-toc" aria-label="Quick navigation">
+    <a href="#quickstart"><span data-lang-block="en">Quick Start</span><span data-lang-block="fr">Démarrage</span></a>
+    <a href="#casting-elements"><span data-lang-block="en">Casting &amp; @Elements</span><span data-lang-block="fr">Casting &amp; @Éléments</span></a>
+    <a href="#video-cinema"><span data-lang-block="en">Video &amp; Camera</span><span data-lang-block="fr">Vidéo &amp; Caméra</span></a>
+    <a href="#brand-kit"><span data-lang-block="en">Brand Kit &amp; Overlays</span><span data-lang-block="fr">Brand Kit &amp; Habillage</span></a>
+    <a href="#studios-agent"><span data-lang-block="en">Studios &amp; Agent</span><span data-lang-block="fr">Studios &amp; Agent IA</span></a>
+    <a href="#history-tools"><span data-lang-block="en">History &amp; Compare</span><span data-lang-block="fr">Historique &amp; Comparer</span></a>
+    <a href="#prompt-recipes"><span data-lang-block="en">Prompt Recipes</span><span data-lang-block="fr">Recettes de Prompts</span></a>
+    <a href="#cli-mcp"><span data-lang-block="en">CLI &amp; MCP</span><span data-lang-block="fr">CLI &amp; MCP</span></a>
+    <a href="#self-hosting"><span data-lang-block="en">Self-Hosting</span><span data-lang-block="fr">Auto-hébergement</span></a>
+  </nav>
+
+  <div class="rdoc-layout">
+    <!-- STICKY TOC -->
+    <nav class="rdoc-toc" aria-label="Documentation sections">
+      <div class="rdoc-toc-title" data-lang-block="en">On this page</div>
+      <div class="rdoc-toc-title" data-lang-block="fr">Sommaire</div>
+      <a href="#quickstart" class="is-active"><span class="rdoc-toc-num">01</span><span data-lang-block="en">Quick Start &amp; Keys</span><span data-lang-block="fr">Démarrage &amp; Clés API</span></a>
+      <a href="#casting-elements"><span class="rdoc-toc-num">02</span><span data-lang-block="en">Elements &amp; AI Casting</span><span data-lang-block="fr">Éléments &amp; Casting IA</span></a>
+      <a href="#video-cinema"><span class="rdoc-toc-num">03</span><span data-lang-block="en">Video &amp; Camera Craft</span><span data-lang-block="fr">Vidéo &amp; Caméra</span></a>
+      <a href="#brand-kit"><span class="rdoc-toc-num">04</span><span data-lang-block="en">Brand Kit &amp; Overlays</span><span data-lang-block="fr">Brand Kit &amp; Overlays</span></a>
+      <a href="#studios-agent"><span class="rdoc-toc-num">05</span><span data-lang-block="en">Studios, Agent &amp; Layers</span><span data-lang-block="fr">Studios, Agent &amp; Calques</span></a>
+      <a href="#history-tools"><span class="rdoc-toc-num">06</span><span data-lang-block="en">History, Compare &amp; Cost</span><span data-lang-block="fr">Historique &amp; Comparer</span></a>
+      <a href="#prompt-recipes"><span class="rdoc-toc-num">07</span><span data-lang-block="en">Editorial Prompt Recipes</span><span data-lang-block="fr">Recettes de Prompts</span></a>
+      <a href="#cli-mcp"><span class="rdoc-toc-num">08</span><span data-lang-block="en">CLI &amp; MCP Automation</span><span data-lang-block="fr">CLI &amp; MCP</span></a>
+      <a href="#self-hosting"><span class="rdoc-toc-num">09</span><span data-lang-block="en">Self-Hosting &amp; Local GPU</span><span data-lang-block="fr">Auto-hébergement &amp; GPU</span></a>
+      <div class="rdoc-toc-cta">
+        <a href="/studio">
+          <span data-lang-block="en">Open Image Studio →</span>
+          <span data-lang-block="fr">Ouvrir le Studio Image →</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="rdoc-content" id="rdocSections">
+
+      <!-- 01 QUICK START -->
+      <article class="rdoc-section" id="quickstart" data-search="quick start setup api keys openrouter atlas fal replicate local gpu settings démarrage clés api démarrage rapide">
+        <div class="rdoc-sec-kicker">01 · <span data-lang-block="en">FOUNDATIONS</span><span data-lang-block="fr">FONDATIONS</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">Quick Start &amp; Connecting Your Models</h2>
+          <h2 data-lang-block="fr">Démarrage rapide &amp; Connexion de vos modèles</h2>
+          <span class="rdoc-badge">2 min</span>
+        </div>
+        <p data-lang-block="en">
+          RITA STUDIO is a unified creative workspace for fashion editorials, commercial campaigns, cinema-grade video, voice/music production, and autonomous AI direction. You bring your own provider API key — or run open-weight models directly on your own GPU — and every file stays inside your private workspace library.
+        </p>
+        <p data-lang-block="fr">
+          RITA STUDIO est un studio créatif unifié conçu pour les éditoriaux mode, les campagnes commerciales, la vidéo cinématographique, la production audio/musicale et la direction par Agent IA. Vous connectez votre propre clé API — ou exécutez des modèles open-weight directement sur votre GPU — et chaque création reste stockée dans votre bibliothèque privée.
+        </p>
+        <div class="rdoc-steps">
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">1</div>
+            <h4 data-lang-block="en">Choose a Provider</h4>
+            <h4 data-lang-block="fr">Choisissez un fournisseur</h4>
+            <p data-lang-block="en">Open <a href="/settings" class="rdoc-link-btn">Settings</a> and enter your key for Atlas Cloud, OpenRouter, Fal, Replicate, or VideoRouter. You can switch providers anytime.</p>
+            <p data-lang-block="fr">Ouvrez <a href="/settings" class="rdoc-link-btn">Paramètres</a> et renseignez votre clé Atlas Cloud, OpenRouter, Fal, Replicate ou VideoRouter. Vous pouvez changer de fournisseur à tout moment.</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">2</div>
+            <h4 data-lang-block="en">Or Enable Local GPU</h4>
+            <h4 data-lang-block="fr">Ou activez le GPU local</h4>
+            <p data-lang-block="en">Running locally on Apple Silicon or NVIDIA? Local open-weight models (FLUX.2, Qwen-Image, Wan 2.2, LTX-2) show up directly in the model selector with zero per-run API cost.</p>
+            <p data-lang-block="fr">Sur Apple Silicon ou NVIDIA ? Les modèles open-weight locaux (FLUX.2, Qwen-Image, Wan 2.2, LTX-2) apparaissent directement dans le sélecteur sans frais par génération.</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">3</div>
+            <h4 data-lang-block="en">Generate &amp; Iterate</h4>
+            <h4 data-lang-block="fr">Générez &amp; Itérez</h4>
+            <p data-lang-block="en">Pick Image, Video, Audio, or any specialized Studio from the top navigation. Check the inline pre-run estimate right beside <strong>Generate</strong> before launching heavy renders.</p>
+            <p data-lang-block="fr">Choisissez Image, Vidéo, Audio ou l’un des Studios spécialisés dans la barre supérieure. Vérifiez l’estimation juste à côté de <strong>Générer</strong> avant de lancer un rendu lourd.</p>
+          </div>
+        </div>
+        <div class="rdoc-callout" data-lang-block="en">
+          <strong>Private by default:</strong> Your prompts, uploads, saved Elements, Brand Kits, and rendered assets live in your workspace storage and are never shared publicly.
+        </div>
+        <div class="rdoc-callout" data-lang-block="fr">
+          <strong>Privé par défaut :</strong> Vos prompts, fichiers importés, Éléments sauvegardés, Brand Kits et rendus restent dans votre espace privé et ne sont jamais publiés sans votre action.
+        </div>
+      </article>
+
+      <!-- 02 ELEMENTS & AI CASTING -->
+      <article class="rdoc-section" id="casting-elements" data-search="elements mention casting character sheet 3-photo lock try-on outfit swap influencer model anastasia elara jiae éléments casting verrouillage">
+        <div class="rdoc-sec-kicker">02 · <span data-lang-block="en">TUTORIAL · IDENTITY &amp; CONSISTENCY</span><span data-lang-block="fr">TUTORIEL · IDENTITÉ &amp; COHÉRENCE</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">Elements Studio &amp; 3-Photo AI Casting</h2>
+          <h2 data-lang-block="fr">Studio d’Éléments &amp; Casting IA 3 Photos</h2>
+          <span class="rdoc-badge" data-lang-block="en">Tutorial · 5 min</span>
+          <span class="rdoc-badge" data-lang-block="fr">Tutoriel · 5 min</span>
+        </div>
+        <p data-lang-block="en">
+          Consistency is what turns a single AI image into a real campaign. <strong>Elements Studio</strong> lets you save reusable <strong>Characters / Casting Models</strong>, <strong>Locations</strong>, <strong>Props</strong>, <strong>Styles</strong>, and <strong>Voices</strong>, then call them into any prompt with a simple <code>@handle</code> mention.
+        </p>
+        <p data-lang-block="fr">
+          La cohérence visuelle est ce qui transforme une image isolée en véritable campagne. Le <strong>Studio d’Éléments</strong> vous permet d’enregistrer des <strong>Personnages / Modèles de Casting</strong>, <strong>Lieux</strong>, <strong>Accessoires</strong>, <strong>Styles</strong> et <strong>Voix</strong> réutilisables, puis de les invoquer dans n’importe quel prompt via <code>@handle</code>.
+        </p>
+
+        <h3 data-lang-block="en">Step-by-step: Build a 3-Photo Character Lock</h3>
+        <h3 data-lang-block="fr">Étape par étape : Créer un Verrouillage Personnage 3 Photos</h3>
+        <div class="rdoc-steps">
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">01</div>
+            <h4 data-lang-block="en">Open Elements or Starter Cast</h4>
+            <h4 data-lang-block="fr">Ouvrez Éléments ou le Casting RITA</h4>
+            <p data-lang-block="en">In Image Studio, click the <strong>@</strong> button or open <strong>Assets → Elements</strong>. Click <strong>New Element</strong> (or <strong>Add RITA Starter Cast</strong> to test immediately with <code>@anastasia</code>, <code>@elara</code>, and <code>@jiae</code>).</p>
+            <p data-lang-block="fr">Dans le Studio Image, cliquez sur <strong>@</strong> ou ouvrez <strong>Assets → Éléments</strong>. Cliquez sur <strong>Nouvel Élément</strong> (ou <strong>Ajouter le Casting RITA</strong> pour tester aussitôt avec <code>@anastasia</code>, <code>@elara</code> et <code>@jiae</code>).</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">02</div>
+            <h4 data-lang-block="en">Upload 3 Anchor Angles</h4>
+            <h4 data-lang-block="fr">Importez 3 angles clés</h4>
+            <p data-lang-block="en">Attach up to 4 reference photos: (1) clean front portrait, (2) 3/4 editorial profile, and (3) full-body silhouette. Add concise wardrobe/lighting DNA notes in the description field.</p>
+            <p data-lang-block="fr">Ajoutez jusqu’à 4 photos de référence : (1) portrait de face net, (2) profil éditorial 3/4, et (3) silhouette en pied. Renseignez l’ADN visuel dans la description.</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">03</div>
+            <h4 data-lang-block="en">Invoke with <code>@handle</code></h4>
+            <h4 data-lang-block="fr">Invoquez avec <code>@handle</code></h4>
+            <p data-lang-block="en">Type <code>@</code> in the composer (or AI Agent chat) and select your Element. RITA STUDIO inserts the handle and automatically attaches its reference frames to the model.</p>
+            <p data-lang-block="fr">Tapez <code>@</code> dans le compositeur (ou dans l’Agent IA) et choisissez votre Élément. RITA STUDIO insère le tag et attache automatiquement ses photos de référence au modèle.</p>
+          </div>
+        </div>
+
+        <div class="rdoc-code-wrap">
+          <div class="rdoc-code-bar">
+            <span data-lang-block="en">Example · Editorial Lookbook Prompt with @Elements</span>
+            <span data-lang-block="fr">Exemple · Prompt Lookbook Éditorial avec @Éléments</span>
+            <button type="button" class="rdoc-copy-btn" onclick="ritaCopyCode(this)">Copy</button>
+          </div>
+          <pre>@elara wearing a sculpted crimson organza ruffled coat, standing on sun-warmed limestone terrace at @portofino, late afternoon Mediterranean light, 85mm medium format lens, shallow depth of field, natural skin texture, Vogue Italia editorial color grading</pre>
+        </div>
+
+        <p data-lang-block="en">
+          Need multi-step fashion pipelines? Head to <a href="/studio/apps" class="rdoc-link-btn">Explore Apps →</a> and launch <strong>AI Try-On</strong>, <strong>Outfit Swap</strong>, <strong>Character Sheet (3-Photo Lock)</strong>, or <strong>360° Turnaround</strong> directly inside Workflows.
+        </p>
+        <p data-lang-block="fr">
+          Besoin de pipelines mode multi-étapes ? Ouvrez <a href="/studio/apps" class="rdoc-link-btn">Explorer les Apps →</a> et lancez <strong>AI Try-On</strong>, <strong>Outfit Swap</strong>, <strong>Fiche Personnage (Verrouillage 3 Photos)</strong> ou <strong>Rotation 360°</strong> directement dans Workflows.
+        </p>
+      </article>
+
+      <!-- 03 VIDEO & CINEMA -->
+      <article class="rdoc-section" id="video-cinema" data-search="video cinema camera dolly orbit motion control lip sync remix extend upscale start end frame vidéo caméra mouvement synchronisation labiale">
+        <div class="rdoc-sec-kicker">03 · <span data-lang-block="en">TUTORIAL · MOTION &amp; CINEMA</span><span data-lang-block="fr">TUTORIEL · MOUVEMENT &amp; CINÉMA</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">From Still Frame to Cinema: Video &amp; Camera Craft</h2>
+          <h2 data-lang-block="fr">De l’Image Fixe au Cinéma : Vidéo &amp; Direction Caméra</h2>
+          <span class="rdoc-badge" data-lang-block="en">Tutorial · 6 min</span>
+          <span class="rdoc-badge" data-lang-block="fr">Tutoriel · 6 min</span>
+        </div>
+        <p data-lang-block="en">
+          For the highest visual fidelity, generate your hero frame in <strong>Image Studio</strong> first, then click <strong>Use in… → Image to Video</strong>. Locking a curated start frame (and optional end frame) gives you director-level control over wardrobe, lighting, and composition before motion begins.
+        </p>
+        <p data-lang-block="fr">
+          Pour obtenir la meilleure qualité cinématographique, générez d’abord votre image clé dans le <strong>Studio Image</strong>, puis cliquez sur <strong>Utiliser dans… → Image vers Vidéo</strong>. Verrouiller une image de départ (et éventuellement une image de fin) vous donne un contrôle précis sur le stylisme, la lumière et le cadre avant d’animer la scène.
+        </p>
+
+        <div class="rdoc-table-wrap">
+          <table class="rdoc-table">
+            <thead>
+              <tr>
+                <th><span data-lang-block="en">Video Tool</span><span data-lang-block="fr">Outil Vidéo</span></th>
+                <th><span data-lang-block="en">Best Used For</span><span data-lang-block="fr">Cas d’usage idéal</span></th>
+                <th><span data-lang-block="en">Pro Tip</span><span data-lang-block="fr">Conseil Pro</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Create Video</strong></td>
+                <td><span data-lang-block="en">Text-to-video or animating a start/end keyframe with native sound.</span><span data-lang-block="fr">Texte-vers-vidéo ou animation d’une image clé début/fin avec audio natif.</span></td>
+                <td><span data-lang-block="en">Use the <strong>Camera</strong> button to specify one clean movement (e.g. slow dolly-in or orbit) instead of stacking 3 conflicting moves.</span><span data-lang-block="fr">Utilisez le bouton <strong>Caméra</strong> pour choisir un seul mouvement fluide (dolly lent ou orbite) plutôt que plusieurs mouvements contradictoires.</span></td>
+              </tr>
+              <tr>
+                <td><strong>Motion Control</strong></td>
+                <td><span data-lang-block="en">Transferring a real actor’s choreography or runway walk onto your AI talent.</span><span data-lang-block="fr">Transférer la chorégraphie ou la démarche d’une vidéo réelle sur votre modèle IA.</span></td>
+                <td><span data-lang-block="en">Match the framing (full-body vs portrait) between your reference photo and driving motion clip.</span><span data-lang-block="fr">Alignez le cadrage (plan pied vs portrait) entre la photo du modèle et la vidéo de mouvement source.</span></td>
+              </tr>
+              <tr>
+                <td><strong>Edit &amp; Remix Video</strong></td>
+                <td><span data-lang-block="en">Restyling environments, swapping garments, or inserting products into footage.</span><span data-lang-block="fr">Changer de décor, modifier une tenue ou intégrer un produit dans un plan existant.</span></td>
+                <td><span data-lang-block="en">Keep prompts surgical: describe ONLY what changes while explicitly keeping camera motion intact.</span><span data-lang-block="fr">Restez chirurgical : décrivez uniquement ce qui change tout en conservant le mouvement caméra d’origine.</span></td>
+              </tr>
+              <tr>
+                <td><strong>Lip Sync &amp; Language Swap</strong></td>
+                <td><span data-lang-block="en">Talking-head spokespersons and multilingual campaign dubbing (EN / FR / RU).</span><span data-lang-block="fr">Porte-parole face caméra et doublage multilingue de campagnes (EN / FR / RU).</span></td>
+                <td><span data-lang-block="en">Generate crisp dialogue in <strong>Audio → Text to Speech</strong> first, then feed it directly into Lip Sync.</span><span data-lang-block="fr">Générez d’abord une voix nette dans <strong>Audio → Synthèse vocale</strong>, puis envoyez-la dans Lip Sync.</span></td>
+              </tr>
+              <tr>
+                <td><strong>Extend, Reframe &amp; Upscale</strong></td>
+                <td><span data-lang-block="en">Adapting 16:9 cinema cuts to 9:16 Reels and sharpening final masters to 4K.</span><span data-lang-block="fr">Adapter un master 16:9 en Reels 9:16 et monter la définition finale en 4K.</span></td>
+                <td><span data-lang-block="en">Iterate in 480p/720p while locking choreography; upscale ONLY your winning cut to save budget.</span><span data-lang-block="fr">Itérez en 480p/720p pour valider la mise en scène ; n’upscalez que le plan final retenu.</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 04 BRAND KIT & OVERLAYS -->
+      <article class="rdoc-section" id="brand-kit" data-search="brand kit products palette fonts typography logo overlay canvas ads marketing studio marque charte graphique typographie habillage">
+        <div class="rdoc-sec-kicker">04 · <span data-lang-block="en">TUTORIAL · COMMERCIAL CAMPAIGNS</span><span data-lang-block="fr">TUTORIEL · CAMPAGNES COMMERCIALES</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">Brand Kit, Products &amp; Crisp Browser Typography Overlays</h2>
+          <h2 data-lang-block="fr">Brand Kit, Produits &amp; Habillage Typographique Haute Précision</h2>
+          <span class="rdoc-badge" data-lang-block="en">Tutorial · 5 min</span>
+          <span class="rdoc-badge" data-lang-block="fr">Tutoriel · 5 min</span>
+        </div>
+        <p data-lang-block="en">
+          Even the best generative models can subtly warp small logos or misspell French/Russian headlines. RITA STUDIO solves this with a two-stage commercial workflow: <strong>Brand Kit</strong> keeps art direction and product details consistent during generation, and the <strong>Browser Overlay Studio</strong> renders vector-sharp typography, CTA pills, and your real brand logo directly in full resolution.
+        </p>
+        <p data-lang-block="fr">
+          Même les meilleurs modèles génératifs peuvent déformer un logo fin ou altérer un titre en français ou en russe. RITA STUDIO règle ce problème en deux étapes : le <strong>Brand Kit</strong> injecte votre direction artistique et vos produits dans le prompt, puis le <strong>Studio d’Habillage Navigateur</strong> applique une typographie nette, des boutons CTA et votre vrai logo en pleine résolution.
+        </p>
+
+        <div class="rdoc-steps">
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">1</div>
+            <h4 data-lang-block="en">Configure Your Brand Kit</h4>
+            <h4 data-lang-block="fr">Configurez votre Brand Kit</h4>
+            <p data-lang-block="en">Click <strong>Brand Kit</strong> in Image Studio, <a href="/ads-studio" class="rdoc-link-btn">Ads Studio</a>, or <a href="/marketing-studio" class="rdoc-link-btn">Marketing Studio</a>. Set your logo, 4 palette hex swatches, Display/Body font pairing, tone of voice, and saved Products.</p>
+            <p data-lang-block="fr">Cliquez sur <strong>Brand Kit</strong> dans le Studio Image, <a href="/ads-studio" class="rdoc-link-btn">Ads Studio</a> ou <a href="/marketing-studio" class="rdoc-link-btn">Marketing Studio</a>. Définissez votre logo, 4 couleurs, vos polices, le ton éditorial et vos Produits.</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">2</div>
+            <h4 data-lang-block="en">Apply Brand Context</h4>
+            <h4 data-lang-block="fr">Injectez le contexte marque</h4>
+            <p data-lang-block="en">Press <strong>Apply Brand Context to Prompt</strong> to inject your exact palette, mood, and product specs into the active brief — leaving clean negative space for your headline.</p>
+            <p data-lang-block="fr">Cliquez sur <strong>Appliquer le contexte marque</strong> pour injecter palette, ambiance et fiche produit dans votre brief — tout en réservant un espace négatif propre pour le titre.</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">3</div>
+            <h4 data-lang-block="en">Finish in Brand Overlay Studio</h4>
+            <h4 data-lang-block="fr">Finalisez dans l’Overlay Studio</h4>
+            <p data-lang-block="en">Click <strong>Brand Overlay</strong> on any generated visual (or via <strong>Use in… → Brand Overlay Studio</strong>). Position your crisp headline, eyebrow, CTA badge, gradient scrim, and logo, then export lossless PNG.</p>
+            <p data-lang-block="fr">Cliquez sur <strong>Brand Overlay</strong> sur n’importe quel visuel généré (ou via <strong>Utiliser dans… → Brand Overlay Studio</strong>). Placez titre, surtitre, CTA, dégradé et logo, puis exportez un PNG sans perte.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 STUDIOS, AGENT & LAYERS -->
+      <article class="rdoc-section" id="studios-agent" data-search="studios ai agent skills ads marketing shorts faceless layers inpaint relight clipping vibe motion workflows agent ia calques">
+        <div class="rdoc-sec-kicker">05 · <span data-lang-block="en">CREATIVE SUITE</span><span data-lang-block="fr">SUITE CRÉATIVE</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">Specialized Studios, AI Agent &amp; Layers</h2>
+          <h2 data-lang-block="fr">Studios Spécialisés, Agent IA &amp; Calques (Layers)</h2>
+        </div>
+        <p data-lang-block="en">
+          Beyond the core Image, Video, and Audio composers, open the <strong>Studios</strong> menu in the topbar to launch dedicated production rooms tailored for specific formats:
+        </p>
+        <p data-lang-block="fr">
+          Au-delà des compositeurs Image, Vidéo et Audio, ouvrez le menu <strong>Studios</strong> dans la barre supérieure pour accéder aux salles de production dédiées à chaque format :
+        </p>
+        <div class="rdoc-grid-2">
+          <div class="rdoc-card">
+            <img class="rdoc-card-img" src="/assets/rita/portofino.webp" alt="" loading="lazy"/>
+            <div class="rdoc-card-body">
+              <h4><span data-lang-block="en">AI Agent (11 Creative Skills)</span><span data-lang-block="fr">Agent IA (11 Compétences Créatives)</span></h4>
+              <p data-lang-block="en">Direct multi-step campaigns by chatting naturally. The Agent plans storyboards, calls Image/Video/Audio tools, edits clips together with captions &amp; music, and supports your saved <code>@elements</code>.</p>
+              <p data-lang-block="fr">Dirigez des campagnes multi-étapes en discutant naturellement. L’Agent planifie les storyboards, génère images/vidéos/audio, monte des séquences avec sous-titres et utilise vos <code>@éléments</code>.</p>
+              <div class="rdoc-card-actions"><a class="rdoc-link-btn" href="/studio/agent"><span data-lang-block="en">Open AI Agent →</span><span data-lang-block="fr">Ouvrir l’Agent IA →</span></a></div>
+            </div>
+          </div>
+          <div class="rdoc-card">
+            <img class="rdoc-card-img" src="/assets/rita/red-ruffles.webp" alt="" loading="lazy"/>
+            <div class="rdoc-card-body">
+              <h4><span data-lang-block="en">Ads &amp; Marketing Studios</span><span data-lang-block="fr">Ads Studio &amp; Marketing Studio</span></h4>
+              <p data-lang-block="en">Drop a product URL or photo, choose curated editorial ad styles, pair with an avatar/model, and batch-render social ad sets in 1:1, 4:5, and 9:16.</p>
+              <p data-lang-block="fr">Importez une URL ou photo produit, sélectionnez des styles publicitaires éditoriaux, associez un modèle et générez des déclinaisons sociales en 1:1, 4:5 et 9:16.</p>
+              <div class="rdoc-card-actions">
+                <a class="rdoc-link-btn" href="/ads-studio">Ads Studio →</a>
+                <a class="rdoc-link-btn" href="/marketing-studio">Marketing Studio →</a>
+              </div>
+            </div>
+          </div>
+          <div class="rdoc-card">
+            <img class="rdoc-card-img" src="/assets/rita/reels.webp" alt="" loading="lazy"/>
+            <div class="rdoc-card-body">
+              <h4><span data-lang-block="en">Shorts, Faceless &amp; AI Clipping</span><span data-lang-block="fr">Shorts, Faceless &amp; Découpage IA</span></h4>
+              <p data-lang-block="en">Script, voice, illustrate, and subtitle vertical 9:16 videos end-to-end — or feed long-form footage into AI Clipping to pull punchy social highlights.</p>
+              <p data-lang-block="fr">Écrivez, sonorisez, illustrez et sous-titrez des vidéos verticales 9:16 de bout en bout — ou découpez automatiquement des extraits percutants avec AI Clipping.</p>
+              <div class="rdoc-card-actions">
+                <a class="rdoc-link-btn" href="/shorts-studio">Shorts →</a>
+                <a class="rdoc-link-btn" href="/faceless-studio">Faceless →</a>
+                <a class="rdoc-link-btn" href="/studio/clipping">Clipping →</a>
+              </div>
+            </div>
+          </div>
+          <div class="rdoc-card">
+            <img class="rdoc-card-img" src="/assets/rita/mimi-sheet.webp" alt="" loading="lazy"/>
+            <div class="rdoc-card-body">
+              <h4><span data-lang-block="en">Layers, Workflows &amp; Vibe Motion</span><span data-lang-block="fr">Layers, Workflows &amp; Vibe Motion</span></h4>
+              <p data-lang-block="en">Paint masks for surgical Inpaint and Relight in Layers, chain reusable multi-step node recipes in Workflows, or animate kinetic typography in Vibe Motion.</p>
+              <p data-lang-block="fr">Peignez des masques d’Inpaint et Relight dans Layers, enchaînez des recettes multi-étapes dans Workflows, ou créez du motion design typographique dans Vibe Motion.</p>
+              <div class="rdoc-card-actions">
+                <a class="rdoc-link-btn" href="/studio/layers">Layers →</a>
+                <a class="rdoc-link-btn" href="/studio/workflows">Workflows →</a>
+                <a class="rdoc-link-btn" href="/studio/vibe-motion">Vibe Motion →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 HISTORY, COMPARE & COST -->
+      <article class="rdoc-section" id="history-tools" data-search="history recreate use in compare wipe slider side by side cost estimate draft persistence historique recréer comparer coût brouillon">
+        <div class="rdoc-sec-kicker">06 · <span data-lang-block="en">ITERATION WORKFLOW</span><span data-lang-block="fr">FLUX D’ITÉRATION</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">History Tools: Recreate, Use in…, Compare &amp; Cost Preview</h2>
+          <h2 data-lang-block="fr">Outils d’Historique : Recréer, Utiliser dans…, Comparer &amp; Coût</h2>
+        </div>
+        <p data-lang-block="en">
+          Every generation in your studio feed includes non-destructive power actions so you never lose a winning seed, prompt, or creative chain:
+        </p>
+        <p data-lang-block="fr">
+          Chaque génération dans votre historique dispose d’actions rapides non destructives pour itérer vite sans jamais perdre un bon prompt, un seed ou une direction visuelle :
+        </p>
+        <div class="rdoc-steps">
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">↺</div>
+            <h4 data-lang-block="en">Recreate</h4>
+            <h4 data-lang-block="fr">Recréer</h4>
+            <p data-lang-block="en">Refills the composer with the exact prompt, model, aspect ratio, seed, and input references of a past render so you can tweak one detail and rerun.</p>
+            <p data-lang-block="fr">Recharge instantanément le prompt, le modèle, le ratio, le seed et les références d’une création passée pour ajuster un détail et relancer.</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">↗</div>
+            <h4 data-lang-block="en">Use in…</h4>
+            <h4 data-lang-block="fr">Utiliser dans…</h4>
+            <p data-lang-block="en">Send any output straight to Image-to-Video, Edit Image, Layers, Upscale, Motion Control, Lip Sync, Brand Overlay Studio, or Save as Element in one click.</p>
+            <p data-lang-block="fr">Envoyez n’importe quel rendu vers Image-vers-Vidéo, Édition, Layers, Upscale, Motion Control, Lip Sync, Brand Overlay Studio ou Enregistrer en Élément en un clic.</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">⇄</div>
+            <h4 data-lang-block="en">Compare (Wipe &amp; Side-by-Side)</h4>
+            <h4 data-lang-block="fr">Comparer (Rideau &amp; Côte à côte)</h4>
+            <p data-lang-block="en">Pick two renders — or compare an output directly against its input reference — with a draggable Wipe slider, Side-by-Side view, and model/prompt diff bar.</p>
+            <p data-lang-block="fr">Comparez deux rendus — ou un résultat face à son image source — avec un curseur rideau interactif, une vue côte à côte et le comparatif des réglages.</p>
+          </div>
+          <div class="rdoc-step">
+            <div class="rdoc-step-n">$</div>
+            <h4 data-lang-block="en">Pre-Run Cost &amp; Crash-Safe Drafts</h4>
+            <h4 data-lang-block="fr">Coût estimé &amp; Brouillons protégés</h4>
+            <p data-lang-block="en">See live model/resolution/cost summaries right next to <strong>Generate</strong>. Long prompts autosave locally per studio tab so page refreshes never wipe your brief.</p>
+            <p data-lang-block="fr">Visualisez modèle, résolution et estimation juste à côté de <strong>Générer</strong>. Vos prompts longs sont sauvegardés automatiquement par onglet.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 07 EDITORIAL PROMPT RECIPES -->
+      <article class="rdoc-section" id="prompt-recipes" data-search="prompts recipes guide luxury fashion editorial cinema ugc product lighting lens recettes prompts mode luxe cinéma">
+        <div class="rdoc-sec-kicker">07 · <span data-lang-block="en">CREATIVE CRAFT</span><span data-lang-block="fr">DIRECTION ARTISTIQUE</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">RITA Prompt Engineering Field Guide</h2>
+          <h2 data-lang-block="fr">Guide Pratique du Prompting — Méthode RITA</h2>
+        </div>
+        <p data-lang-block="en">
+          Great outputs come from film-set language rather than buzzwords. Structure prompts in five short layers: <strong>Subject / @Element → Wardrobe &amp; Action → Location &amp; Atmosphere → Lighting &amp; Lens → Color Grade / Stock</strong>.
+        </p>
+        <p data-lang-block="fr">
+          Les meilleurs rendus viennent du vocabulaire de plateau cinéma plutôt que de mots-clés vagues. Structurez vos prompts en cinq couches : <strong>Sujet / @Élément → Stylisme &amp; Action → Décor &amp; Atmosphère → Lumière &amp; Optique → Étalonnage / Grain</strong>.
+        </p>
+
+        <div class="rdoc-grid-2">
+          <div class="rdoc-card">
+            <img class="rdoc-card-img" src="/assets/rita/blue-bag-desert.webp" alt="" loading="lazy"/>
+            <div class="rdoc-card-body">
+              <h4><span data-lang-block="en">Luxury Leather Packshot · Desert Campaign</span><span data-lang-block="fr">Packshot Maroquinerie · Campagne Désert</span></h4>
+              <div class="rdoc-card-prompt">Sculptural cobalt leather handbag resting on warm wind-carved sand dune, crisp golden-hour raking side light, crisp micro-grain leather texture, 90mm macro lens f/4, clean open upper third for campaign typography, luxury French fashion house campaign</div>
+              <div class="rdoc-card-actions">
+                <button type="button" class="rdoc-copy-btn" onclick="ritaCopySiblingPrompt(this)">Copy prompt</button>
+                <a class="rdoc-link-btn" href="/studio?kind=image"><span data-lang-block="en">Try in Image →</span><span data-lang-block="fr">Tester →</span></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="rdoc-card">
+            <img class="rdoc-card-img" src="/assets/rita/paris-street.webp" alt="" loading="lazy"/>
+            <div class="rdoc-card-body">
+              <h4><span data-lang-block="en">Parisian Street Style · Editorial</span><span data-lang-block="fr">Street Style Parisien · Éditorial</span></h4>
+              <div class="rdoc-card-prompt">Candid full-length street editorial of a woman walking across Haussmann boulevard in oversized wool trench coat, wet cobblestones reflecting soft overcast skylight, 50mm Leica Summilux f/2, subtle Kodak Portra 400 grain, effortless movement</div>
+              <div class="rdoc-card-actions">
+                <button type="button" class="rdoc-copy-btn" onclick="ritaCopySiblingPrompt(this)">Copy prompt</button>
+                <a class="rdoc-link-btn" href="/studio?kind=image"><span data-lang-block="en">Try in Image →</span><span data-lang-block="fr">Tester →</span></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="rdoc-card">
+            <img class="rdoc-card-img" src="/assets/rita/film-1.jpg" alt="" loading="lazy"/>
+            <div class="rdoc-card-body">
+              <h4><span data-lang-block="en">Cinema Anamorphic Frame · Video Ready</span><span data-lang-block="fr">Cadre Cinéma Anamorphique · Prêt Vidéo</span></h4>
+              <div class="rdoc-card-prompt">2.39:1 anamorphic film still, silhouette standing at rain-streaked glass window overlooking neon-lit night harbor, soft tungsten practical lamp inside, subtle halation, 35mm cinema lens, moody atmospheric depth, slow dolly-in ready</div>
+              <div class="rdoc-card-actions">
+                <button type="button" class="rdoc-copy-btn" onclick="ritaCopySiblingPrompt(this)">Copy prompt</button>
+                <a class="rdoc-link-btn" href="/studio?kind=video"><span data-lang-block="en">Try in Video →</span><span data-lang-block="fr">Tester →</span></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="rdoc-card">
+            <img class="rdoc-card-img" src="/assets/rita/ugc.webp" alt="" loading="lazy"/>
+            <div class="rdoc-card-body">
+              <h4><span data-lang-block="en">Authentic UGC Beauty / Lifestyle</span><span data-lang-block="fr">UGC Beauté &amp; Lifestyle Authentique</span></h4>
+              <div class="rdoc-card-prompt">Natural smartphone selfie video frame of a glowing creator applying serum by a sunlit bathroom mirror, soft morning window light, authentic skin pores and flyaway hairs, warm neutral marble tiles, 9:16 vertical composition, candid lifestyle feel</div>
+              <div class="rdoc-card-actions">
+                <button type="button" class="rdoc-copy-btn" onclick="ritaCopySiblingPrompt(this)">Copy prompt</button>
+                <a class="rdoc-link-btn" href="/ads-studio"><span data-lang-block="en">Open Ads Studio →</span><span data-lang-block="fr">Ads Studio →</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 08 CLI & MCP -->
+      <article class="rdoc-section" id="cli-mcp" data-search="cli mcp oh.py claude code codex cursor terminal automation rita_url rita_api_key automatisation terminal">
+        <div class="rdoc-sec-kicker">08 · <span data-lang-block="en">AUTOMATION &amp; DEVELOPERS</span><span data-lang-block="fr">AUTOMATISATION &amp; DÉVELOPPEURS</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">CLI &amp; MCP Server Integration</h2>
+          <h2 data-lang-block="fr">Intégration CLI &amp; Serveur MCP</h2>
+          <a class="rdoc-link-btn" href="/studio/mcp-cli"><span data-lang-block="en">Interactive Setup →</span><span data-lang-block="fr">Configuration interactive →</span></a>
+        </div>
+        <p data-lang-block="en">
+          Every RITA STUDIO instance serves a single-file Python client at <code>/oh.py</code> (zero dependencies, Python 3.9+). Run it directly from your shell or register it as an MCP server inside Claude Code, Codex, or Cursor so your coding agents can generate images, videos, voiceovers, and music directly into your studio library.
+        </p>
+        <p data-lang-block="fr">
+          Chaque instance RITA STUDIO expose un client Python autonome sur <code>/oh.py</code> (zéro dépendance, Python 3.9+). Utilisez-le depuis votre terminal ou enregistrez-le comme serveur MCP dans Claude Code, Codex ou Cursor pour que vos assistants IA génèrent directement dans votre bibliothèque studio.
+        </p>
+
+        <div class="rdoc-code-wrap">
+          <div class="rdoc-code-bar">
+            <span>Terminal · CLI Quickstart</span>
+            <button type="button" class="rdoc-copy-btn" onclick="ritaCopyCode(this)">Copy</button>
+          </div>
+          <pre id="rdocCliSample">curl -fsSL http://localhost:8787/oh.py -o oh.py
+export RITA_URL="http://localhost:8787"
+python3 oh.py models
+python3 oh.py image "Minimalist perfume bottle on travertine stone, warm studio light" --aspect 3:4
+python3 oh.py video "Slow orbital camera move around the bottle" --image ./creation.png --json</pre>
+        </div>
+
+        <div class="rdoc-code-wrap">
+          <div class="rdoc-code-bar">
+            <span>MCP · Claude Code / Cursor</span>
+            <button type="button" class="rdoc-copy-btn" onclick="ritaCopyCode(this)">Copy</button>
+          </div>
+          <pre>claude mcp add rita-studio -e RITA_URL=http://localhost:8787 -- python3 /path/to/oh.py mcp</pre>
+        </div>
+
+        <div class="rdoc-callout" data-lang-block="en">
+          <strong>Safety guardrails:</strong> Environment variables <code>RITA_URL</code> and <code>RITA_API_KEY</code> take priority (legacy <code>OH_URL</code> / <code>OH_API_KEY</code> also work). Set <code>OH_MAX_COST_USD</code> (default <code>5</code>) to cap single-render spend when an autonomous agent triggers video jobs.
+        </div>
+        <div class="rdoc-callout" data-lang-block="fr">
+          <strong>Garde-fous budgétaires :</strong> Les variables <code>RITA_URL</code> et <code>RITA_API_KEY</code> sont lues en priorité (<code>OH_URL</code> / <code>OH_API_KEY</code> restent compatibles). Définissez <code>OH_MAX_COST_USD</code> (par défaut <code>5</code>) pour plafonner le coût d’un rendu lancé par un agent autonome.
+        </div>
+      </article>
+
+      <!-- 09 SELF-HOSTING & LOCAL GPU -->
+      <article class="rdoc-section" id="self-hosting" data-search="self hosting docker compose local gpu hosted mode multi tenant port install auto-hébergement installation">
+        <div class="rdoc-sec-kicker">09 · <span data-lang-block="en">DEPLOYMENT</span><span data-lang-block="fr">DÉPLOIEMENT</span></div>
+        <div class="rdoc-sec-head">
+          <h2 data-lang-block="en">Self-Hosting, Docker &amp; Multi-User Mode</h2>
+          <h2 data-lang-block="fr">Auto-hébergement, Docker &amp; Mode Multi-utilisateurs</h2>
+        </div>
+        <p data-lang-block="en">
+          Run RITA STUDIO on your workstation, a dedicated GPU server, or a shared team deployment with isolated per-key tenant libraries.
+        </p>
+        <p data-lang-block="fr">
+          Déployez RITA STUDIO sur votre poste de travail, sur un serveur GPU dédié ou en mode partagé pour votre équipe avec isolation par clé API.
+        </p>
+
+        <div class="rdoc-code-wrap">
+          <div class="rdoc-code-bar">
+            <span>Python / Docker Compose</span>
+            <button type="button" class="rdoc-copy-btn" onclick="ritaCopyCode(this)">Copy</button>
+          </div>
+          <pre># Local workstation (default port 8787)
+git clone https://github.com/zouhall/rita-studio-app.git
+cd rita-studio-app
+pip install -r requirements.txt
+python3 app.py
+
+# Or with Docker Compose
+docker compose up -d</pre>
+        </div>
+
+        <div class="rdoc-table-wrap">
+          <table class="rdoc-table">
+            <thead>
+              <tr>
+                <th><span data-lang-block="en">Variable</span><span data-lang-block="fr">Variable</span></th>
+                <th><span data-lang-block="en">Purpose</span><span data-lang-block="fr">Rôle</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>HOST</code> / <code>PORT</code></td>
+                <td><span data-lang-block="en">Bind address and port (default <code>127.0.0.1:8787</code>).</span><span data-lang-block="fr">Adresse et port d’écoute (par défaut <code>127.0.0.1:8787</code>).</span></td>
+              </tr>
+              <tr>
+                <td><code>OH_DATA_DIR</code></td>
+                <td><span data-lang-block="en">Directory for SQLite databases, Elements, Brand Kits, and rendered media files.</span><span data-lang-block="fr">Dossier des bases SQLite, Éléments, Brand Kits et fichiers générés.</span></td>
+              </tr>
+              <tr>
+                <td><code>OH_HOSTED=1</code></td>
+                <td><span data-lang-block="en">Enables multi-tenant workspace isolation keyed by each user’s encrypted session / API key (pair with <code>OH_TENANT_SECRET</code>).</span><span data-lang-block="fr">Active l’isolation multi-utilisateurs par clé API / session (à combiner avec <code>OH_TENANT_SECRET</code>).</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="rdoc-empty" id="rdocEmpty" hidden>
+        <span data-lang-block="en">No guides match your filter. Try searching for <strong>casting</strong>, <strong>brand kit</strong>, <strong>video</strong>, or <strong>MCP</strong>.</span>
+        <span data-lang-block="fr">Aucun guide ne correspond à votre recherche. Essayez <strong>casting</strong>, <strong>brand kit</strong>, <strong>vidéo</strong> ou <strong>MCP</strong>.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+<div class="vsm-ov" id="studiosOv" onclick="llmrToggleStudios(event)"></div><div class="vsm-panel" id="studiosPanel" style="display:none"><div class="vsm-head"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="fill:none;stroke:currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><h3>Studios</h3></div><div class="vsm-grid" id="spGrid"><a href="/ads-studio" class="vsm-card" id="nav-ads-studio"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/red-ruffles.webp"/></span><span class="vsm-name">Ads Studio</span></a><a href="/marketing-studio" class="vsm-card" id="nav-marketing-studio"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/blue-bag-desert.webp"/></span><span class="vsm-name">Marketing Studio</span></a><a href="/shorts-studio" class="vsm-card" id="nav-shorts-studio"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/reels.webp"/></span><span class="vsm-name">Shorts Studio</span></a><a href="/faceless-studio" class="vsm-card" id="nav-faceless-studio"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/film-1.jpg"/></span><span class="vsm-name">Faceless Studio</span></a><a href="/studio/workflows" class="vsm-card" id="nav-workflows"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/mimi-sheet.webp"/></span><span class="vsm-name">Workflows</span></a><a href="/studio/clipping" class="vsm-card" id="nav-clipping"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/cinema.webp"/></span><span class="vsm-name">AI Clipping</span></a><a href="/studio/vibe-motion" class="vsm-card" id="nav-vibe"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/animation-2d.webp"/></span><span class="vsm-name">Vibe Motion</span></a><a href="/studio?kind=image&amp;tab=ai_influencer" class="vsm-card" id="nav-influencer"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/portofino.webp"/></span><span class="vsm-name">AI Influencer</span></a><a href="/studio/apps" class="vsm-card" id="nav-apps"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/worlds-portofino.webp"/></span><span class="vsm-name">Explore Apps</span></a><a href="/studio/mcp-cli" class="vsm-card" id="nav-mcp-cli"><span class="vsm-tile"><img loading="lazy" alt="" src="/assets/rita/worlds-business.webp"/></span><span class="vsm-name">CLI &amp; MCP</span></a></div></div><div class="km-panel" id="km-image" data-kind="image" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=image&amp;tab=text_to_image" onclick="llmrKmGo(event,'image','text_to_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-pill" style="left:8%;top:12%;width:84%;height:22%;"></i><i class="ka ka-dot" style="left:12%;top:19%;width:5%;height:8%;"></i><i class="ka ka-dot" style="left:83%;top:16%;width:8%;height:14%;"></i><i class="ka ka-p" style="--img:url(/assets/rita/film-2.jpg);left:8%;top:44%;width:21%;height:44%;"></i><i class="ka ka-p" style="--img:url(/assets/rita/paris-street.webp);left:29.5%;top:44%;width:21%;height:44%;border-color:var(--accent);"></i><i class="ka ka-p" style="--img:url(/assets/rita/portofino.webp);left:51%;top:44%;width:21%;height:44%;"></i><i class="ka ka-p" style="--img:url(/assets/rita/ugc.webp);left:72.5%;top:44%;width:21%;height:44%;"></i></span><span class="km-name">Create Image</span></a><a class="km-card" href="/studio?kind=image&amp;tab=ai_influencer" onclick="llmrKmGo(event,'image','ai_influencer',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/rita/reels.webp);left:7%;top:22%;width:22%;height:54%;transform:rotate(-7deg);"></i><i class="ka ka-p" style="--img:url(/assets/rita/portofino.webp);left:23%;top:10%;width:34%;height:72%;"></i><i class="ka ka-pill" style="left:62%;top:20%;width:32%;height:17%;border-color:var(--accent);"></i><i class="ka ka-dot" style="left:65%;top:24%;width:6%;height:9%;"></i><i class="ka ka-pill" style="left:62%;top:41%;width:32%;height:17%;"></i><i class="ka ka-dot" style="left:65%;top:45%;width:6%;height:9%;"></i><i class="ka ka-pill" style="left:62%;top:62%;width:32%;height:17%;"></i><i class="ka ka-dot" style="left:65%;top:66%;width:6%;height:9%;"></i></span><span class="km-name">AI Influencer</span></a><a class="km-card" href="/studio?kind=image&amp;tab=face_swap" onclick="llmrKmGo(event,'image','face_swap',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/rita/reels.webp);left:10%;top:24%;width:25%;height:52%;"></i><i class="ka ka-p" style="--img:url(/assets/rita/portofino.webp);left:52%;top:11%;width:36%;height:74%;"></i><i class="ka ka-sel" style="left:61%;top:23%;width:20%;height:32%;border-style:solid;border-radius:9px;"></i><i class="ka ka-dot" style="left:38%;top:39%;width:11%;height:18%;display:grid;place-items:center;color:var(--accent-fg);padding:2px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></i></span><span class="km-name">Face Swap</span></a><a class="km-card" href="/studio?kind=image&amp;tab=upscale_image" onclick="llmrKmGo(event,'image','upscale_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/rita/film-2.jpg);left:8%;top:10%;width:60%;height:80%;"></i><i class="ka ka-badge" style="left:55%;top:14%;width:0%;height:0%;width:auto;height:auto;">4K</i><i class="ka ka-p" style="left:56%;top:40%;width:36%;height:50%;border-radius:50%;--img:url(/assets/rita/film-2.jpg);background-size:420%;background-position:32% 24%;border:2px solid var(--accent);"></i></span><span class="km-name">Upscale Image</span></a></div><div class="km-sep"></div><div class="km-cols"><div><div class="km-feat-label">Models</div><div class="km-feat" id="km-models-image"></div></div></div></div><div class="km-panel" id="km-video" data-kind="video" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=video&amp;tab=text_to_video" onclick="llmrKmGo(event,'video','text_to_video',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/rita/film-1.jpg);left:12%;top:10%;width:76%;height:64%;"></i><i class="ka ka-play" style="left:43%;top:27%;width:14%;height:26%;"></i><i class="ka ka-line" style="left:12%;top:84%;width:76%;height:4%;"></i><i class="ka ka-line on" style="left:12%;top:84%;width:34%;height:4%;"></i><i class="ka ka-dot" style="left:44%;top:80%;width:6%;height:11%;"></i></span><span class="km-name">Create Video</span></a><a class="km-card" href="/studio?kind=video&amp;tab=edit_video" onclick="llmrKmGo(event,'video','edit_video',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/rita/film-2.jpg);left:12%;top:8%;width:76%;height:62%;"></i><i class="ka ka-svg" style="left:76%;top:12%;width:9%;height:18%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></i><i class="ka ka-play" style="left:43%;top:25%;width:14%;height:26%;"></i><i class="ka ka-line" style="left:12%;top:80%;width:76%;height:4%;"></i><i class="ka ka-line on" style="left:34%;top:80%;width:26%;height:4%;"></i><i class="ka ka-dot" style="left:34%;top:76%;width:5%;height:11%;"></i><i class="ka ka-dot" style="left:58%;top:76%;width:5%;height:11%;"></i></span><span class="km-name">Edit Video</span></a><a class="km-card" href="/studio?kind=video&amp;tab=motion_control" onclick="llmrKmGo(event,'video','motion_control',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/rita/portofino.webp);left:7%;top:16%;width:24%;height:62%;"></i><i class="ka ka-svg" style="left:34%;top:32%;width:12%;height:28%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></i><i class="ka ka-p" style="--img:url(/assets/rita/red-ruffles.webp);left:50%;top:12%;width:43%;height:66%;"></i><i class="ka ka-play" style="left:66%;top:33%;width:12%;height:24%;"></i><i class="ka ka-line" style="left:50%;top:86%;width:43%;height:4%;"></i><i class="ka ka-line on" style="left:50%;top:86%;width:22%;height:4%;"></i></span><span class="km-name">Motion Control</span></a><a class="km-card" href="/studio?kind=video&amp;tab=remix" onclick="llmrKmGo(event,'video','remix',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/rita/film-2.jpg);left:8%;top:14%;width:46%;height:62%;transform:rotate(-5deg);"></i><i class="ka ka-p" style="--img:url(/assets/rita/blue-bag-desert.webp);left:40%;top:22%;width:46%;height:62%;transform:rotate(5deg);border-color:var(--accent);"></i><i class="ka ka-svg" style="left:42%;top:6%;width:14%;height:24%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></i><i class="ka ka-play" style="left:58%;top:42%;width:12%;height:22%;"></i></span><span class="km-name">Remix</span></a></div><div class="km-sep"></div><div class="km-cols"><div><div class="km-feat-label">Features</div><div class="km-feat"><a class="km-item" href="/studio?kind=video&amp;tab=extend_video" onclick="llmrKmGo(event,'video','extend_video',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h14m0 0-5-5m5 5-5 5"/><path d="M21 5v14"/></svg><span>Extend Video</span></a><a class="km-item" href="/studio?kind=video&amp;tab=upscale_video" onclick="llmrKmGo(event,'video','upscale_video',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>Upscale Video</span></a><a class="km-item" href="/studio?kind=video&amp;tab=lip_sync" onclick="llmrKmGo(event,'video','lip_sync',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 4v16M16 6v12M20 10v4"/></svg><span>Lip Sync</span></a><a class="km-item" href="/studio/tools/face-swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15 6.5a4 4 0 0 1 0 5M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg><span>Face Swap</span></a></div></div><div><div class="km-feat-label">Models</div><div class="km-feat" id="km-models-video"></div></div></div></div><div class="km-panel" id="km-audio" data-kind="audio" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=audio&amp;tab=tts" onclick="llmrKmGo(event,'audio','tts',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-line" style="left:10%;top:14%;width:80%;height:4%;"></i><i class="ka ka-line on" style="left:10%;top:27%;width:62%;height:4%;"></i><i class="ka ka-line" style="left:10%;top:40%;width:74%;height:4%;"></i><i class="ka ka-play" style="left:10%;top:58%;width:14%;height:26%;"></i><i class="ka" style="left:29%;top:58%;width:62%;height:26%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:75%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:30%"></i></i></span><span class="km-name">Text to Speech</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=voicechange" onclick="llmrKmGo(event,'audio','voicechange',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-p" style="--img:url(/assets/rita/film-1.jpg);left:6%;top:22%;width:22%;height:52%;border-radius:9px;"></i><i class="ka" style="left:32%;top:30%;width:36%;height:36%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i></i><i class="ka ka-p" style="--img:url(/assets/rita/portofino.webp);left:72%;top:22%;width:22%;height:52%;border-radius:9px;border:2px solid var(--accent);"></i></span><span class="km-name">Voice Change</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=translate" onclick="llmrKmGo(event,'audio','translate',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka" style="left:8%;top:14%;width:84%;height:38%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:80%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:95%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:35%"></i><i class="ka-bar" style="height:85%"></i></i><i class="ka ka-chip" style="left:9%;top:68%;width:0%;height:0%;width:auto;height:auto;">DE</i><i class="ka ka-chip" style="left:26%;top:68%;width:0%;height:0%;width:auto;height:auto;">ES</i><i class="ka ka-chip on" style="left:42%;top:68%;width:0%;height:0%;width:auto;height:auto;">IT</i><i class="ka ka-chip" style="left:58%;top:68%;width:0%;height:0%;width:auto;height:auto;">KO</i><i class="ka ka-chip" style="left:75%;top:68%;width:0%;height:0%;width:auto;height:auto;">PT</i></span><span class="km-name">Translate</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=music" onclick="llmrKmGo(event,'audio','music',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-pill" style="left:7%;top:10%;width:22%;height:13%;border-color:var(--accent);"></i><i class="ka ka-pill" style="left:32%;top:10%;width:22%;height:13%;"></i><i class="ka ka-svg" style="left:80%;top:8%;width:12%;height:20%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i><i class="ka" style="left:7%;top:42%;width:86%;height:46%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:75%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i></i></span><span class="km-name">Music</span></a></div></div>
+<script src="/chrome.js"></script>
+<script src="/menus.js"></script>
+<script>
+(function() {
+  var root = document.getElementById("ritaDocsRoot");
+  var searchInput = document.getElementById("rdocSearch");
+
+  function setLang(lang, persist) {
+    lang = lang === "fr" ? "fr" : "en";
+    root.setAttribute("data-docs-lang", lang);
+    document.querySelectorAll(".rdoc-lang-btn").forEach(function(btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-doclang") === lang ? "true" : "false");
+    });
+    if (searchInput) {
+      searchInput.placeholder = lang === "fr" ? "Filtrer guides et tutoriels..." : "Filter guides & tutorials...";
+    }
+    document.title = lang === "fr" ? "RITA STUDIO · Docs & Tutoriels" : "RITA STUDIO · Docs & Tutorials";
+    if (persist) {
+      try { localStorage.setItem("rita-docs-lang", lang); } catch (e) {}
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set("docs_lang", lang);
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
+  }
+
+  window.ritaSetDocsLang = function(lang) { setLang(lang, true); };
+
+  window.ritaFilterDocs = function(raw) {
+    var q = (raw || "").trim().toLowerCase();
+    var sections = document.querySelectorAll("#rdocSections .rdoc-section");
+    var visible = 0;
+    sections.forEach(function(sec) {
+      var hay = ((sec.getAttribute("data-search") || "") + " " + sec.textContent).toLowerCase();
+      var match = !q || hay.indexOf(q) !== -1;
+      sec.hidden = !match;
+      if (match) visible++;
+    });
+    var empty = document.getElementById("rdocEmpty");
+    if (empty) empty.hidden = visible > 0;
+  };
+
+  function flashCopied(btn) {
+    var lang = root.getAttribute("data-docs-lang");
+    var prev = btn.textContent;
+    btn.textContent = lang === "fr" ? "Copié ✓" : "Copied ✓";
+    setTimeout(function() { btn.textContent = prev; }, 1400);
+  }
+
+  window.ritaCopyCode = function(btn) {
+    var pre = btn.closest(".rdoc-code-wrap") && btn.closest(".rdoc-code-wrap").querySelector("pre");
+    if (!pre) return;
+    navigator.clipboard.writeText(pre.textContent.trim()).then(function() { flashCopied(btn); }).catch(function() {});
+  };
+
+  window.ritaCopySiblingPrompt = function(btn) {
+    var box = btn.closest(".rdoc-card-body") && btn.closest(".rdoc-card-body").querySelector(".rdoc-card-prompt");
+    if (!box) return;
+    navigator.clipboard.writeText(box.textContent.trim()).then(function() { flashCopied(btn); }).catch(function() {});
+  };
+
+  // Update CLI origin dynamically to match current host
+  var cliEl = document.getElementById("rdocCliSample");
+  if (cliEl && location.origin && location.origin.indexOf("http") === 0) {
+    cliEl.textContent = cliEl.textContent.replace(/http:\/\/localhost:8787/g, location.origin);
+  }
+
+  // Resolve initial Docs language: ?docs_lang=fr | ?lang=fr | localStorage | browser fr
+  var initial = "en";
+  try {
+    var sp = new URLSearchParams(location.search);
+    var p = (sp.get("docs_lang") || sp.get("lang") || "").toLowerCase();
+    if (p === "fr" || p === "en") initial = p;
+    else {
+      var saved = localStorage.getItem("rita-docs-lang");
+      if (saved === "fr" || saved === "en") initial = saved;
+    }
+  } catch (e) {}
+  setLang(initial, false);
+
+  // Highlight active TOC item on scroll
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".rdoc-toc a[href^='#']"));
+  if ("IntersectionObserver" in window && tocLinks.length) {
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (!entry.isIntersecting) return;
+        var id = "#" + entry.target.id;
+        tocLinks.forEach(function(a) {
+          a.classList.toggle("is-active", a.getAttribute("href") === id);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px" });
+    document.querySelectorAll("#rdocSections .rdoc-section").forEach(function(s) { obs.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -295,6 +295,13 @@ html[data-st-kind="image"] .studio-row .studio-pick.studio-pick-wrap{flex:1 1 16
 .ads-style{cursor:pointer;text-align:center;border:0;background:transparent;color:var(--text);font-size:17px;padding:0}
 .ads-style .c{aspect-ratio:16/10;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:54px;margin-bottom:10px;border:2px solid transparent;position:relative}
 .ads-style .c small{position:absolute;left:10px;bottom:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:#0007;border-radius:99px;padding:2px 9px;color:#fff}
+.ads-style:not(.add) .c{overflow:hidden;isolation:isolate}
+.ads-style .c .gl{position:relative;z-index:0}
+.ads-style .c .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.ads-style:not(.add) .c::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent 52%,rgba(13,10,14,.72));pointer-events:none}
+.ads-style .c small{z-index:3}
+.ads-style:hover .c .cv{transform:scale(1.06)}
+@media (hover:none){.ads-style:hover .c .cv{transform:none}}
 .ads-style:hover .c,.ads-style.on .c{border-color:var(--a-lime-d)}
 .ads-style{position:relative}
 .ads-style.add .c{flex-direction:column;gap:10px;font-size:15px;border:2px dashed var(--border-2);background:var(--surface-3);color:var(--text)}
@@ -336,6 +343,8 @@ html[data-st-kind="image"] .studio-row .studio-pick.studio-pick-wrap{flex:1 1 16
 .ads-fan div:nth-child(1){transform:rotate(-9deg) translateY(14px);background:linear-gradient(135deg,#f472b6,#f59e0b)}
 .ads-fan div:nth-child(2){transform:translateY(-4px);z-index:1;background:linear-gradient(135deg,#34d399,#38bdf8)}
 .ads-fan div:nth-child(3){transform:rotate(9deg) translateY(14px);background:linear-gradient(135deg,#a78bfa,#fb7185)}
+.ads-fan div{overflow:hidden}
+.ads-fan div img{width:100%;height:100%;object-fit:cover;display:block}
 .ads-linkrow{display:flex;gap:12px;text-align:left}
 .ads-in{flex:1;display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:0 18px;height:62px}
 .ads-in input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:17px}
@@ -395,7 +404,7 @@ html[data-st-kind="image"] .studio-row .studio-pick.studio-pick-wrap{flex:1 1 16
 <body data-page="ads">
 <aside id="sb">
   <a class="rail-logo" href="/studio" aria-label="RITA STUDIO" data-tip="RITA STUDIO">
-    <img src="/assets/brand/favicon-192.png" width="36" height="36" alt=""/>
+    <img src="/assets/brand/logo.png" width="52" height="29" alt=""/>
   </a>
   <a class="rail-btn" href="/studio/assets" id="ohAssets" aria-label="Assets" data-tip="Assets">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -412,7 +421,7 @@ html[data-st-kind="image"] .studio-row .studio-pick.studio-pick-wrap{flex:1 1 16
 </div>
 <main>
 <header class="topbar">
-  <a class="vn-brand" href="/studio" data-no-i18n><img src="/assets/brand/logo.webp" alt="RITA STUDIO" width="72" height="48"/></a>
+  <a class="vn-brand" href="/studio" data-no-i18n><img src="/assets/brand/logo.png" alt="RITA STUDIO" width="68" height="38"/></a>
   <nav class="vnav" id="vnav" aria-label="Studio tools">
     <a class="vn-item" data-kind="image" href="/studio?kind=image" onclick="ohGo(event,'image')">Image</a>
     <a class="vn-item" data-kind="video" href="/studio?kind=video" onclick="ohGo(event,'video')">Video</a>
@@ -420,7 +429,7 @@ html[data-st-kind="image"] .studio-row .studio-pick.studio-pick-wrap{flex:1 1 16
     <a class="vn-item" data-page="agent" href="/studio/agent">AI Agent</a>
     <button type="button" class="vn-item" id="nav-studios" aria-haspopup="true" aria-controls="studiosPanel" aria-expanded="false" onclick="llmrToggleStudios(event)">Studios</button>
     <a class="vn-item" id="nav-cli" href="/studio/mcp-cli">CLI &amp; MCP</a>
-    <a class="vn-item" id="nav-docs" href="https://videorouter.sh/open-higgsfield/docs" target="_blank" rel="noopener">Docs</a>
+    <a class="vn-item" id="nav-docs" href="/docs">Docs</a>
   </nav>
   <div class="rita-topbar-actions">
     <a class="rita-site-link" href="https://rita.studio/" target="_blank" rel="noopener" aria-label="rita.studio" data-no-i18n>
@@ -1768,6 +1777,30 @@ function refThumbs(ta, getItems, watch, opts) {
       b.onclick = mBack;
     });
   }
+  var ADS_COVERS = {
+    "singing-ads": "reels.webp",
+    "micro-drama": "film-2.jpg",
+    "cartoon-story": "animation-2d.webp",
+    "cinematic-story": "cinema.webp",
+    "claymation-story": "beige-studio.webp",
+    "talking-object": "blue-bag-desert.webp",
+    "inside-the-body": "kino-1.webp",
+    "doll-story": "red-ruffles.webp",
+    "crochet-story": "desert-rose.webp",
+    "static-ad": "fashion-hero.webp",
+    "lifestyle-shot": "portofino.webp",
+    "ugc-selfie": "ugc.webp"
+  };
+  var ADS_COVER_POOL = { video: [ "film-1.jpg", "paris-street.webp", "catwalk.webp", "worlds-portofino.webp" ], image: [ "about-studio.webp", "worlds-business.webp", "mimi-sheet.webp", "worlds-school.webp" ] };
+  function adsStyleCover(s) {
+    var f = ADS_COVERS[s.id];
+    if (!f) {
+      var pool = ADS_COVER_POOL[s.kind] || ADS_COVER_POOL.image, h = 0, id = String(s.id || s.label || "");
+      for (var i = 0; i < id.length; i++) h = h * 31 + id.charCodeAt(i) >>> 0;
+      f = pool[h % pool.length];
+    }
+    return "/assets/rita/" + f;
+  }
   function vStyles(md, arg) {
     var f = arg.filter || "all";
     var navItems = [ [ "all", "All" ], [ "image", "Image" ], [ "video", "Video" ], [ "mine", "My styles" ] ];
@@ -1778,7 +1811,7 @@ function refThumbs(ta, getItems, watch, opts) {
     md.innerHTML = head("Styles") + '<div class="ads-mb"><div class="ads-nav">' + navItems.map(function(n) {
       return '<button data-f="' + n[0] + '" class="' + (f === n[0] ? "on" : "") + '">' + n[1] + "</button>";
     }).join("") + '</div><div class="ads-pane"><div class="ads-sgrid">' + addCard + list.map(function(s) {
-      return '<div class="ads-style ' + (A.sel.style && A.sel.style.id === s.id ? "on" : "") + '" data-s="' + esc(s.id) + '" style="cursor:pointer"><div class="c" style="background:linear-gradient(135deg,' + s.colors[0] + "," + s.colors[1] + ')">' + esc(s.glyph) + '<small class="' + (s.custom ? "mine" : "") + '">' + (s.custom ? "mine · " : "") + s.kind + "</small></div>" + esc(s.label) + (s.custom ? '<button class="sx" data-edit="' + esc(s.id) + '" title="Edit">&#9998;</button><button class="sd" data-del="' + esc(s.id) + '" title="Delete">&#10005;</button>' : "") + "</div>";
+      return '<div class="ads-style ' + (A.sel.style && A.sel.style.id === s.id ? "on" : "") + '" data-s="' + esc(s.id) + '" style="cursor:pointer"><div class="c" style="background:linear-gradient(135deg,' + s.colors[0] + "," + s.colors[1] + ')"><span class="gl">' + esc(s.glyph) + '</span><img class="cv" loading="lazy" alt="" src="' + adsStyleCover(s) + '" onerror="this.remove()"><small class="' + (s.custom ? "mine" : "") + '">' + (s.custom ? "mine · " : "") + s.kind + "</small></div>" + esc(s.label) + (s.custom ? '<button class="sx" data-edit="' + esc(s.id) + '" title="Edit">&#9998;</button><button class="sd" data-del="' + esc(s.id) + '" title="Delete">&#10005;</button>' : "") + "</div>";
     }).join("") + "</div>" + (f === "mine" && !list.length ? '<div class="ads-emptyl"><b>No styles of your own yet</b>Create one and reuse it for every ad.</div>' : "") + "</div></div>";
     wire(md);
     var byId = function(id) {
@@ -1982,7 +2015,7 @@ function refThumbs(ta, getItems, watch, opts) {
     });
   }
   function vAddProduct(md) {
-    md.innerHTML = head("Add your product", true) + '<div class="ads-pane"><div class="ads-center"><div class="ads-fan"><div>&#129524;</div><div>&#129716;</div><div>&#128085;</div></div><h1>Add your product</h1><p>Add a link or upload images to use your product across generations</p>' + '<div class="ads-linkrow"><div class="ads-in"><span style="opacity:.6">&#128279;</span><input id="adsLink" placeholder="Add product from link" autocomplete="off"></div><button class="ads-btn" id="adsLinkGo">Add</button></div>' + '<div id="adsLinkErr" class="ads-err" style="text-align:left"></div>' + '<div style="text-align:left;margin-top:18px"><button class="ads-add" style="width:170px" data-manual="1"><span class="pl" style="width:56px;height:56px">+</span></button><div style="margin-top:10px;font-size:17px">Add manually</div></div></div></div>';
+    md.innerHTML = head("Add your product", true) + '<div class="ads-pane"><div class="ads-center"><div class="ads-fan"><div><img alt="" src="/assets/rita/blue-bag-desert.webp"></div><div><img alt="" src="/assets/rita/fashion-hero.webp"></div><div><img alt="" src="/assets/rita/red-ruffles.webp"></div></div><h1>Add your product</h1><p>Add a link or upload images to use your product across generations</p>' + '<div class="ads-linkrow"><div class="ads-in"><span style="opacity:.6">&#128279;</span><input id="adsLink" placeholder="Add product from link" autocomplete="off"></div><button class="ads-btn" id="adsLinkGo">Add</button></div>' + '<div id="adsLinkErr" class="ads-err" style="text-align:left"></div>' + '<div style="text-align:left;margin-top:18px"><button class="ads-add" style="width:170px" data-manual="1"><span class="pl" style="width:56px;height:56px">+</span></button><div style="margin-top:10px;font-size:17px">Add manually</div></div></div></div>';
     wire(md);
     md.querySelector("[data-manual]").onclick = function() {
       mGo("newProduct", {
@@ -2452,5 +2485,6 @@ function refThumbs(ta, getItems, watch, opts) {
   chipsRender();
 })();
 </script>
+<script src="/js/brand-kit.js" defer></script>
 </body>
 </html>

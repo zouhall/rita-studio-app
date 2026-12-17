@@ -73,6 +73,8 @@
 .fl-empty{color:var(--text-muted);font-size:13.5px;padding:22px;text-align:center;border:1px dashed var(--border-2);border-radius:var(--radius)}
 .fl-head{display:flex;gap:14px;align-items:center;max-width:980px;margin:0 auto}
 .fl-av{width:56px;height:56px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:27px}
+.fl-av{overflow:hidden}
+.fl-av img{width:100%;height:100%;object-fit:cover;display:block}
 .fl-ttl{font-family:"Archivo Narrow","Arial Narrow",Impact,sans-serif;font-stretch:condensed;text-transform:uppercase;font-size:26px;font-weight:800;
   letter-spacing:-.01em;line-height:1.1;display:flex;align-items:center;gap:8px}
 .fl-ttl input{font:inherit;text-transform:inherit;letter-spacing:inherit;background:var(--surface-2);color:var(--text);border:1px solid var(--border-2);border-radius:8px;padding:0 8px;outline:0;max-width:340px}
@@ -161,7 +163,7 @@
 <body data-page="faceless">
 <aside id="sb">
   <a class="rail-logo" href="/studio" aria-label="RITA STUDIO" data-tip="RITA STUDIO">
-    <img src="/assets/brand/favicon-192.png" width="36" height="36" alt=""/>
+    <img src="/assets/brand/logo.png" width="52" height="29" alt=""/>
   </a>
   <a class="rail-btn" href="/studio/assets" id="ohAssets" aria-label="Assets" data-tip="Assets">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -178,7 +180,7 @@
 </div>
 <main>
 <header class="topbar">
-  <a class="vn-brand" href="/studio" data-no-i18n><img src="/assets/brand/logo.webp" alt="RITA STUDIO" width="72" height="48"/></a>
+  <a class="vn-brand" href="/studio" data-no-i18n><img src="/assets/brand/logo.png" alt="RITA STUDIO" width="68" height="38"/></a>
   <nav class="vnav" id="vnav" aria-label="Studio tools">
     <a class="vn-item" data-kind="image" href="/studio?kind=image" onclick="ohGo(event,'image')">Image</a>
     <a class="vn-item" data-kind="video" href="/studio?kind=video" onclick="ohGo(event,'video')">Video</a>
@@ -186,7 +188,7 @@
     <a class="vn-item" data-page="agent" href="/studio/agent">AI Agent</a>
     <button type="button" class="vn-item" id="nav-studios" aria-haspopup="true" aria-controls="studiosPanel" aria-expanded="false" onclick="llmrToggleStudios(event)">Studios</button>
     <a class="vn-item" id="nav-cli" href="/studio/mcp-cli">CLI &amp; MCP</a>
-    <a class="vn-item" id="nav-docs" href="https://videorouter.sh/open-higgsfield/docs" target="_blank" rel="noopener">Docs</a>
+    <a class="vn-item" id="nav-docs" href="/docs">Docs</a>
   </nav>
   <div class="rita-topbar-actions">
     <a class="rita-site-link" href="https://rita.studio/" target="_blank" rel="noopener" aria-label="rita.studio" data-no-i18n>
@@ -371,15 +373,18 @@
     })[0] || null;
   }
   function coverImage(id) {
-    var covers = {
-      education: "worlds-school.webp", history: "kino-1.webp", kids: "animation-2d.webp",
-      storytelling: "cinema.webp", science: "blue-bag-desert.webp", finance: "worlds-business.webp",
-      motivation: "desert-rose.webp", mystery: "catwalk.webp", "paper-collage": "mimi-sheet.webp",
-      "hand-drawn": "kino-1.webp", claymation: "reels.webp", watercolor: "animation-2d.webp",
-      cinematic: "film-2.jpg", "3d-cartoon": "fashion-hero.webp", "flat-vector": "animation-2d.webp",
-      "dark-documentary": "film-1.jpg"
-    };
-    return '<img src="/assets/rita/' + (covers[id] || "cinema.webp") + '" alt="" loading="lazy">';
+    return '<img src="' + coverUrl(id) + '" alt="" loading="lazy">';
+  }
+  var FL_COVERS = {
+    education: "worlds-school.webp", history: "kino-1.webp", kids: "animation-2d.webp",
+    storytelling: "cinema.webp", science: "about-studio.webp", finance: "worlds-business.webp",
+    motivation: "desert-rose.webp", mystery: "paris-street.webp", "paper-collage": "mimi-sheet.webp",
+    "hand-drawn": "beige-studio.webp", claymation: "reels.webp", watercolor: "portofino.webp",
+    cinematic: "film-2.jpg", "3d-cartoon": "fashion-hero.webp", "flat-vector": "worlds-portofino.webp",
+    "dark-documentary": "film-1.jpg"
+  };
+  function coverUrl(id) {
+    return "/assets/rita/" + (FL_COVERS[id] || "cinema.webp");
   }
   function grad(c) {
     return "linear-gradient(135deg," + c[0] + "," + c[1] + ")";
@@ -666,7 +671,7 @@
       F.eps = r[1].episodes;
       var cat = catOf(F.ch.category);
       $("flAv").style.background = grad(cat.colors);
-      $("flAv").textContent = cat.glyph;
+      $("flAv").innerHTML = coverImage(cat.id);
       $("flName").textContent = F.ch.name;
       $("flIp").textContent = F.ch.prompt || F.ch.reference_url || (F.ch.has_script ? "Uploaded script" : "");
       F.topics = F.ch.topics.slice();
@@ -770,7 +775,7 @@
     }).join("");
   }
   function renderTopics() {
-    var s = F.sel, scriptRow = F.ch.has_script ? '<button class="fl-opt' + (s.useUpload ? " on" : "") + '" data-up="1"><span class="fl-chk">' + (s.useUpload ? "&#10003;" : "") + '</span><span>&#128196; Your uploaded script — <span style="color:var(--text-muted)">' + esc(F.ch.script_preview.slice(0, 90)) + "…</span></span></button>" : "";
+    var s = F.sel, scriptRow = F.ch.has_script ? '<button class="fl-opt' + (s.useUpload ? " on" : "") + '" data-up="1"><span class="fl-chk">' + (s.useUpload ? "&#10003;" : "") + '</span><span><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Your uploaded script — <span style="color:var(--text-muted)">' + esc(F.ch.script_preview.slice(0, 90)) + "…</span></span></button>" : "";
     var shown = s.useUpload ? F.ch.script_preview + "…" : s.topic;
     $("flStepBody").innerHTML = '<div class="fl-panel fl-topic"><textarea id="flTopic" maxlength="300" rows="2" placeholder="Type your own topic, or pick one below"' + (s.useUpload ? " disabled" : "") + ">" + esc(shown) + "</textarea>" + '<div class="fl-tags">' + '<span class="fl-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/></svg><select id="flAsp">' + opt(F.opts.aspects, s.aspect, function(v) {
       return v;

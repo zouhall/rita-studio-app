@@ -287,6 +287,15 @@
 .mkt-st .c small{position:absolute;left:10px;bottom:9px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:rgba(10,10,12,.7);border-radius:99px;padding:3px 9px;color:#fff;font-weight:600}
 .mkt-st:hover .c{border-color:var(--border-2);transform:translateY(-2px)}.mkt-st.on .c{border-color:var(--accent);box-shadow:var(--ring)}
 .mkt-st .n{padding-left:2px}
+.mkt-st .c{isolation:isolate}
+.mkt-st .c .gl{position:relative;z-index:0}
+.mkt-st .c .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.mkt-st .c::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent 55%,rgba(13,10,14,.7));pointer-events:none}
+.mkt-st .c small{z-index:3}
+.mkt-st:hover .c .cv{transform:scale(1.06)}
+@media (hover:none){.mkt-st:hover .c .cv{transform:none}}
+.ads-fan div{overflow:hidden}
+.ads-fan div img{width:100%;height:100%;object-fit:cover;display:block}
 .mkt-ph{display:flex;align-items:center;gap:14px;margin:0 0 18px}
 .mkt-ph h3{margin:0;font-size:18px;font-weight:600;flex:1;color:var(--text)}
 .mkt-ph input{background:var(--surface-3);border:1px solid var(--border-2);color:var(--text);border-radius:var(--radius-sm);padding:10px 14px;font:inherit;font-size:14px;width:260px;outline:0}
@@ -498,7 +507,7 @@
 <body data-page="marketing">
 <aside id="sb">
   <a class="rail-logo" href="/studio" aria-label="RITA STUDIO" data-tip="RITA STUDIO">
-    <img src="/assets/brand/favicon-192.png" width="36" height="36" alt=""/>
+    <img src="/assets/brand/logo.png" width="52" height="29" alt=""/>
   </a>
   <a class="rail-btn" href="/studio/assets" id="ohAssets" aria-label="Assets" data-tip="Assets">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -515,7 +524,7 @@
 </div>
 <main>
 <header class="topbar">
-  <a class="vn-brand" href="/studio" data-no-i18n><img src="/assets/brand/logo.webp" alt="RITA STUDIO" width="72" height="48"/></a>
+  <a class="vn-brand" href="/studio" data-no-i18n><img src="/assets/brand/logo.png" alt="RITA STUDIO" width="68" height="38"/></a>
   <nav class="vnav" id="vnav" aria-label="Studio tools">
     <a class="vn-item" data-kind="image" href="/studio?kind=image" onclick="ohGo(event,'image')">Image</a>
     <a class="vn-item" data-kind="video" href="/studio?kind=video" onclick="ohGo(event,'video')">Video</a>
@@ -523,7 +532,7 @@
     <a class="vn-item" data-page="agent" href="/studio/agent">AI Agent</a>
     <button type="button" class="vn-item" id="nav-studios" aria-haspopup="true" aria-controls="studiosPanel" aria-expanded="false" onclick="llmrToggleStudios(event)">Studios</button>
     <a class="vn-item" id="nav-cli" href="/studio/mcp-cli">CLI &amp; MCP</a>
-    <a class="vn-item" id="nav-docs" href="https://videorouter.sh/open-higgsfield/docs" target="_blank" rel="noopener">Docs</a>
+    <a class="vn-item" id="nav-docs" href="/docs">Docs</a>
   </nav>
   <div class="rita-topbar-actions">
     <a class="rita-site-link" href="https://rita.studio/" target="_blank" rel="noopener" aria-label="rita.studio" data-no-i18n>
@@ -1244,6 +1253,21 @@ function refThumbs(ta, getItems, watch, opts) {
       return s.id === id;
     })[0] || null;
   }
+  var MKT_GROUP_COVERS = { "product-shot": "blue-bag-desert.webp", ads: "fashion-hero.webp", marketplace: "beige-studio.webp", ugc: "ugc.webp", motion: "red-ruffles.webp", tiktok: "reels.webp" };
+  var MKT_STYLE_COVERS = {
+    closeup: "casting-elara.jpg", faceless: "about-studio.webp", "full-body": "catwalk.webp", editorial: "fashion-hero.webp",
+    "ugc-photo": "casting-jiae.jpg", "studio-white": "beige-studio.webp", "color-pop": "red-ruffles.webp", natural: "desert-rose.webp",
+    "flat-lay": "worlds-business.webp", "hero-ad": "blue-bag-desert.webp", "sale-banner": "worlds-portofino.webp", "social-post": "casting-maria.jpg",
+    billboard: "paris-street.webp", "testimonial-ad": "casting-sandra.jpg", "main-image": "about-studio.webp", "lifestyle-listing": "portofino.webp",
+    infographic: "mimi-sheet.webp", "detail-closeup": "kino-1.webp", "scale-shot": "casting-anastasia.jpg", "ugc-testimonial": "ugc.webp",
+    "ugc-unboxing": "blue-bag-desert.webp", "ugc-grwm": "casting-jiae.jpg", "ugc-review": "casting-maria.jpg", "ugc-problem-solution": "worlds-school.webp",
+    "motion-reveal": "cinema.webp", "motion-orbit": "catwalk.webp", "motion-splash": "desert-rose.webp", "motion-float": "worlds-portofino.webp",
+    "motion-3d": "animation-2d.webp", "tt-trend": "reels.webp", "tt-haul": "red-ruffles.webp", "tt-dayinlife": "paris-street.webp",
+    "tt-asmr": "film-2.jpg", "tt-reaction": "film-1.jpg"
+  };
+  function styleCover(s) {
+    return "/assets/rita/" + (MKT_STYLE_COVERS[s.id] || MKT_GROUP_COVERS[s.group] || (s.kind === "video" ? "film-1.jpg" : "fashion-hero.webp"));
+  }
   function grad(s) {
     return "linear-gradient(135deg," + s.colors[0] + "," + s.colors[1] + ")";
   }
@@ -1254,7 +1278,6 @@ function refThumbs(ta, getItems, watch, opts) {
     return x ? x.label : g;
   }
   function fanRender() {
-    var covers = { marketplace: "beige-studio", tiktok: "reels", ugc: "ugc", "product-shot": "blue-bag-desert", motion: "red-ruffles" };
     var el = $("mkFan");
     el.innerHTML = "";
     FAN.forEach(function(g, i) {
@@ -1264,7 +1287,7 @@ function refThumbs(ta, getItems, watch, opts) {
       if (!gs) return;
       var b = document.createElement("button");
       b.className = "mkt-card c" + i;
-      b.innerHTML = '<div class="bg" style="background:' + grad(gs) + '">' + gs.glyph + '</div><img src="/assets/rita/' + covers[g] + '.webp" alt="' + esc(groupLabel(g)) + '" onerror="this.remove()">' + '<span class="tag">' + (ICO[(S.groups.filter(function(q) {
+      b.innerHTML = '<div class="bg" style="background:' + grad(gs) + '">' + gs.glyph + '</div><img src="/assets/rita/' + (MKT_GROUP_COVERS[g] || "fashion-hero.webp") + '" alt="' + esc(groupLabel(g)) + '" onerror="this.remove()">' + '<span class="tag">' + (ICO[(S.groups.filter(function(q) {
         return q.id === g;
       })[0] || {}).icon] || "") + esc(groupLabel(g)) + "</span>";
       b.querySelector(".tag svg") && (b.querySelector(".tag svg").style.cssText = "width:12px;height:12px");
@@ -1762,7 +1785,7 @@ function refThumbs(ta, getItems, watch, opts) {
       });
     });
     md.innerHTML = head("Choose style", false) + '<div class="ads-mb"><div class="mkt-snav">' + nav + '</div><div class="ads-pane">' + '<div class="mkt-ph"><h3>' + esc(q ? "Results" : groupLabel(group)) + '</h3><input id="mkSq" placeholder="Search" value="' + esc(arg.q || "") + '"></div>' + '<div class="mkt-sgrid">' + (list.length ? list.map(function(s) {
-      return '<button class="mkt-st ' + (S.style && S.style.id === s.id ? "on" : "") + '" data-s="' + s.id + '"><div class="c" style="background:' + grad(s) + '">' + s.glyph + "<small>" + s.kind + '</small></div><div class="n">' + esc(s.label) + "</div></button>";
+      return '<button class="mkt-st ' + (S.style && S.style.id === s.id ? "on" : "") + '" data-s="' + s.id + '"><div class="c" style="background:' + grad(s) + '"><span class="gl">' + s.glyph + '</span><img class="cv" loading="lazy" alt="" src="' + styleCover(s) + '" onerror="this.remove()"><small>' + s.kind + '</small></div><div class="n">' + esc(s.label) + "</div></button>";
     }).join("") : '<div class="mkt-nsrc">No styles match.</div>') + "</div></div></div>";
     wire(md);
     Array.prototype.forEach.call(md.querySelectorAll("[data-g]"), function(b) {
@@ -1970,7 +1993,7 @@ function refThumbs(ta, getItems, watch, opts) {
     });
   }
   function vAddProduct(md) {
-    md.innerHTML = head("Add product from link", true) + '<div class="ads-pane"><div class="ads-center"><div class="ads-fan"><div>&#129524;</div><div>&#129716;</div><div>&#128085;</div></div><h1>Add your product</h1><p>Paste a product page — we read the name, description and photos</p>' + '<div class="ads-linkrow"><div class="ads-in"><span style="opacity:.6">&#128279;</span><input id="mkLink" placeholder="https://yourstore.com/products/…" autocomplete="off"></div><button class="ads-btn" id="mkLinkGo">Add</button></div>' + '<div id="mkLinkErr" class="ads-err" style="text-align:left"></div>' + '<div style="text-align:left;margin-top:18px"><button class="ads-add" style="width:170px" data-manual="1"><span class="pl" style="width:56px;height:56px">+</span></button><div style="margin-top:10px;font-size:17px">Add manually</div></div></div></div>';
+    md.innerHTML = head("Add product from link", true) + '<div class="ads-pane"><div class="ads-center"><div class="ads-fan"><div><img alt="" src="/assets/rita/blue-bag-desert.webp"></div><div><img alt="" src="/assets/rita/fashion-hero.webp"></div><div><img alt="" src="/assets/rita/red-ruffles.webp"></div></div><h1>Add your product</h1><p>Paste a product page — we read the name, description and photos</p>' + '<div class="ads-linkrow"><div class="ads-in"><span style="opacity:.6">&#128279;</span><input id="mkLink" placeholder="https://yourstore.com/products/…" autocomplete="off"></div><button class="ads-btn" id="mkLinkGo">Add</button></div>' + '<div id="mkLinkErr" class="ads-err" style="text-align:left"></div>' + '<div style="text-align:left;margin-top:18px"><button class="ads-add" style="width:170px" data-manual="1"><span class="pl" style="width:56px;height:56px">+</span></button><div style="margin-top:10px;font-size:17px">Add manually</div></div></div></div>';
     wire(md);
     md.querySelector("[data-manual]").onclick = function() {
       mGo("newProduct", {
@@ -2273,5 +2296,6 @@ function refThumbs(ta, getItems, watch, opts) {
 })();
 </script>
 <script src="/marketing.js"></script>
+<script src="/js/brand-kit.js" defer></script>
 </body>
 </html>
