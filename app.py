@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open Higgsfield: a local AI image and video studio. Run `python app.py` and open http://localhost:8787."""
+"""RITA STUDIO: a local AI image, video and audio studio. Run `python app.py` and open http://localhost:8787."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ WEB = Path(__file__).parent / "web"
 YEAR = 365 * 24 * 3600
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 POLL_SECONDS = float(os.environ.get("POLL_SECONDS", "15"))
-log = logging.getLogger("open-higgsfield")
+log = logging.getLogger("rita-studio")
 
 # what calls a model (and costs money): without a key the page is sent to Settings
 NEEDS_KEY = re.compile(
@@ -75,7 +75,7 @@ async def lifespan(_: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="Open Higgsfield", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="RITA STUDIO", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 COOKIE = {"max_age": YEAR, "httponly": True, "samesite": "strict", "secure": hosted.HOSTED,
           "path": hosted.BASE or "/"}
 
@@ -409,7 +409,7 @@ async def generate_background_remove(request: Request):
 async def media_download(url: str = Form(), filename: str = Form()):
     """The editor reads its own pictures back as files, so only this app's own /files/ links are served."""
     path = library.file_path(url.rsplit("/", 1)[-1]) if url.startswith("/files/") else None
-    if not path or not re.fullmatch(r"(?:open-higgsfield|llmrouter)-(?:image|video|audio)-[0-9]+\.[a-zA-Z0-9]{2,5}", filename):
+    if not path or not re.fullmatch(r"(?:rita-studio|open-higgsfield|llmrouter)-(?:image|video|audio)-[0-9]+\.[a-zA-Z0-9]{2,5}", filename):
         return error(400, "Invalid media download.")
     return FileResponse(path, media_type="application/octet-stream", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
@@ -769,5 +769,5 @@ if __name__ == "__main__":
     import uvicorn
 
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
-    print(f"Open Higgsfield is running at http://{'localhost' if HOST == '0.0.0.0' else HOST}:{PORT}")
+    print(f"RITA STUDIO is running at http://{'localhost' if HOST == '0.0.0.0' else HOST}:{PORT}")
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning")

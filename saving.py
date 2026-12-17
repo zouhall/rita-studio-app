@@ -14,7 +14,7 @@ import library
 from providers import Provider, ProviderError
 from providers.base import Output
 
-log = logging.getLogger("open-higgsfield")
+log = logging.getLogger("rita-studio")
 _collecting: dict[str, asyncio.Lock] = {}
 
 

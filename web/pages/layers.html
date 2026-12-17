@@ -1,4 +1,7 @@
-<!DOCTYPE html><html lang="en" data-theme="dark" data-mode="creator"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Open Higgsfield · Layers</title><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/><script>(function() {
+<!DOCTYPE html><html lang="en" data-theme="dark" data-mode="creator"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>RITA STUDIO · Layers</title><link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap"/>
+<link rel="icon" type="image/svg+xml" href="/assets/rita-favicon.svg"/><script>(function() {
   try {
     var t = localStorage.getItem("llmr-theme");
     if (t !== "light" && t !== "dark") t = "dark";
@@ -717,7 +720,7 @@ oaiq("init", {
   pixelId: "F9V9bFR2G3ifP2hyZMHAGd"
 });
 </script>
-  </head><body><style>html,body{height:100%;margin:0;overflow:hidden;background:#0c0c0e}
+  <style>html,body{height:100%;margin:0;overflow:hidden;background:#0c0c0e}
 .ly{position:fixed;inset:0;color:#f3f3f5;font-family:inherit;background:radial-gradient(circle at 50% 0%,#1d1d22 0,#0c0c0e 60%)}
 .ly *{box-sizing:border-box}
 :where(.ly) button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
@@ -975,7 +978,8 @@ oaiq("init", {
 .uphero .uphero-cta:hover{filter:brightness(1.07)}
 @media(max-width:640px){.uphero{padding:12px}.uphero-add{display:none}.uphero h2{font-size:26px}}
 </style>
-<div class="ly" id="ly">
+<link rel="stylesheet" href="/rita-theme.css"/>
+</head><body><div class="ly" id="ly">
   <a class="ly-back" href="/studio" id="lyBack">← Studio</a>
   <section class="ly-land" id="lyLand">
     <div id="lyLandUp" hidden><div class="uphero">
@@ -1287,7 +1291,7 @@ function lyBlobOf(url) {
   if (_blobCache[url]) return _blobCache[url];
   var fd = new FormData;
   fd.append("url", url);
-  fd.append("filename", "open-higgsfield-image-1.png");
+  fd.append("filename", "rita-studio-image-1.png");
   return _blobCache[url] = fetch("/studio/api/media-download", {
     method: "POST",
     body: fd

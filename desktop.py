@@ -1,4 +1,4 @@
-"""Open Higgsfield as a desktop app: the same app in its own window, with everything it keeps in your user folder.
+"""RITA STUDIO as a desktop app: the same app in its own window, with everything it keeps in your user folder.
 
 Run it with `python desktop.py`, or build the installable app with `packaging/build.sh`.
 """
@@ -13,7 +13,7 @@ import time
 import webbrowser
 from pathlib import Path
 
-NAME = "Open Higgsfield"
+NAME = "RITA STUDIO"
 
 
 def user_folder() -> Path:

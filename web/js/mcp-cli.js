@@ -19,11 +19,11 @@
       "python3 oh.py lip-sync --image face.png --text \"Hello\"",
       "python3 oh.py history"
     ].map(function(l) { return line + l; }).join("\n"),
-    mcClaude: "claude mcp add open-higgsfield" + Object.keys(vars).map(function(k) { return " -e " + k + "=" + vars[k]; }).join("") +
+    mcClaude: "claude mcp add rita-studio" + Object.keys(vars).map(function(k) { return " -e " + k + "=" + vars[k]; }).join("") +
       " -- python3 /path/to/oh.py mcp",
-    mcCodex: "[mcp_servers.open-higgsfield]\ncommand = \"python3\"\nargs = [\"/path/to/oh.py\", \"mcp\"]" +
+    mcCodex: "[mcp_servers.rita-studio]\ncommand = \"python3\"\nargs = [\"/path/to/oh.py\", \"mcp\"]" +
       (Object.keys(vars).length ? "\nenv = { " + Object.keys(vars).map(function(k) { return k + " = \"" + vars[k] + "\""; }).join(", ") + " }" : ""),
-    mcCursor: JSON.stringify({ mcpServers: { "open-higgsfield": Object.assign({ command: "python3", args: ["/path/to/oh.py", "mcp"] },
+    mcCursor: JSON.stringify({ mcpServers: { "rita-studio": Object.assign({ command: "python3", args: ["/path/to/oh.py", "mcp"] },
       Object.keys(vars).length ? { env: vars } : {}) } }, null, 2)
   };
   document.addEventListener("DOMContentLoaded", function() {

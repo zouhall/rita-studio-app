@@ -1,11 +1,11 @@
-"""Hosting Open Higgsfield for several people at one address (`OH_HOSTED=1`).
+"""Hosting RITA STUDIO for several people at one address (`OH_HOSTED=1`).
 
 The app is made for one person on their own computer. Hosted, each visitor pastes their own API key; the key decides
 whose library they see: a visitor's pictures, videos, folders and studio projects live in a database of their own
 (`DATA_DIR/tenants/<id>/`), where `<id>` is a keyed hash of the key. Nobody can list another visitor's library. Files
 are kept in one folder under random 128-bit names, like on a single computer: whoever has the link to a file can open it.
 
-Behind a reverse proxy at a sub-path (`OH_BASE_PATH=/open-higgsfield`, the proxy removes the prefix), the page's links
+Behind a reverse proxy at a sub-path (`OH_BASE_PATH=/rita-studio`, the proxy removes the prefix), the page's links
 are rewritten on the way out and the app's own links are accepted on the way in, so the pages need no change.
 
 No server key is ever used, models that run on this computer are off, and each visitor has a storage limit.
@@ -30,7 +30,7 @@ NO_KEY = "_none"     # what a visitor without a key sees: an empty library that 
 if HOSTED and len(SECRET) < 32:
     raise SystemExit("OH_HOSTED=1 needs OH_TENANT_SECRET: at least 32 random characters.")
 if BASE and not re.fullmatch(r"/[a-z0-9-]+", BASE):
-    raise SystemExit("OH_BASE_PATH must look like /open-higgsfield.")
+    raise SystemExit("OH_BASE_PATH must look like /rita-studio.")
 
 
 def tenant_of(key: str) -> str:

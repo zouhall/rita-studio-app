@@ -18,7 +18,7 @@ html[data-st-kind="video"] .st-vtabs.in-card button{font-size:12.5px}
 .oh-local[hidden],.oh-local [hidden]{display:none}
 .oh-local progress{flex:1;min-width:120px;accent-color:var(--accent)}
 .oh-settings .oh-why{background:var(--accent-soft);color:var(--text);border-radius:var(--radius-sm);padding:10px 14px}
-.oh-settings .oh-actions{display:flex;gap:8px;align-items:center}
+.oh-settings .oh-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .oh-settings .oh-error{color:var(--danger);font-size:12.5px;margin-top:10px;min-height:18px}
 .oh-settings [hidden]{display:none!important}
 /* no bundled sample photos, faces or song covers: hide what would be empty */

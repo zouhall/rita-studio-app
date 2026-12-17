@@ -26,7 +26,7 @@ from .base import Output, Provider, ProviderError, VideoStatus
 
 API = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/")
 ORIGIN = re.match(r"https?://[^/]+", API).group(0)
-IDENTIFY = {"HTTP-Referer": "https://github.com/synvia-corp/Open-Higgsfield", "X-Title": "Open Higgsfield"}
+IDENTIFY = {"HTTP-Referer": "https://rita.studio", "X-Title": "RITA STUDIO"}
 TIMEOUT = httpx.Timeout(320.0, connect=15.0)
 CATALOG_TTL = 6 * 3600
 MAX_IMAGE_MB = 20             # a picture sent inline as base64 (OpenRouter accepts data URLs)

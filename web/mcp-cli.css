@@ -13,4 +13,4 @@
 .mc-note{margin:12px 0 0;font-size:13px}
 .mc-tools{margin:0 0 4px;padding:0;list-style:none;line-height:1.55;font-size:14px;color:var(--text-muted)}
 .mc-tools li{margin:0 0 10px}
-.mc-tools b{display:block;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.mc-tools b{display:block;color:var(--text);font-family:var(--font-mono,'JetBrains Mono'),monospace;font-size:13px}

@@ -8,7 +8,7 @@ async function studioDownload(source, mode) {
       audio: "mp3",
       image: "png"
     };
-    const filename = "llmrouter-" + kind + "-" + Date.now() + "." + (extension ? extension[1] : fallback[kind]);
+    const filename = "rita-studio-" + kind + "-" + Date.now() + "." + (extension ? extension[1] : fallback[kind]);
     const stableMedia = url.origin === "" && /^\/media\/(uploads\/)?[a-z0-9_.-]+$/i.test(url.pathname);
     if (url.origin === "" || stableMedia) {
       const form = document.createElement("form");

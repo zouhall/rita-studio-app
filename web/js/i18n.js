@@ -1,28 +1,71 @@
-/* Languages. The pages are written in English; for another language this swaps each piece of English text for its
-   translation in /js/i18n-<code>.js (a table of English -> translated). Text that has no entry stays English, so a
-   language can be added a page at a time. An entry may hold {0}, {1}… for the parts that change ("Step {0} of {1}…").
-   To add a language: add it to NAMES, write /js/i18n-<code>.js (copy any other one) and translate the entries.
-   Picked in the menu, remembered in this browser. */
+/* Languages: English and Russian. The pages are written in English; in Russian this swaps each piece of English text
+   for its translation in /js/i18n-ru.js (a table of English -> translated). Text that has no entry stays English, so a
+   screen can be translated a piece at a time. An entry may hold {0}, {1}… for the parts that change ("Step {0} of {1}…").
+   Picked with the EN / RU switch in the top bar or the menu, or with ?lang=ru / ?lang=en in the address, and
+   remembered in this browser. The other i18n-<code>.js tables are kept for reference but are not offered. */
 (function() {
   var KEY = "oh_lang";
-  var NAMES = { en: "English", zh: "简体中文", ja: "日本語", ko: "한국어", es: "Español", pt: "Português", fr: "Français",
-                de: "Deutsch", ru: "Русский" };
-  var HTML_LANG = { zh: "zh-CN", pt: "pt-BR" };
-  var lang = "en";
-  try { lang = localStorage.getItem(KEY) || "en"; } catch (e) {}
+  var NAMES = { en: "English", ru: "Русский" };
+
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function store(code) { try { localStorage.setItem(KEY, code); } catch (e) {} }
+  function queryLang() {
+    var m = /[?&]lang=([^&#]*)/.exec(location.search);
+    return m ? decodeURIComponent(m[1]).toLowerCase() : null;
+  }
+
+  var asked = queryLang();
+  var lang = NAMES[asked] ? asked : stored() || "en";
+  if (NAMES[asked]) store(asked);
   if (!NAMES[lang]) lang = "en";
-  // the table is a script next to this one: write it into the page so it runs before the page does, then start
-  if (lang !== "en" && document.currentScript) {
-    document.write('<script src="' + document.currentScript.src.replace(/i18n\.js(\?.*)?$/, "i18n-" + lang + ".js") +
-                   '"><\/script><script>window.ohI18nStart()<\/script>');
+  document.documentElement.lang = lang;
+  window.ohLang = lang;
+
+  window.ohSetLang = function(code) {
+    if (!NAMES[code]) return;
+    var stale = queryLang();
+    if (code === window.ohLang && !(stale && stale !== code)) return;      // the active segment: nothing to do
+    store(code);
+    if (stale !== null) {                       // ?lang= in the address would win over the choice on reload: drop it
+      var url = new URL(location.href);
+      url.searchParams.delete("lang");
+      location.replace(url.href);
+    } else location.reload();
+  };
+
+  function onReady(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+
+  // The table is a script next to this one. Its src is the absolute URL the browser resolved, so the table loads from
+  // the same folder on any route (/studio/agent/123, /faceless-studio/1…). Written into the page so it runs before the
+  // page does; if this script was loaded late, it is added the normal way and the page is translated when it arrives.
+  if (lang !== "en") {
+    var me = document.currentScript;
+    if (!me) {
+      var all = document.getElementsByTagName("script");
+      for (var i = all.length - 1; i >= 0 && !me; i--) if (/\/i18n\.js(\?.*)?$/.test(all[i].src)) me = all[i];
+    }
+    var src = me ? me.src.replace(/i18n\.js(\?.*)?$/, "i18n-" + lang + ".js") : "/js/i18n-" + lang + ".js";
     window.ohI18nStart = start;
+    if (document.readyState === "loading" && me && !me.async && !me.defer) {
+      document.write('<script src="' + src + '"><\/script><script>window.ohI18nStart()<\/script>');
+    } else {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = s.onerror = start;
+      (document.head || document.documentElement).appendChild(s);
+    }
   } else start();
 
   function start() {
+  if (start.done) return;
+  start.done = true;
   var table = lang === "en" ? null : (window.OH_I18N || {})[lang];
   if (!table) lang = "en";
   window.ohLang = lang;
-  window.ohSetLang = function(code) { try { localStorage.setItem(KEY, code); } catch (e) {} location.reload(); };
+  document.documentElement.lang = lang;
 
   var exact = {}, patterns = [];
   function squash(s) { return String(s).replace(/\s+/g, " ").trim(); }
@@ -33,7 +76,6 @@
         patterns.push({ rx: new RegExp("^" + rx + "$", "s"), to: table[k] });
       } else exact[squash(k)] = table[k];
     });
-    document.documentElement.lang = HTML_LANG[lang] || lang;
   }
 
   function translate(text) {
@@ -52,7 +94,7 @@
   }
   window.ohT = translate;
 
-  var ATTRS = ["placeholder", "title", "aria-label", "alt"];
+  var ATTRS = ["placeholder", "title", "aria-label", "alt", "data-tip", "data-label", "data-placeholder"];
   var SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/;
   function skipped(node) {
     for (var n = node.parentNode; n && n.nodeType === 1; n = n.parentNode)
@@ -60,6 +102,7 @@
     return false;
   }
   function fixElement(el) {
+    if (el.closest && el.closest("[data-no-i18n]")) return;      // left as written, labels and all
     ATTRS.forEach(function(a) {
       var v = el.getAttribute && el.getAttribute(a);
       if (v) { var t = translate(v); if (t !== v) el.setAttribute(a, t); }
@@ -94,26 +137,44 @@
     }).observe(document, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
-  document.addEventListener("DOMContentLoaded", function() {
+  onReady(function() {
     if (table) { document.title = translate(document.title); fix(document.body); }
+    syncSwitch();
+    addMenuPicker();
+  });
+
+  // EN / RU segments in the top bar: the active one is pressed. The group keeps "EN" / "RU" and each language's own
+  // name; only its label follows the page language.
+  function syncSwitch() {
+    var groups = document.querySelectorAll("#ritaLangSwitch");
+    for (var g = 0; g < groups.length; g++) groups[g].setAttribute("aria-label", translate("Language"));
+    var buttons = document.querySelectorAll("#ritaLangSwitch button[data-lang]");
+    for (var i = 0; i < buttons.length; i++)
+      buttons[i].setAttribute("aria-pressed", String(buttons[i].dataset.lang === window.ohLang));
+  }
+
+  // the same choice in the account menu: a "Language" label and a select
+  function addMenuPicker() {
     var menu = document.getElementById("ohMenu");
-    if (!menu) return;
+    if (!menu || document.getElementById("ohLangSelect")) return;
     var label = document.createElement("label");
-    label.className = "um-item"; label.setAttribute("data-no-i18n", "");
+    label.className = "um-item um-lang";
+    label.setAttribute("data-no-i18n", "");
+    label.htmlFor = "ohLangSelect";
     label.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px";
     var text = document.createElement("span");
-    text.textContent = "🌐";
+    text.textContent = translate("Language");
     var select = document.createElement("select");
-    select.setAttribute("aria-label", "Language");
+    select.id = "ohLangSelect";
     select.style.cssText = "background:transparent;color:inherit;border:1px solid var(--border-2);border-radius:6px;padding:2px 4px;font:inherit";
     Object.keys(NAMES).forEach(function(code) {
       var o = document.createElement("option");
-      o.value = code; o.textContent = NAMES[code]; o.selected = code === lang;
+      o.value = code; o.lang = code; o.textContent = NAMES[code]; o.selected = code === window.ohLang;
       select.appendChild(o);
     });
     select.onchange = function() { window.ohSetLang(select.value); };
     label.appendChild(text); label.appendChild(select);
     menu.appendChild(label);
-  });
+  }
   }
 })();

@@ -34,14 +34,30 @@ function ohToggleTheme() {
   try { localStorage.setItem('llmr-theme', next); } catch (e) {}
 }
 
+// The account menu: #ohMenuBtn[aria-expanded] always mirrors #ohMenu.open.
+function ohSetMenu(open) {
+  var menu = document.getElementById('ohMenu'), button = document.getElementById('ohMenuBtn');
+  if (!menu) return;
+  menu.classList.toggle('open', open);
+  if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
 function ohToggleMenu(event) {
   event.stopPropagation();
-  document.getElementById('ohMenu').classList.toggle('open');
+  ohSetMenu(!document.getElementById('ohMenu').classList.contains('open'));
 }
 
 document.addEventListener('click', function(event) {
   var menu = document.getElementById('ohMenu');
-  if (!menu.contains(event.target)) menu.classList.remove('open');
+  if (menu && menu.classList.contains('open') && !menu.contains(event.target)) ohSetMenu(false);
+});
+
+document.addEventListener('keydown', function(event) {
+  var menu = document.getElementById('ohMenu');
+  if (event.key !== 'Escape' || !menu || !menu.classList.contains('open')) return;
+  ohSetMenu(false);
+  var button = document.getElementById('ohMenuBtn');
+  if (button) button.focus();
 });
 
 // Trying to generate without a key asks for it right there, then does what you clicked.
@@ -49,67 +65,51 @@ document.addEventListener('click', function(event) {
   var plainFetch = window.fetch.bind(window);
   var asking = null;   // the open question: settles to true once a key is saved, false when it is closed
 
-  var CSS = '.oh-key{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;'
-    + 'background:rgba(0,0,0,.62);backdrop-filter:blur(6px);padding:16px}'
-    + '.oh-key-card{width:min(440px,100%);box-sizing:border-box;background:var(--surface,#141417);color:var(--text,#f4f4f5);'
-    + 'border:1px solid var(--border-2,#303038);border-radius:22px;padding:34px 32px 28px;text-align:center;'
-    + 'box-shadow:0 24px 80px rgba(0,0,0,.5)}'
-    + '.oh-key-icon{width:56px;height:56px;margin:0 auto 18px;border-radius:16px;display:flex;align-items:center;'
-    + 'justify-content:center;background:var(--accent-soft,rgba(124,108,255,.14));color:var(--accent,#8b7cff);'
-    + 'border:1px solid var(--border-2,#303038)}'
-    + '.oh-key-card h2{margin:0 0 8px;font-size:22px;font-weight:700}'
-    + '.oh-key-card p{margin:0;color:var(--text-muted,#a1a1aa);font-size:14px;line-height:1.5}'
-    + '.oh-key-card form{margin-top:26px;text-align:left}'
-    + '.oh-key-card label{display:block;margin-bottom:8px;font-size:11.5px;font-weight:700;letter-spacing:.06em;'
-    + 'text-transform:uppercase;color:var(--text-faint,#71717a)}'
-    + '.oh-key-card input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;font:inherit;font-size:14px;'
-    + 'color:var(--text,#f4f4f5);background:var(--surface-2,#1a1a1f);border:1px solid var(--border-2,#303038);outline:none}'
-    + '.oh-key-card input:focus{border-color:var(--accent,#8b7cff)}'
-    + '.oh-key-card button[type=submit]{width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;font:inherit;'
-    + 'font-size:15px;font-weight:700;cursor:pointer;color:var(--accent-fg,#fff);background:var(--accent,#8b7cff)}'
-    + '.oh-key-card button[type=submit]:disabled{opacity:.6;cursor:default}'
-    + '.oh-key-error{min-height:18px;margin-top:10px;font-size:13px;color:#f87171}'
-    + '.oh-key-get{display:block;margin-top:12px;text-align:center;font-size:13px;color:var(--text-muted,#a1a1aa)}'
-    + '.oh-key-get a{color:var(--text,#f4f4f5);text-decoration:underline}';
-
   function ask() {
     if (asking) return asking;
     asking = new Promise(function(resolve) {
       plainFetch('/studio/api/providers').then(function(r) { return r.json(); }).then(function(d) {
         if (d.has_key) return resolve(true);
         var provider = d.providers.filter(function(p) { return p.id === d.current; })[0] || d.providers[0];
-        if (!document.getElementById('ohKeyStyle')) {
-          var style = document.createElement('style');
-          style.id = 'ohKeyStyle';
-          style.textContent = CSS;
-          document.head.appendChild(style);
-        }
+        var trigger = document.activeElement;   // focus goes back here when the dialog closes
         var overlay = document.createElement('div');
         overlay.className = 'oh-key';
         overlay.innerHTML = '<div class="oh-key-card" role="dialog" aria-modal="true" aria-labelledby="ohKeyTitle">'
-          + '<div class="oh-key-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+          + '<div class="oh-key-icon"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
           + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/>'
           + '<path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg></div>'
-          + '<h2 id="ohKeyTitle">API Key Required</h2><p></p>'
+          + '<h2 id="ohKeyTitle">Add an API key</h2><p></p>'
           + '<form><label for="ohKeyInput">API key</label>'
           + '<input id="ohKeyInput" type="password" autocomplete="off" spellcheck="false">'
           + '<div class="oh-key-error" role="alert"></div>'
-          + '<button type="submit">Connect &amp; Start Creating</button></form>'
-          + '<span class="oh-key-get">Don\u2019t have a key? <a target="_blank" rel="noopener"></a></span></div>';
+          + '<button type="submit">Save and continue</button></form>'
+          + '<span class="oh-key-get"><a target="_blank" rel="noopener">Get a key</a></span></div>';
         var input = overlay.querySelector('input'), error = overlay.querySelector('.oh-key-error');
         var button = overlay.querySelector('button');
-        overlay.querySelector('p').textContent = 'Enter your ' + provider.name + ' API key to start generating';
+        overlay.querySelector('p').textContent = 'Enter your ' + provider.name + ' API key.';
         input.placeholder = provider.placeholder || 'Paste your API key here...';
         var link = overlay.querySelector('.oh-key-get a');
         link.href = provider.key_url;
-        link.textContent = 'Get one at ' + provider.name + ' \u2192';
+        var card = overlay.querySelector('.oh-key-card');
 
         function close(saved) {
           document.removeEventListener('keydown', onKey, true);
           overlay.remove();
+          if (trigger && trigger.focus && document.contains(trigger)) trigger.focus();
           resolve(saved);
         }
-        function onKey(event) { if (event.key === 'Escape') close(false); }
+        // Escape closes; Tab and Shift+Tab stay inside the card
+        function onKey(event) {
+          if (event.key === 'Escape') return close(false);
+          if (event.key !== 'Tab') return;
+          var stops = [].filter.call(card.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+            function(el) { return !el.disabled && el.offsetParent !== null; });
+          if (!stops.length) return;
+          var first = stops[0], last = stops[stops.length - 1];
+          if (!card.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+          else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
         document.addEventListener('keydown', onKey, true);
         overlay.addEventListener('mousedown', function(event) { if (event.target === overlay) close(false); });
         overlay.querySelector('form').addEventListener('submit', function(event) {

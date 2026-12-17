@@ -1,12 +1,12 @@
 .ap{width:100%;box-sizing:border-box;max-width:1100px;margin:0 auto;padding:28px 24px 80px}
 .ap h1{margin:0 0 6px;font-size:26px}
 .ap-lead{margin:0 0 8px;max-width:640px;line-height:1.55;color:var(--text-muted)}
-.ap-grid{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ap-grid{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .ap-card{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
 .ap-card h3{margin:0;font-size:15px}
 .ap-card p{margin:0;font-size:13px;line-height:1.5;color:var(--text-muted);flex:1}
 .ap-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--text-faint)}
 .ap-flow span{padding:2px 8px;border-radius:999px;background:var(--surface-3);color:var(--text-muted)}
-.ap-flow .ap-video{background:rgba(139,123,255,.18);color:inherit}
+.ap-flow .ap-video{background:var(--accent-soft);color:var(--link)}
 .ap-card .btn{align-self:flex-start;text-decoration:none}
 .ap-card small{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-faint)}

@@ -27,7 +27,7 @@ from common import json_body, need_key
 from providers import ProviderError
 
 router = APIRouter()
-log = logging.getLogger("open-higgsfield")
+log = logging.getLogger("rita-studio")
 
 MAX_VIDEO_SECS = 120 * 60        # longer than this and the sound no longer fits one transcription upload
 MIN_CLIP, MAX_CLIP = 8.0, 180.0

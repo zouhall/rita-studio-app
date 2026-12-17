@@ -2445,7 +2445,7 @@ function stUpdateFrameSlots() {
   } else if (ST.mode.indexOf("reference") === 0) {
     ta.placeholder = "Describe what you want to create… (type @ to reference an uploaded file or saved Element)";
   } else {
-    ta.placeholder = "Describe what you want to create…";
+    ta.placeholder = "Describe the subject, light and framing…";
   }
 }
 

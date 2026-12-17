@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open Higgsfield from the terminal and from AI assistants.
+"""RITA STUDIO from the terminal and from AI assistants.
 
     python oh.py image "a red panda in a teacup"            make a picture (add --ref photo.png to edit one)
     python oh.py upscale-image photo.png                    make a picture sharper and bigger
@@ -21,16 +21,15 @@
     python oh.py history                                    your latest creations
     python oh.py mcp                                        an MCP server for Claude Code, Cursor, Codex and others
 
-Files can be paths on this computer (they are uploaded to your library) or links. It talks to the Open Higgsfield app
+Files can be paths on this computer (they are uploaded to your library) or links. It talks to the RITA STUDIO app
 that is running (`python app.py`, the desktop app, or the hosted site), so everything lands in the same library, with
 the same API key and provider. Nothing to install: Python 3.9+ and the standard library only (ffprobe, if you have
 it, makes price quotes for videos and audio exact).
 
 Settings (all optional):
-    OH_URL            where the app runs (default http://127.0.0.1:8787; the hosted one is
-                      https://videorouter.sh/open-higgsfield)
-    OH_API_KEY        a key to send with each request (the app on your computer uses its own key when this is empty;
-                      the hosted app always needs it, and it names your library there)
+    RITA_URL          where the app runs (default http://127.0.0.1:8787). OH_URL still works.
+    RITA_API_KEY      a key to send with each request (the app on your computer uses its own key when this is empty;
+                      the hosted app always needs it, and it names your library there). OH_API_KEY still works.
     OH_PROVIDER       videorouter, openrouter or vercel (default: the app's)
     OH_MAX_COST_USD   refuse a job that is quoted above this price (default 5; the MCP server always applies it)
 """
@@ -53,7 +52,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-URL = os.environ.get("OH_URL", "http://127.0.0.1:8787").rstrip("/")
+URL = (os.environ.get("RITA_URL") or os.environ.get("OH_URL") or "http://127.0.0.1:8787").rstrip("/")
 _parts = urllib.parse.urlparse(URL)
 ORIGIN = f"{_parts.scheme}://{_parts.netloc}"      # links the app hands back start at "/", already with its prefix when hosted
 MAX_COST = float(os.environ.get("OH_MAX_COST_USD") or 5)
@@ -67,7 +66,8 @@ class OhError(Exception):
 
 # ── talking to the app ───────────────────────────────────────────────────────────────────
 def _cookies() -> str:
-    key, provider = os.environ.get("OH_API_KEY", "").strip(), os.environ.get("OH_PROVIDER", "").strip()
+    key = (os.environ.get("RITA_API_KEY") or os.environ.get("OH_API_KEY") or "").strip()
+    provider = os.environ.get("OH_PROVIDER", "").strip()
     if provider and not key:
         return f"oh_provider={provider}"
     if key:
@@ -98,14 +98,14 @@ def call(method: str, path: str, body=None, form: tuple = None, timeout: float =
             message = None
         raise OhError(message or f"The app answered HTTP {exc.code}.") from None
     except (urllib.error.URLError, OSError):
-        raise OhError(f"Open Higgsfield is not running at {URL}. Start it with `python app.py` (or open the desktop app), "
-                      "or set OH_URL.") from None
+        raise OhError(f"RITA STUDIO is not running at {URL}. Start it with `python app.py` (or open the desktop app), "
+                      "or set RITA_URL.") from None
     if raw:
         return payload, reply_headers
     try:
         return json.loads(payload)
     except ValueError:
-        raise OhError("The app sent an answer that is not JSON. Is OH_URL the Open Higgsfield app?") from None
+        raise OhError("The app sent an answer that is not JSON. Is RITA_URL the RITA STUDIO app?") from None
 
 
 def source(value: str) -> str:
@@ -766,7 +766,7 @@ def add_tool(sub, common, name: str) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="oh", description="Open Higgsfield from the terminal. See the top of oh.py for settings.")
+    p = argparse.ArgumentParser(prog="oh", description="RITA STUDIO from the terminal. See the top of oh.py for settings.")
     sub = p.add_subparsers(dest="command", required=True)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="print JSON, for scripts and agents")
@@ -821,7 +821,7 @@ TOOL_LIST = [tool_schema(n) for n in TOOLS] + [
          "kind": {"type": "string", "enum": list(KINDS), "default": "video"},
          "search": {"type": "string", "description": "Words in the model name, for example kling"},
          "limit": {"type": "integer", "default": 20}}}},
-    {"name": "recent_creations", "description": "The user's latest creations in their Open Higgsfield library.",
+    {"name": "recent_creations", "description": "The user's latest creations in their RITA STUDIO library.",
      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 10}}}},
 ]
 
@@ -870,7 +870,7 @@ def serve_mcp() -> None:
         if method == "initialize":
             send({"jsonrpc": "2.0", "id": ident, "result": {
                 "protocolVersion": (request.get("params") or {}).get("protocolVersion") or "2024-11-05",
-                "capabilities": {"tools": {}}, "serverInfo": {"name": "open-higgsfield", "version": "1.2.0"}}})
+                "capabilities": {"tools": {}}, "serverInfo": {"name": "rita-studio", "version": "1.2.0"}}})
         elif method == "tools/list":
             send({"jsonrpc": "2.0", "id": ident, "result": {"tools": TOOL_LIST}})
         elif method == "tools/call":

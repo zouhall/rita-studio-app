@@ -1,17 +1,17 @@
 #!/bin/sh
 # One-line install for macOS and Linux:
-#   curl -fsSL https://raw.githubusercontent.com/synvia-corp/Open-Higgsfield/main/install.sh | sh
-# Puts Open Higgsfield in ~/Open-Higgsfield (override with OH_DIR), installs it in its own Python environment and
+#   curl -fsSL https://raw.githubusercontent.com/zouhall/rita-studio-app/main/install.sh | sh
+# Puts RITA STUDIO in ~/RITA-STUDIO (override with RITA_DIR or OH_DIR; RITA_REPO picks the git repository), installs it in its own Python environment and
 # prints how to start it. Run it again to update. Needs git and Python 3.9 or newer. Nothing is installed system-wide.
 set -eu
 
-DIR="${OH_DIR:-$HOME/Open-Higgsfield}"
-REPO="https://github.com/synvia-corp/Open-Higgsfield.git"
+DIR="${RITA_DIR:-${OH_DIR:-$HOME/RITA-STUDIO}}"
+REPO="${RITA_REPO:-https://github.com/zouhall/rita-studio-app.git}"
 
-need() { command -v "$1" >/dev/null 2>&1 || { echo "Open Higgsfield needs $1. Install it and run this again." >&2; exit 1; }; }
+need() { command -v "$1" >/dev/null 2>&1 || { echo "RITA STUDIO needs $1. Install it and run this again." >&2; exit 1; }; }
 need git
 need python3
-python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' || { echo "Open Higgsfield needs Python 3.9 or newer." >&2; exit 1; }
+python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' || { echo "RITA STUDIO needs Python 3.9 or newer." >&2; exit 1; }
 
 if [ -d "$DIR/.git" ]; then
   echo "Updating $DIR"

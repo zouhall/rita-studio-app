@@ -23,7 +23,7 @@ from providers import ProviderError
 from saving import keep
 
 router = APIRouter()
-log = logging.getLogger("open-higgsfield")
+log = logging.getLogger("rita-studio")
 MAX_AUDIO_BYTES = 25 * 1024 * 1024
 
 

@@ -1,6 +1,6 @@
-# Two images from one file. `docker build .` (no --target) builds the last stage: the HOSTED version, where visitors paste
+# RITA STUDIO. Two images from one file. `docker build .` (no --target) builds the last stage: the HOSTED version, where visitors paste
 # their own API key and nothing is shared between them (not for running on your own computer). `--target local` builds
-# the one for your own computer: no sign-in, one library, your own key in Settings. See the README ("Run it with Docker").
+# the one for your own computer: no sign-in, one library, your own key in Settings. See the README ("Docker").
 FROM python:3.12-slim AS local
 
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fonts-wqy-microhei \
@@ -20,4 +20,5 @@ CMD ["python", "app.py"]
 
 
 FROM local AS hosted
+# Kept at the upstream prefix so existing proxies keep working. Set OH_BASE_PATH=/rita-studio at run time to change it.
 ENV OH_HOSTED=1 OH_BASE_PATH=/open-higgsfield
