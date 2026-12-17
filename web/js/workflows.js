@@ -402,7 +402,17 @@
       catalog.image = parts[0]; catalog.video = parts[1];
       var wanted = (location.search.match(/[?&]app=([\w-]+)/) || [])[1];
       var app = (window.OH_APPS || []).filter(function(a) { return a.id === wanted; })[0];
-      if (app) open({ id: null, name: app.name, steps: JSON.parse(JSON.stringify(app.steps)) });
+      if (app) {
+        open({ id: null, name: app.name, steps: JSON.parse(JSON.stringify(app.steps)) });
+        try {
+          var pre = JSON.parse(sessionStorage.getItem("rita_wf_prefill") || "null");
+          if (pre && (!pre.app || pre.app === app.id) && pre.values) {
+            Object.keys(pre.values).forEach(function(k) { if (pre.values[k]) values[k] = String(pre.values[k]); });
+            sessionStorage.removeItem("rita_wf_prefill");
+            renderVars();
+          }
+        } catch (e) {}
+      }
       else if (saved.length) open(saved[0]);
       else open({ id: null, name: TEMPLATES[0].name, steps: JSON.parse(JSON.stringify(TEMPLATES[0].steps)) });
     });

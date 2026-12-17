@@ -1,11 +1,11 @@
-/* Languages: English and Russian. The pages are written in English; in Russian this swaps each piece of English text
-   for its translation in /js/i18n-ru.js (a table of English -> translated). Text that has no entry stays English, so a
+/* Languages: English, French, and Russian. The pages are written in English; in French or Russian this swaps each piece
+   of English text for its translation in /js/i18n-fr.js or /js/i18n-ru.js. Text that has no entry stays English, so a
    screen can be translated a piece at a time. An entry may hold {0}, {1}… for the parts that change ("Step {0} of {1}…").
-   Picked with the EN / RU switch in the top bar or the menu, or with ?lang=ru / ?lang=en in the address, and
-   remembered in this browser. The other i18n-<code>.js tables are kept for reference but are not offered. */
+   Picked with the EN / FR / RU switch in the top bar or the menu, or with ?lang=fr / ?lang=ru / ?lang=en in the address,
+   and remembered in this browser. */
 (function() {
   var KEY = "oh_lang";
-  var NAMES = { en: "English", ru: "Русский" };
+  var NAMES = { en: "English", fr: "Français", ru: "Русский" };
 
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function store(code) { try { localStorage.setItem(KEY, code); } catch (e) {} }

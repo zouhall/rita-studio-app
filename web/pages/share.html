@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RITA STUDIO · Client Review</title>
+<meta name="description" content="Review, comment on, and approve creative deliverables from RITA STUDIO."/>
+<meta property="og:title" content="RITA STUDIO · Client Review"/>
+<meta property="og:description" content="Review, comment on, and approve creative deliverables from RITA STUDIO."/>
+<meta property="og:image" content="/assets/brand/og-card.jpg"/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="/assets/brand/og-card.jpg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png"/>
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png"/>
+<script>(function(){try{var t=localStorage.getItem('llmr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script src="/js/i18n.js"></script>
+<link rel="stylesheet" href="/base.css"/>
+<link rel="stylesheet" href="/rita-theme.css"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 100vh; overflow-x: clip; background: var(--bg, #120919); color: var(--text, #fffdfd); font-family: var(--font-ui, "Golos Text", system-ui, sans-serif); }
+  main#rsApp { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; flex: none !important; }
+  .rs-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 24px; width: 100%; background: color-mix(in srgb, var(--bg, #120919) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border, #402a4d); }
+  .rs-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-width: 0; }
+  .rs-brand img { height: 36px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 10px rgba(242,29,128,.35)); }
+  .rs-badge { font: 600 11px/1 var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border, #402a4d); background: var(--surface, #1b0f24); color: var(--text-muted, #c6b7ce); white-space: nowrap; }
+  .rs-head-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .rs-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(340px, .95fr); gap: 26px; align-items: start; }
+  .rs-wrap > * { min-width: 0; }
+  .rs-stage { position: relative; border-radius: 22px; overflow: hidden; background: var(--surface, #1b0f24); border: 1px solid var(--border, #402a4d); min-height: 360px; display: flex; align-items: center; justify-content: center; box-shadow: 0 24px 60px -24px rgba(0,0,0,.6); }
+  .rs-stage img, .rs-stage video { display: block; max-width: 100%; max-height: 76vh; width: auto; height: auto; object-fit: contain; }
+  .rs-wm { position: absolute; inset: 0; pointer-events: none; overflow: hidden; display: grid; place-items: center; user-select: none; -webkit-user-select: none; }
+  .rs-wm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 40px; transform: rotate(-24deg) scale(1.35); opacity: .28; }
+  .rs-wm-grid span { font: 800 18px/1 var(--font-display, "Unbounded", sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.55); white-space: nowrap; }
+  .rs-panel { position: static; width: auto; display: flex; flex-direction: column; gap: 16px; background: var(--surface, #1b0f24); border: 1px solid var(--border, #402a4d); border-radius: 22px; padding: 22px; }
+  .rs-status { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .rs-status.pending { background: rgba(244,169,53,.14); color: #f4a935; border: 1px solid rgba(244,169,53,.35); }
+  .rs-status.approved { background: rgba(74,222,128,.14); color: #4ade80; border: 1px solid rgba(74,222,128,.35); }
+  .rs-status.changes_requested { background: rgba(242,29,128,.15); color: #ff6ba9; border: 1px solid rgba(242,29,128,.4); }
+  .rs-title { margin: 0; font: 700 22px/1.2 var(--font-display, "Unbounded", sans-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .rs-meta { font-size: 13px; color: var(--text-muted, #c6b7ce); display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  .rs-note { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface-2, #241630); border: 1px solid var(--border-subtle, #30203b); font-size: 14px; line-height: 1.5; }
+  .rs-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-2, #543c61); background: var(--surface-2, #241630); color: var(--text, #fffdfd); font: 600 13.5px/1 inherit; cursor: pointer; text-decoration: none; transition: transform .12s, border-color .15s, background .15s; }
+  .rs-btn:hover { border-color: var(--accent, #f21d80); }
+  .rs-btn.approve { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .rs-btn.approve:hover { filter: brightness(1.08); }
+  .rs-btn.changes { background: var(--accent, #f21d80); border-color: var(--accent, #f21d80); color: #fff; }
+  .rs-btn.changes:hover { filter: brightness(1.08); }
+  .rs-btn.full { grid-column: 1 / -1; }
+  .rs-btn[disabled] { opacity: .5; pointer-events: none; }
+  .rs-comments { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border-subtle, #30203b); padding-top: 16px; }
+  .rs-comments h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted, #c6b7ce); }
+  .rs-clist { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
+  .rs-c { padding: 10px 12px; border-radius: 12px; background: var(--surface-2, #241630); border: 1px solid var(--border-subtle, #30203b); font-size: 13.5px; line-height: 1.45; }
+  .rs-c-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 12px; color: var(--text-muted, #c6b7ce); }
+  .rs-c-hd b { color: var(--text, #fffdfd); }
+  .rs-c-tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 999px; }
+  .rs-c-tag.approved { background: rgba(74,222,128,.16); color: #4ade80; }
+  .rs-c-tag.changes_requested { background: rgba(242,29,128,.18); color: #ff6ba9; }
+  .rs-form { display: flex; flex-direction: column; gap: 8px; }
+  .rs-in { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border, #402a4d); background: var(--bg, #120919); color: var(--text, #fffdfd); font: 14px/1.4 inherit; }
+  .rs-in:focus { outline: 2px solid var(--accent, #f21d80); outline-offset: 1px; }
+  .rs-empty { max-width: 520px; margin: 80px auto; text-align: center; padding: 36px 24px; border-radius: 22px; background: var(--surface, #1b0f24); border: 1px solid var(--border, #402a4d); }
+  .rs-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); padding: 10px 18px; border-radius: 999px; background: var(--contrast-bg, #faf6f8); color: var(--contrast-fg, #24112f); font: 600 13px/1.3 inherit; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 40; }
+  .rs-toast.on { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 900px) {
+    .rs-wrap { grid-template-columns: minmax(0, 1fr); padding: 16px 14px 44px; gap: 16px; }
+    .rs-head { padding: 10px 12px; }
+    .rs-panel { padding: 16px; }
+    .rs-actions { grid-template-columns: 1fr; }
+    .rs-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="rs-head">
+  <a class="rs-brand" href="/studio" data-no-i18n>
+    <img src="/assets/brand/logo.png" alt="RITA STUDIO"/>
+    <span class="rs-badge">Client Review</span>
+  </a>
+  <div class="rs-head-r">
+    <div id="ritaLangSwitch" class="rita-lang-switch" role="group" aria-label="Language" data-no-i18n>
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="ohSetLang('en')">EN</button>
+      <button type="button" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false" onclick="ohSetLang('fr')">FR</button>
+      <button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false" onclick="ohSetLang('ru')">RU</button>
+    </div>
+    <button id="rsTheme" type="button" class="rita-theme-btn" aria-label="Toggle theme" title="Toggle theme">
+      <svg class="rita-sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      <svg class="rita-moon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.8 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="rsApp">
+  <div class="rs-empty" id="rsLoading">Loading deliverable…</div>
+</main>
+<div class="rs-toast" id="rsToast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  "use strict";
+  var token = location.pathname.replace(/\/+$/, "").split("/").pop();
+  var app = document.getElementById("rsApp");
+  var toastEl = document.getElementById("rsToast");
+  var toastTimer = null;
+
+  document.getElementById("rsTheme").addEventListener("click", function() {
+    var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("llmr-theme", next); } catch (e) {}
+  });
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { toastEl.classList.remove("on"); }, 2800);
+  }
+  function statusLabel(st) {
+    if (st === "approved") return "Approved";
+    if (st === "changes_requested") return "Changes Requested";
+    return "Pending Review";
+  }
+
+  function render(share) {
+    document.title = (share.title || "Client Review") + " · RITA STUDIO";
+    var wmText = esc((share.brand_name || "RITA STUDIO") + " · PREVIEW");
+    var wmHtml = share.watermark
+      ? '<div class="rs-wm" aria-hidden="true"><div class="rs-wm-grid">' + Array(9).fill("<span>" + wmText + "</span>").join("") + "</div></div>"
+      : "";
+    var mediaHtml = share.media_type === "video"
+      ? '<video src="' + esc(share.media_src) + '" controls playsinline loop></video>'
+      : '<img src="' + esc(share.media_src) + '" alt="' + esc(share.title) + '"/>';
+
+    var comments = share.comments || [];
+    var commentsHtml = comments.length
+      ? comments.map(function(c) {
+          var tag = c.decision
+            ? '<span class="rs-c-tag ' + esc(c.decision) + '">' + esc(statusLabel(c.decision)) + "</span>"
+            : "";
+          return '<div class="rs-c"><div class="rs-c-hd"><b>' + esc(c.author) + "</b>" + tag + "</div><div>" + esc(c.body) + "</div></div>";
+        }).join("")
+      : '<div style="font-size:13px;color:var(--text-muted)">No review notes yet. Approve or leave feedback below.</div>';
+
+    var savedAuthor = "";
+    try { savedAuthor = localStorage.getItem("rita_reviewer_name") || share.client_name || ""; } catch (e) {}
+
+    app.innerHTML =
+      '<div class="rs-wrap">' +
+        '<section class="rs-stage">' + mediaHtml + wmHtml + "</section>" +
+        '<div class="rs-panel">' +
+          '<span class="rs-status ' + esc(share.status) + '">' + esc(statusLabel(share.status)) + "</span>" +
+          '<h1 class="rs-title">' + esc(share.title) + "</h1>" +
+          '<div class="rs-meta">' +
+            (share.brand_name ? "<span>" + esc(share.brand_name) + "</span>" : "") +
+            (share.client_name ? "<span>For " + esc(share.client_name) + "</span>" : "") +
+            (share.model ? "<span>" + esc(share.model) + "</span>" : "") +
+          "</div>" +
+          (share.note ? '<p class="rs-note">' + esc(share.note) + "</p>" : "") +
+          '<div class="rs-actions">' +
+            '<button type="button" class="rs-btn approve" id="rsApprove">Approve</button>' +
+            '<button type="button" class="rs-btn changes" id="rsChanges">Request Changes</button>' +
+            (share.allow_download
+              ? '<a class="rs-btn full" href="' + esc(share.media_src) + '" download>Download Deliverable</a>'
+              : '<button type="button" class="rs-btn full" disabled>Preview Only (Download Disabled)</button>') +
+          "</div>" +
+          '<div class="rs-comments">' +
+            "<h2>Client Feedback (" + comments.length + ")</h2>" +
+            '<div class="rs-clist" id="rsComments">' + commentsHtml + "</div>" +
+            '<form class="rs-form" id="rsForm">' +
+              '<input class="rs-in" id="rsAuthor" maxlength="80" placeholder="Your name (e.g. Camille · Brand Director)" value="' + esc(savedAuthor) + '"/>' +
+              '<textarea class="rs-in" id="rsBody" rows="3" maxlength="2000" placeholder="Leave a note, timecode, or copy tweak…"></textarea>' +
+              '<button type="submit" class="rs-btn">Post Note</button>' +
+            "</form>" +
+          "</div>" +
+        "</div>" +
+      "</div>";
+
+    function submitReview(decision) {
+      var author = (document.getElementById("rsAuthor").value || "").trim() || share.client_name || "Client";
+      var body = (document.getElementById("rsBody").value || "").trim();
+      try { localStorage.setItem("rita_reviewer_name", author); } catch (e) {}
+      if (!decision && !body) { toast("Write a note first."); return; }
+      fetch("/api/public/shares/" + encodeURIComponent(token) + "/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author: author, body: body, decision: decision || null })
+      })
+        .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
+        .then(function(res) {
+          if (!res.ok) { toast((res.d.error && res.d.error.message) || "Could not submit review."); return; }
+          render(res.d.share);
+          toast(decision === "approved" ? "Deliverable approved!" : decision === "changes_requested" ? "Changes requested." : "Note posted.");
+        })
+        .catch(function() { toast("Network error — try again."); });
+    }
+
+    document.getElementById("rsApprove").addEventListener("click", function() { submitReview("approved"); });
+    document.getElementById("rsChanges").addEventListener("click", function() { submitReview("changes_requested"); });
+    document.getElementById("rsForm").addEventListener("submit", function(e) { e.preventDefault(); submitReview(null); });
+  }
+
+  fetch("/api/public/shares/" + encodeURIComponent(token))
+    .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
+    .then(function(res) {
+      if (!res.ok || !res.d.share) {
+        app.innerHTML = '<div class="rs-empty"><h1>Review link not found</h1><p style="color:var(--text-muted)">' +
+          esc((res.d && res.d.error && res.d.error.message) || "This share link may have been revoked.") +
+          '</p><a class="rs-btn" href="/studio">Open RITA STUDIO</a></div>';
+        return;
+      }
+      render(res.d.share);
+    })
+    .catch(function() {
+      app.innerHTML = '<div class="rs-empty"><h1>Could not load review</h1><p style="color:var(--text-muted)">Please refresh and try again.</p></div>';
+    });
+})();
+</script>
+</body>
+</html>

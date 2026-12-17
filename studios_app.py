@@ -10,15 +10,16 @@ import httpx
 sys.path.insert(0, str(Path(__file__).parent / "studios"))
 
 from gateway import (ads_store, agent_store, brand_store, elements_store, faceless_store,  # noqa: E402
-                     marketing_store, shorts_store)
+                     marketing_store, share_store, shorts_store)
 from gateway.studio import (agent_routes, ads_studio, brand, elements, faceless_studio,  # noqa: E402,F401
-                            marketing_studio, shorts_studio)
+                            marketing_studio, share, shorts_studio)
 from gateway.studio._router import router  # noqa: E402
 
 import hosted  # noqa: E402
 import library  # noqa: E402
 
-__all__ = ["router", "init"]
+public_router = share.public_router
+__all__ = ["router", "public_router", "init"]
 
 
 class _LocalAwareHttpx:
@@ -40,6 +41,7 @@ def init_stores() -> None:
 
 
 def init(base_url: str) -> None:
+    share_store.init_db()
     if not hosted.HOSTED:
         init_stores()
     else:

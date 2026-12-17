@@ -158,6 +158,29 @@ async def forget_key(request: Request):
     return response
 
 
+@app.get("/studio/api/providers/balance")
+async def provider_balance(request: Request):
+    provider, key = current(request)
+    if not key or not hasattr(provider, "get_balance"):
+        return {"supported": hasattr(provider, "get_balance"), "has_key": bool(key), "provider": provider.id}
+    try:
+        raw = await provider.get_balance(key)
+    except ProviderError as exc:
+        return {"supported": True, "has_key": True, "provider": provider.id, "error": exc.message}
+    bal = None
+    if isinstance(raw, dict):
+        for k in ("balance", "credits", "remaining_balance", "usd_balance"):
+            if raw.get(k) is not None:
+                bal = raw.get(k)
+                break
+        if bal is None and isinstance(raw.get("data"), dict):
+            for k in ("balance", "credits", "remaining_balance", "usd_balance"):
+                if raw["data"].get(k) is not None:
+                    bal = raw["data"].get(k)
+                    break
+    return {"supported": True, "has_key": True, "provider": provider.id, "balance": bal, "raw": raw}
+
+
 # ── models ───────────────────────────────────────────────────────────────────────────────
 @app.get("/studio/api/catalog")
 async def catalog(request: Request, kind: str = "video", local: bool = False):
@@ -653,6 +676,12 @@ app.include_router(audio_routes.router)
 app.include_router(clipping.router)
 app.include_router(vibe.router)
 app.include_router(studios_app.router)
+app.include_router(studios_app.public_router)
+
+
+@app.get("/health")
+async def health():
+    return {"ok": True, "default_provider": DEFAULT, "hosted": hosted.HOSTED}
 
 
 # ── pages ────────────────────────────────────────────────────────────────────────────────

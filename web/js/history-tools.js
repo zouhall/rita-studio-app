@@ -39,6 +39,7 @@
     recreate: '<path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>',
     use: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     compare: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
   function icon(name, size) {
@@ -55,7 +56,7 @@
     ".rht-ib.on{background:var(--accent,#f21d80);color:var(--accent-fg,#fff)}",
     ".studio-item.rht-picked{outline:2px solid var(--accent,#f21d80);outline-offset:2px}",
     ".rht-lbbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}",
-    ".rht-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border-2,#543c61);background:var(--surface,#1b0f24);color:var(--text,#fff);font:500 12.5px/1 var(--font-ui,system-ui,sans-serif);cursor:pointer;white-space:nowrap}",
+    ".rht-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border-2,#543c61);background:var(--surface,#1b0f24);color:var(--text,#fff);font:500 12.5px/1 var(--font-ui,system-ui,sans-serif);cursor:pointer;white-space:nowrap;text-decoration:none}",
     ".rht-btn:hover,.rht-btn:focus-visible{border-color:var(--accent,#f21d80);color:var(--accent,#f21d80);outline:none}",
     ".rht-btn.pri{background:var(--accent,#f21d80);border-color:var(--accent,#f21d80);color:var(--accent-fg,#fff)}",
     ".rht-btn.pri:hover{filter:brightness(1.08);color:var(--accent-fg,#fff)}",
@@ -74,6 +75,16 @@
     ".rht-pill b{color:var(--accent,#f21d80)}",
     ".rht-pill .rht-btn{height:28px}",
     "@media (max-width:480px){.rht-pill{border-radius:16px;padding:10px 12px;left:8px;right:8px;transform:none;max-width:none}}",
+    /* share dialog */
+    ".rht-share-ov{position:fixed;inset:0;z-index:1280;background:rgba(12,6,18,.72);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px);animation:rht-in .14s ease-out}",
+    ".rht-share-box{width:min(460px,100%);border-radius:20px;background:var(--surface,#1b0f24);color:var(--text,#fff);border:1px solid var(--border-2,#543c61);padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow-lg,0 16px 48px rgba(0,0,0,.65));font:13.5px/1.4 var(--font-ui,system-ui,sans-serif)}",
+    ".rht-share-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}",
+    ".rht-share-hd h3{margin:0;font:700 16px/1.2 var(--font-display,sans-serif)}",
+    ".rht-share-in{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:11px;border:1px solid var(--border,#402a4d);background:var(--bg,#120919);color:var(--text,#fff);font:13.5px/1.35 inherit}",
+    ".rht-share-chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}",
+    ".rht-share-chk input{accent-color:var(--accent,#f21d80);width:16px;height:16px}",
+    ".rht-share-res{display:flex;gap:8px;align-items:center;padding:10px;border-radius:12px;background:var(--surface-2,#241630);border:1px solid var(--accent,#f21d80)}",
+    ".rht-share-res input{flex:1;min-width:0;background:none;border:0;color:var(--text,#fff);font:12.5px var(--font-mono,monospace);outline:none}",
     /* pre-run summary */
     ".rht-sum{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:8px 0 0;font:500 12px/1.3 var(--font-ui,system-ui,sans-serif);color:var(--text-muted,#c6b7ce)}",
     ".rht-sum[hidden]{display:none}",
@@ -719,6 +730,124 @@
     return b;
   }
 
+  // ── Client Review share link modal ────────────────────────────────────────────────────────
+  function openShareModal(i) {
+    if (!i || !i.url) return;
+    var old = $("rhtShareOv");
+    if (old) old.remove();
+    var brand = typeof window.ritaGetActiveBrand === "function" ? window.ritaGetActiveBrand() : null;
+    var ov = el("div", "rht-share-ov");
+    ov.id = "rhtShareOv";
+    var box = el("div", "rht-share-box");
+    var hd = el("div", "rht-share-hd");
+    hd.appendChild(el("h3", null, "Share for Client Review"));
+    var closeBtn = el("button", "rht-x");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", "Close");
+    closeBtn.innerHTML = icon("close", 15);
+    closeBtn.onclick = function() { ov.remove(); };
+    hd.appendChild(closeBtn);
+    box.appendChild(hd);
+
+    var titleIn = el("input", "rht-share-in");
+    titleIn.placeholder = "Deliverable title";
+    titleIn.value = (i.prompt || "").slice(0, 64) || "Campaign Deliverable";
+    box.appendChild(titleIn);
+
+    var clientIn = el("input", "rht-share-in");
+    clientIn.placeholder = "Client name (optional)";
+    box.appendChild(clientIn);
+
+    var noteIn = el("textarea", "rht-share-in");
+    noteIn.rows = 2;
+    noteIn.placeholder = "Creative note for the client (optional)";
+    box.appendChild(noteIn);
+
+    var wmLbl = el("label", "rht-share-chk");
+    var wmChk = document.createElement("input");
+    wmChk.type = "checkbox";
+    wmChk.checked = true;
+    wmLbl.appendChild(wmChk);
+    wmLbl.appendChild(el("span", null, "Show diagonal preview watermark"));
+    box.appendChild(wmLbl);
+
+    var dlLbl = el("label", "rht-share-chk");
+    var dlChk = document.createElement("input");
+    dlChk.type = "checkbox";
+    dlChk.checked = true;
+    dlLbl.appendChild(dlChk);
+    dlLbl.appendChild(el("span", null, "Allow client download"));
+    box.appendChild(dlLbl);
+
+    var resBox = el("div");
+    box.appendChild(resBox);
+
+    var row = el("div");
+    row.style.cssText = "display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap";
+    var createBtn = el("button", "rht-btn pri", "Create Review Link");
+    createBtn.type = "button";
+    createBtn.onclick = function() {
+      createBtn.disabled = true;
+      createBtn.textContent = "Creating…";
+      fetch("/studio/api/shares", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: titleIn.value.trim() || "Campaign Deliverable",
+          client_name: clientIn.value.trim(),
+          note: noteIn.value.trim(),
+          media_url: i.url,
+          media_type: i.kind,
+          prompt: i.prompt || "",
+          model: i.model || "",
+          brand_name: (brand && brand.name) || "RITA STUDIO",
+          watermark: wmChk.checked,
+          allow_download: dlChk.checked
+        })
+      }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
+        .then(function(res) {
+          createBtn.disabled = false;
+          createBtn.textContent = "Create Review Link";
+          if (!res.ok || !res.d.url) {
+            toast((res.d && res.d.error && res.d.error.message) || "Could not create share link.");
+            return;
+          }
+          var full = location.origin + res.d.url;
+          resBox.innerHTML = "";
+          var wrap = el("div", "rht-share-res");
+          var urlIn = document.createElement("input");
+          urlIn.readOnly = true;
+          urlIn.value = full;
+          var copyBtn = el("button", "rht-btn pri", "Copy");
+          copyBtn.type = "button";
+          copyBtn.onclick = function() {
+            urlIn.select();
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).catch(function() {});
+            toast("Review link copied");
+          };
+          var openA = el("a", "rht-btn", "Open");
+          openA.href = full;
+          openA.target = "_blank";
+          openA.rel = "noopener";
+          wrap.appendChild(urlIn);
+          wrap.appendChild(copyBtn);
+          wrap.appendChild(openA);
+          resBox.appendChild(wrap);
+          toast("Client review link ready");
+        }).catch(function() {
+          createBtn.disabled = false;
+          createBtn.textContent = "Create Review Link";
+          toast("Network error");
+        });
+    };
+    row.appendChild(createBtn);
+    box.appendChild(row);
+    ov.appendChild(box);
+    ov.addEventListener("click", function(ev) { if (ev.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+    titleIn.focus();
+  }
+
   function decorate(card) {
     if (!card || card.nodeType !== 1 || !card.classList.contains("studio-item")) return;
     var thumb = card.querySelector(".thumb");
@@ -731,6 +860,7 @@
     var cmp = iconBtn("compare", "Compare");
     if (CMP.a && CMP.a.card === card) cmp.classList.add("on");
     ov.appendChild(cmp);
+    ov.appendChild(iconBtn("share", "Share for review"));
     thumb.appendChild(ov);
   }
 
@@ -751,6 +881,7 @@
     if (i.params || i.prompt) add("recreate", "Recreate");
     add("use", "Use in…");
     add("compare", "Compare");
+    add("share", "Share");
     body.appendChild(bar);
   }
 
@@ -769,6 +900,7 @@
     if (action === "recreate") recreate(i);
     else if (action === "use") { if ($("rhtMenu")) closeMenu(); else openUseMenu(i, b); }
     else if (action === "compare") startCompare(i);
+    else if (action === "share") openShareModal(i);
   }
 
   // ── remember each card's item (wrap the builders in shared.js) ─────────────────────────────

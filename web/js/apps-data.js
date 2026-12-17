@@ -2,6 +2,12 @@
    asked for when you run it. "from" is the index of an earlier step whose picture this step starts from. Models are
    not named here: the Workflows page picks a good one you can change. "cover" is the card picture on Explore Apps. */
 window.OH_APPS = [
+  { id: "campaign-pack", cover: "/assets/rita/portofino.webp", category: "Campaign", name: "One-Click Campaign Pack",
+    blurb: "Full launch trio from one brief: 16:9 hero billboard, 1:1 social feed square, and 9:16 animated vertical reel.",
+    steps: [
+      { type: "image", aspect: "16:9", prompt: "Editorial hero campaign billboard for {{brand}} featuring {{product}}. Art direction: {{mood}}. Palette: {{palette}}. Magazine-cover photography, crisp lighting, generous negative space for copy" },
+      { type: "image", from: 0, aspect: "1:1", prompt: "Square 1:1 social feed adaptation of the same {{brand}} campaign featuring {{product}}, matching exact lighting, styling and {{palette}} palette, tight centered framing for Instagram feed" },
+      { type: "video", from: 0, aspect: "9:16", prompt: "Vertical 9:16 luxury launch reel for {{brand}}: slow editorial camera push-in on {{product}}, subtle fabric and light shimmer, cinematic motion" }] },
   { id: "product-ad", cover: "/assets/rita/blue-bag-desert.webp", category: "Marketing", name: "Product photo to short ad",
     blurb: "A clean studio shot of your product, the product in a real setting, then a short video.",
     steps: [

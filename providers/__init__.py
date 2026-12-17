@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import importlib
+import os
 import pkgutil
 
 from .base import Provider, ProviderError
 
-DEFAULT = "videorouter"
+DEFAULT = os.environ.get("OH_DEFAULT_PROVIDER", "muapi")
 PROVIDERS: dict[str, Provider] = {}
 
 for _module in pkgutil.iter_modules(__path__):

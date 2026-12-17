@@ -452,7 +452,8 @@ textarea.rbk-in{height:auto;min-height:76px;padding:10px 12px;resize:vertical}
         : "") +
       (b
         ? '<div class="rbk-row"><button type="button" class="rbk-btn inv grow" data-act="apply"' + (field ? "" : ' disabled title="No prompt field on this page"') + ">Apply brand context to prompt</button>" +
-          '<button type="button" class="rbk-btn" data-act="overlay">' + icon.type + "Overlay studio</button></div>"
+          '<button type="button" class="rbk-btn" data-act="overlay">' + icon.type + "Overlay studio</button>" +
+          '<button type="button" class="rbk-btn pri" data-act="campaign">Campaign Pack</button></div>'
         : "") +
       "</div>";
     bindDrawer();
@@ -680,6 +681,26 @@ textarea.rbk-in{height:auto;min-height:76px;padding:10px 12px;resize:vertical}
         const product = b && b.products.find((p) => p.id === S.productId);
         closeBrandKit();
         return openOverlayStudio(null, { brandId: b && b.id, productId: product && product.id });
+      }
+      case "campaign": {
+        const cur = { ...b, ...S.draft };
+        const product = b && (b.products.find((p) => p.id === S.productId) || b.products[0]);
+        const palette = [cur.primary_color, cur.secondary_color, cur.accent_color, cur.bg_color].filter(Boolean).join(", ");
+        const mood = [cur.tone, cur.guidelines].filter(Boolean).join(" — ") || "Editorial luxury campaign lighting";
+        try {
+          sessionStorage.setItem("rita_wf_prefill", JSON.stringify({
+            app: "campaign-pack",
+            values: {
+              brand: cur.name || "RITA STUDIO",
+              product: (product && (product.name + (product.description ? " (" + product.description + ")" : ""))) || cur.tagline || "flagship collection",
+              mood: mood.slice(0, 260),
+              palette: palette,
+            },
+          }));
+        } catch (_) {}
+        closeBrandKit();
+        location.href = "/studio/workflows?app=campaign-pack";
+        return;
       }
     }
   }

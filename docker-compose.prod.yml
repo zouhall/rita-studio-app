@@ -1,0 +1,48 @@
+# Production Docker Compose stack for app.rita.studio
+# Usage:
+#   1. cp .env.example .env && edit OH_TENANT_SECRET (and optional MUAPI_API_KEY / CLOUDFLARE_TUNNEL_TOKEN)
+#   2. docker compose -f docker-compose.prod.yml up -d --build
+#   3. With Cloudflare Named Tunnel:
+#      docker compose -f docker-compose.prod.yml --profile tunnel up -d --build
+
+services:
+  rita-studio:
+    build:
+      context: .
+      target: hosted
+    container_name: rita-studio
+    restart: unless-stopped
+    ports:
+      - "${RITA_BIND_IP:-127.0.0.1}:${PORT:-8787}:8787"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      DATA_DIR: "/data"
+      OH_HOSTED: "${OH_HOSTED:-1}"
+      OH_BASE_PATH: "${OH_BASE_PATH:-}"
+      OH_DEFAULT_PROVIDER: "${OH_DEFAULT_PROVIDER:-muapi}"
+      OH_TENANT_SECRET: "${OH_TENANT_SECRET:?Set OH_TENANT_SECRET in .env}"
+      MUAPI_API_KEY: "${MUAPI_API_KEY:-}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      VERCEL_AI_GATEWAY_KEY: "${VERCEL_AI_GATEWAY_KEY:-}"
+    volumes:
+      - rita_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: rita-cloudflared
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    depends_on:
+      rita-studio:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+
+volumes:
+  rita_data:

@@ -4,6 +4,15 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>RITA STUDIO · Shorts Studio</title>
+<meta name="description" content="RITA STUDIO — AI creative studio for editorial images, cinema video, audio, brand kits, casting @elements, and campaign packs."/>
+<meta property="og:title" content="RITA STUDIO · Shorts Studio"/>
+<meta property="og:description" content="We cook content. We create worlds. Editorial AI creative studio powered by MuAPI."/>
+<meta property="og:image" content="/assets/brand/og-card.jpg"/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="RITA STUDIO · Shorts Studio"/>
+<meta name="twitter:description" content="We cook content. We create worlds. Editorial AI creative studio."/>
+<meta name="twitter:image" content="/assets/brand/og-card.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap"/>
@@ -229,6 +238,7 @@
     </a>
     <div id="ritaLangSwitch" class="rita-lang-switch" role="group" aria-label="Language" data-no-i18n>
       <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="ohSetLang('en')">EN</button>
+      <button type="button" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false" onclick="ohSetLang('fr')">FR</button>
       <button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false" onclick="ohSetLang('ru')">RU</button>
     </div>
     <button id="ritaThemeBtn" type="button" class="rita-theme-btn" aria-label="Toggle theme" title="Toggle theme" onclick="ohToggleTheme()">
@@ -256,7 +266,7 @@
     </div>
     <div class="shs-bar">
       <div class="shs-seg" id="shsShelf">
-        <button data-s="official" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/></svg>VideoRouter Presets</button>
+        <button data-s="official" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/></svg>RITA Presets</button>
         <button data-s="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.6 2.7 2 3 4.6"/></svg>Community</button>
       </div>
       <button class="shs-ghost" id="shsPublish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Publish preset</button>
@@ -495,7 +505,7 @@
       var tags = (p.tags || []).map(function(t) {
         return "<span># " + esc(t) + "</span>";
       }).join("");
-      $("shsMd").innerHTML = '<div class="shs-dt"><div class="shs-dvid">' + vid + '</div><div class="shs-side">' + '<div class="top"><b><i></i>' + esc(p.official ? "VideoRouter" : "Community") + '</b><button class="shs-x" style="width:36px;height:36px;font-size:18px" id="shsXx">&times;</button></div>' + '<div class="scroll">' + '<div class="shs-cr"><div class="who"><div class="av">' + esc((p.creator || "C").charAt(0).toUpperCase()) + "</div><div><small>Creator</small><b>" + esc(p.creator) + "</b></div></div>" + '<div class="shs-stats"><div class="shs-stat"><small>Views</small><b>' + fmt(p.views) + "</b></div>" + '<button class="shs-stat' + (p.liked ? " liked" : "") + '" id="shsLike"' + (p.builtin ? " disabled" : "") + "><small>Likes</small><b>" + (p.liked ? "♥ " : "♡ ") + '<span id="shsLikeN">' + fmt(p.likes) + "</span></b></button>" + '<div class="shs-stat"><small>Recreates</small><b>' + fmt(p.recreates) + "</b></div></div></div>" + '<div class="shs-info"><h5>' + esc(p.title) + "</h5>" + (p.description ? "<p>" + esc(p.description) + "</p>" : "") + '<div class="shs-tags">' + tags + "</div>" + '<div class="shs-lab"><span>Input reference</span></div><div class="shs-refs">' + refs + "</div>" + '<div class="shs-lab"><span>Prompt</span><button data-copy="prompt">Copy</button></div><div class="shs-txt" id="shsDP">' + esc(p.prompt) + "</div>" + '<div class="shs-lab"><span>Script</span><button data-copy="script">Copy</button></div><div class="shs-txt" id="shsDS">' + esc(p.script || "—") + "</div>" + "</div></div>" + '<div class="foot"><button class="shs-lime" id="shsRecreate">Recreate</button>' + (p.mine ? '<button class="del" id="shsDel">Remove from shelf</button>' : "") + "</div></div></div>";
+      $("shsMd").innerHTML = '<div class="shs-dt"><div class="shs-dvid">' + vid + '</div><div class="shs-side">' + '<div class="top"><b><i></i>' + esc(p.official ? "RITA STUDIO" : "Community") + '</b><button class="shs-x" style="width:36px;height:36px;font-size:18px" id="shsXx">&times;</button></div>' + '<div class="scroll">' + '<div class="shs-cr"><div class="who"><div class="av">' + esc((p.creator || "C").charAt(0).toUpperCase()) + "</div><div><small>Creator</small><b>" + esc(p.creator) + "</b></div></div>" + '<div class="shs-stats"><div class="shs-stat"><small>Views</small><b>' + fmt(p.views) + "</b></div>" + '<button class="shs-stat' + (p.liked ? " liked" : "") + '" id="shsLike"' + (p.builtin ? " disabled" : "") + "><small>Likes</small><b>" + (p.liked ? "♥ " : "♡ ") + '<span id="shsLikeN">' + fmt(p.likes) + "</span></b></button>" + '<div class="shs-stat"><small>Recreates</small><b>' + fmt(p.recreates) + "</b></div></div></div>" + '<div class="shs-info"><h5>' + esc(p.title) + "</h5>" + (p.description ? "<p>" + esc(p.description) + "</p>" : "") + '<div class="shs-tags">' + tags + "</div>" + '<div class="shs-lab"><span>Input reference</span></div><div class="shs-refs">' + refs + "</div>" + '<div class="shs-lab"><span>Prompt</span><button data-copy="prompt">Copy</button></div><div class="shs-txt" id="shsDP">' + esc(p.prompt) + "</div>" + '<div class="shs-lab"><span>Script</span><button data-copy="script">Copy</button></div><div class="shs-txt" id="shsDS">' + esc(p.script || "—") + "</div>" + "</div></div>" + '<div class="foot"><button class="shs-lime" id="shsRecreate">Recreate</button>' + (p.mine ? '<button class="del" id="shsDel">Remove from shelf</button>' : "") + "</div></div></div>";
       $("shsXx").onclick = ovClose;
       Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b) {
         b.onclick = function() {

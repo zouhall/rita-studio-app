@@ -4,6 +4,15 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>RITA STUDIO · Docs &amp; Tutorials</title>
+<meta name="description" content="RITA STUDIO — AI creative studio for editorial images, cinema video, audio, brand kits, casting @elements, and campaign packs."/>
+<meta property="og:title" content="RITA STUDIO · Docs &amp; Tutorials"/>
+<meta property="og:description" content="We cook content. We create worlds. Editorial AI creative studio powered by MuAPI."/>
+<meta property="og:image" content="/assets/brand/og-card.jpg"/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="RITA STUDIO · Docs &amp; Tutorials"/>
+<meta name="twitter:description" content="We cook content. We create worlds. Editorial AI creative studio."/>
+<meta name="twitter:image" content="/assets/brand/og-card.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Unbounded:wght@500;600;700;800&amp;display=swap"/>
@@ -562,6 +571,7 @@
     </a>
     <div id="ritaLangSwitch" class="rita-lang-switch" role="group" aria-label="Language" data-no-i18n>
       <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="ohSetLang('en')">EN</button>
+      <button type="button" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false" onclick="ohSetLang('fr')">FR</button>
       <button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false" onclick="ohSetLang('ru')">RU</button>
     </div>
     <button id="ritaThemeBtn" type="button" class="rita-theme-btn" aria-label="Toggle theme" title="Toggle theme" onclick="ohToggleTheme()">
@@ -664,8 +674,8 @@
             <div class="rdoc-step-n">1</div>
             <h4 data-lang-block="en">Choose a Provider</h4>
             <h4 data-lang-block="fr">Choisissez un fournisseur</h4>
-            <p data-lang-block="en">Open <a href="/settings" class="rdoc-link-btn">Settings</a> and enter your key for Atlas Cloud, OpenRouter, Fal, Replicate, or VideoRouter. You can switch providers anytime.</p>
-            <p data-lang-block="fr">Ouvrez <a href="/settings" class="rdoc-link-btn">Paramètres</a> et renseignez votre clé Atlas Cloud, OpenRouter, Fal, Replicate ou VideoRouter. Vous pouvez changer de fournisseur à tout moment.</p>
+            <p data-lang-block="en">Open <a href="/settings" class="rdoc-link-btn">Settings</a> and paste your <strong>MuAPI</strong> key (default — powers Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap &amp; AI Agent), or switch to OpenRouter or Vercel AI Gateway anytime.</p>
+            <p data-lang-block="fr">Ouvrez <a href="/settings" class="rdoc-link-btn">Paramètres</a> et collez votre clé <strong>MuAPI</strong> (par défaut — alimente Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap et AI Agent), ou passez sur OpenRouter ou Vercel AI Gateway à tout moment.</p>
           </div>
           <div class="rdoc-step">
             <div class="rdoc-step-n">2</div>
@@ -1195,12 +1205,13 @@ docker compose up -d</pre>
     cliEl.textContent = cliEl.textContent.replace(/http:\/\/localhost:8787/g, location.origin);
   }
 
-  // Resolve initial Docs language: ?docs_lang=fr | ?lang=fr | localStorage | browser fr
+  // Resolve initial Docs language: ?docs_lang=fr | ?lang=fr | app ohLang | localStorage
   var initial = "en";
   try {
     var sp = new URLSearchParams(location.search);
     var p = (sp.get("docs_lang") || sp.get("lang") || "").toLowerCase();
     if (p === "fr" || p === "en") initial = p;
+    else if (window.ohLang === "fr") initial = "fr";
     else {
       var saved = localStorage.getItem("rita-docs-lang");
       if (saved === "fr" || saved === "en") initial = saved;
