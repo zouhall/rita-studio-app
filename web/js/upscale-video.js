@@ -1,9 +1,9 @@
 _mkEnhanceTool({
   prefix: "vde",
   mediaType: "video",
-  model: "fal/topaz-upscale-video-precision",
+  model: "topaz-upscale-video-precision",
   models: [ {
-    value: "fal/topaz-upscale-video-precision",
+    value: "topaz-upscale-video-precision",
     label: "Topaz Precision"
   } ],
   generateUrl: "/studio/api/generate/video",

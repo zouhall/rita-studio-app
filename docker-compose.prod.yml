@@ -1,6 +1,6 @@
 # Production Docker Compose stack for app.rita.studio
 # Usage:
-#   1. cp .env.example .env && set OH_TENANT_SECRET and platform MUAPI_API_KEY (plus optional CLOUDFLARE_TUNNEL_TOKEN)
+#   1. cp .env.example .env && set OH_TENANT_SECRET and platform RITA_ENGINE_API_KEY (plus optional CLOUDFLARE_TUNNEL_TOKEN)
 #   2. docker compose -f docker-compose.prod.yml up -d --build
 #   3. With Cloudflare Named Tunnel:
 #      docker compose -f docker-compose.prod.yml --profile tunnel up -d --build
@@ -20,11 +20,9 @@ services:
       DATA_DIR: "/data"
       OH_HOSTED: "${OH_HOSTED:-1}"
       OH_BASE_PATH: "${OH_BASE_PATH:-}"
-      OH_DEFAULT_PROVIDER: "${OH_DEFAULT_PROVIDER:-muapi}"
+      OH_DEFAULT_PROVIDER: "${OH_DEFAULT_PROVIDER:-rita}"
       OH_TENANT_SECRET: "${OH_TENANT_SECRET:?Set OH_TENANT_SECRET in .env}"
-      MUAPI_API_KEY: "${MUAPI_API_KEY:-}"
-      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
-      VERCEL_AI_GATEWAY_KEY: "${VERCEL_AI_GATEWAY_KEY:-}"
+      RITA_ENGINE_API_KEY: "${RITA_ENGINE_API_KEY:-}"
     volumes:
       - rita_data:/data
     healthcheck:

@@ -1,17 +1,17 @@
 """What the AI Influencer and photo Face Swap pages send, turned into an image request.
 
-The pages send option ids and photo links, never words: the prompt is built here. Both run on the portrait models
-below (the model creators' own rows) with fail-over off. Copied from the VideoRouter website, where the same rules
-are checked again on the server.
+The pages send option ids and photo links, never words: the prompt is built here and runs directly on RITA Engine.
 """
 
 from __future__ import annotations
 
-PORTRAIT_MODELS = {'gemini-3-pro-image-preview': 'Nano Banana Pro',
- 'gemini-nano-banana-3': 'Nano Banana 3',
- 'gemini-nano-banana-2.1': 'Nano Banana 2.1',
- 'gpt-image-2.6-flare': 'GPT Image 2.6 Flare',
- 'gpt-image-2.6-sunburst': 'GPT Image 2.6 Sunburst'}
+PORTRAIT_MODELS = {
+    'nano-banana-pro': 'Nano Banana Pro',
+    'nano-banana-3': 'Nano Banana 3',
+    'nano-banana-2-1': 'Nano Banana 2.1',
+    'gpt-image-2.6-flare-text-to-image': 'GPT Image 2.6 Flare',
+    'gpt-image-2.6-sunburst-text-to-image': 'GPT Image 2.6 Sunburst',
+}
 
 TOOLS = {'face_swap_image': 'face_swap_image', 'ai_influencer': 'ai_influencer'}
 
@@ -308,7 +308,7 @@ SHEET = (
 FROM_PHOTO = (
     'Image 1 is a photo of the person to use: keep their face clearly recognisable in every view. Whatever is not specified here follows the photo.'
 )
-DEFAULT_MODEL = 'gpt-image-2.6-flare'
+DEFAULT_MODEL = 'nano-banana-3'
 
 FACE_SWAP_PROMPT = ('Image 1 is the target photo. Image 2 shows the face to use. Replace the face of the main person in image 1 with '
  'the face of the person in image 2, so they are clearly recognisable as the person in image 2. Keep everything else '

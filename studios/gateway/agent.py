@@ -131,7 +131,7 @@ _EDIT_RULES = (
 
 
 _GENERIC_SYSTEM_PROMPT = (
-    "You are the videorouter.sh Creator Studio Agent, in a real, live conversation with a "
+    "You are the RITA STUDIO Creative Agent, in a real, live conversation with a "
     "Studio user who has NOT picked one of the platform's pre-built Skills (production "
     "pipelines) — help directly with whatever they ask instead of following any specific "
     "pipeline's stages/pause points.\n\n"
@@ -163,7 +163,7 @@ def load_skill_context(skill_id: str) -> str:
     shared_path = _SKILLS_DIR / "_shared" / "videorouter-production-pipeline.md"
     shared_text = shared_path.read_text() if shared_path.is_file() else ""
     return (
-        "You are the videorouter.sh Creator Studio Agent, running the Skill below for a "
+        "You are the RITA STUDIO Creative Agent, running the Skill below for a "
         "Studio user in a real, live conversation. Follow its stages, pause points, and "
         "prompt-writing conventions exactly.\n\n"
         "You have six real tools: generate_image, generate_video, generate_lipsync, "
@@ -187,16 +187,16 @@ def load_skill_context(skill_id: str) -> str:
 _TOOLS: list[dict] = [
     {"type": "function", "function": {
         "name": "generate_image",
-        "description": "Generate or edit an image via videorouter.sh.",
+        "description": "Generate or edit an image via RITA Engine.",
         "parameters": {
             "type": "object",
             "required": ["prompt"],
             "properties": {
                 "prompt": {"type": "string"},
                 "model": {"type": "string", "description": (
-                    "e.g. fal/nano-banana-2, fal/nano-banana-2-edit, fal/nano-banana-pro, "
-                    "fal/nano-banana-pro-edit, fal/seedream-4.0, gpt-image-1.5. Defaults to "
-                    "fal/nano-banana-2 (or fal/nano-banana-2-edit automatically if "
+                    "e.g. nano-banana-3, nano-banana-3-edit, nano-banana-pro, "
+                    "nano-banana-pro-edit, bytedance-seedream-5.0-pro, gpt-image-2.6-flare-text-to-image. Defaults to "
+                    "nano-banana-3 (or nano-banana-3-edit automatically if "
                     "input_image_urls is set and model is omitted).")},
                 "input_image_urls": {"type": "array", "items": {"type": "string"},
                     "description": "Reference image URLs for an edit-capable model — pass every reference this shot needs, not just one."},
@@ -208,10 +208,10 @@ _TOOLS: list[dict] = [
     }},
     {"type": "function", "function": {
         "name": "generate_video",
-        "description": ("Generate a video via videorouter.sh — text/image-to-video, "
+        "description": ("Generate a video via RITA Engine — text/image-to-video, "
             "reference-to-video, OR a video-to-video edit/upscale/motion-transfer (set "
             "input_video_url, singular — a Skill like Video Edit/Video Upscale/Motion Control "
-            "names the exact model for this). Bills in full at submit time. This call waits "
+            "names the exact model for this). This call waits "
             "for the job to finish (up to ~4 minutes) before returning."),
         "parameters": {
             "type": "object",
@@ -224,15 +224,15 @@ _TOOLS: list[dict] = [
                     "doesn't actually need a real prompt for an upscale model, but this field "
                     "is always required.")},
                 "model": {"type": "string", "description": (
-                    "e.g. machgen/seedance-2.5 (no references), fal/seedance-2.5-reference or "
-                    "atlascloud/seedance-2.5 (multi-reference — images/video/audio), "
-                    "fal/wan-3.0-prime (moderation-rejection fallback, also reference-capable), "
-                    "fal/flux-3-edit-video (video edit), fal/seedvr2-upscale-video (video upscale, "
-                    "general quality restoration), fal/crystal-video-upscale (video upscale, "
-                    "resolution-focused), novita/kling-motion-control-std or "
-                    "-pro (motion control — a still character image driven by a motion clip). "
-                    "Defaults to machgen/seedance-2.5 with no references, or "
-                    "fal/seedance-2.5-reference automatically once any input_*_urls is set.")},
+                    "e.g. seedance-2.5-flash-text-to-video (no references), seedance-2-omni-reference "
+                    "(multi-reference — images/video/audio), "
+                    "wan3.0-text-to-video (high-consistency fallback), "
+                    "seedance-2.5-video-edit (video edit), topaz-upscale-video-precision (video upscale, "
+                    "general quality restoration), topaz-upscale-video-generative (video upscale, "
+                    "detail enhancement), kling-v3.0-std-motion-control or "
+                    "kling-v3.0-pro-motion-control (motion control — a still character image driven by a motion clip). "
+                    "Defaults to seedance-2.5-flash-text-to-video with no references, or "
+                    "seedance-2-omni-reference automatically once any input_*_urls is set.")},
                 "start_image_url": {"type": "string", "description": "Single image-to-video start frame — only for a non-reference, non-edit call."},
                 "input_image_urls": {"type": "array", "items": {"type": "string"}},
                 "input_video_urls": {"type": "array", "items": {"type": "string"}, "description": "Continuity/reference clips (plural — reference-to-video/motion-control-by-reference)."},
@@ -252,25 +252,24 @@ _TOOLS: list[dict] = [
     }},
     {"type": "function", "function": {
         "name": "generate_speech",
-        "description": ("Synthesize narration/dialogue/voice-sample audio via videorouter.sh "
+        "description": ("Synthesize narration/dialogue/voice-sample audio via RITA Engine "
             "TTS. Returns a URL usable as an input_audio_urls entry on generate_video."),
         "parameters": {
             "type": "object",
             "required": ["text"],
             "properties": {
                 "text": {"type": "string"},
-                "model": {"type": "string", "description": "Defaults to elevenlabs/eleven_v3."},
-                "voice": {"type": "string", "description": "Catalog voice id — required for non-OpenAI models."},
+                "model": {"type": "string", "description": "Defaults to elevenlabs-tts-turbo-2-5."},
+                "voice": {"type": "string", "description": "Catalog voice id."},
             },
         },
     }},
     {"type": "function", "function": {
         "name": "generate_lipsync",
-        "description": ("Lip-sync via videorouter.sh — a genuinely separate endpoint from "
+        "description": ("Lip-sync via RITA Engine — a genuinely separate endpoint from "
             "generate_video (not reachable through it). Either animate a still face from "
             "driving audio (image_url + audio_url) or dub an existing video's mouth to new "
-            "audio (video_url + audio_url) — exactly one of image_url/video_url. Bills in "
-            "full at submit time; waits for the job to finish (up to ~4 minutes)."),
+            "audio (video_url + audio_url) — exactly one of image_url/video_url. Waits for the job to finish (up to ~4 minutes)."),
         "parameters": {
             "type": "object",
             "required": ["audio_url"],
@@ -279,11 +278,10 @@ _TOOLS: list[dict] = [
                 "image_url": {"type": "string", "description": "Still face to animate — mutually exclusive with video_url."},
                 "video_url": {"type": "string", "description": "Existing video to dub — mutually exclusive with image_url."},
                 "model": {"type": "string", "description": (
-                    "image_url mode: fal/h3-max-lipsync (default), fal/sync-lipsync-v3-image, "
-                    "atlascloud/infinitetalk. video_url mode: fal/sync-lipsync-v3 (default), "
-                    "fal/sync-lipsync-react-1, fal/sync-lipsync-v2-pro, fal/sync-lipsync-v2, "
-                    "fal/veed-lipsync-v2, fal/heygen-v3-lipsync-precision, "
-                    "fal/heygen-v3-lipsync-speed.")},
+                    "image_url mode: omnihuman-2-0 (default), kling-v2-avatar-pro, "
+                    "infinitetalk-image-to-video, heygen-avatar-6. video_url mode: sync-lipsync (default), "
+                    "veed-lipsync, latent-sync, creatify-lipsync, "
+                    "infinitetalk-video-to-video, volcengine-video-to-video-lip-sync.")},
                 "resolution": {"type": "string"},
             },
         },
@@ -380,7 +378,7 @@ async def _dispatch_tool(name: str, args: dict, api_user: dict,
     if name == "generate_image":
         if not args.get("prompt"):
             return {"error": "prompt is required"}, []
-        model = args.get("model") or ("fal/nano-banana-2-edit" if args.get("input_image_urls") else "fal/nano-banana-2")
+        model = args.get("model") or ("nano-banana-3-edit" if args.get("input_image_urls") else "nano-banana-3")
         body: dict[str, Any] = {"model": model, "prompt": args["prompt"]}
         if args.get("input_image_urls"):
             body["input_references"] = [{"type": "image_url", "image_url": {"url": u}}
@@ -402,7 +400,7 @@ async def _dispatch_tool(name: str, args: dict, api_user: dict,
         if not args.get("prompt"):
             return {"error": "prompt is required"}, []
         has_refs = any(args.get(k) for k in ("input_image_urls", "input_video_urls", "input_audio_urls"))
-        model = args.get("model") or ("fal/seedance-2.5-reference" if has_refs else "machgen/seedance-2.5")
+        model = args.get("model") or ("seedance-2-omni-reference" if has_refs else "seedance-2.5-flash-text-to-video")
         body = {"model": model, "prompt": args["prompt"]}
         if args.get("start_image_url"):
             body["start_image_url"] = args["start_image_url"]
@@ -442,7 +440,7 @@ async def _dispatch_tool(name: str, args: dict, api_user: dict,
         image_url, video_url = args.get("image_url"), args.get("video_url")
         if not image_url and not video_url:
             return {"error": "exactly one of image_url/video_url is required"}, []
-        model = args.get("model") or ("fal/h3-max-lipsync" if image_url else "fal/sync-lipsync-v3")
+        model = args.get("model") or ("omnihuman-2-0" if image_url else "sync-lipsync")
         body = {"model": model, "audio_url": args["audio_url"]}
         if image_url:
             body["image_url"] = image_url
@@ -487,7 +485,7 @@ async def _dispatch_tool(name: str, args: dict, api_user: dict,
     if name == "generate_speech":
         if not args.get("text"):
             return {"error": "text is required"}, []
-        body = {"model": args.get("model") or "elevenlabs/eleven_v3", "input": args["text"]}
+        body = {"model": args.get("model") or "elevenlabs-tts-turbo-2-5", "input": args["text"]}
         if args.get("voice"):
             body["voice"] = args["voice"]
         resp = await audio_speech(_AgentShimRequest(body, api_user), bg)
@@ -559,8 +557,8 @@ async def _run_turn(session_id: int, api_user: dict, user_text: str,
         system_prompt += (
             "\n\n--- user's model selection for this conversation ---\n"
             + "; ".join(prefs) + ". A Skill that REQUIRES a specific model for its own "
-            "capability (e.g. Video Upscale's fal/seedvr2-upscale-video, Video Edit's "
-            "fal/flux-3-edit-video, a lip-sync model) still takes precedence for that specific "
+            "capability (e.g. Video Upscale's topaz-upscale-video-precision, Video Edit's "
+            "seedance-2.5-video-edit, a lip-sync model) still takes precedence for that specific "
             "call — this selection is about which model does plain generation, not about "
             "breaking a utility Skill."
         )

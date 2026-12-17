@@ -205,130 +205,132 @@ function plsUploadVideo(input) {
 }
 
 var PLS_MODELS_LIPSYNC = [ {
-  v: "fal/h3-max-lipsync",
-  l: "H3 Max Lip Sync (default)",
-  res: "480P"
+  v: "omnihuman-2-0",
+  l: "OmniHuman 2.0 (default)",
+  res: null,
+  prompt: true
 }, {
-  v: "atlascloud/infinitetalk",
-  l: "InfiniteTalk (lower quality)",
-  res: "480p"
+  v: "omnihuman-1-5",
+  l: "OmniHuman 1.5",
+  res: "720p",
+  prompt: true
 }, {
-  v: "fal/heygen-avatar4-image-to-video",
-  l: "HeyGen Avatar 4",
-  res: null
+  v: "infinitetalk-image-to-video",
+  l: "InfiniteTalk",
+  res: "480p",
+  prompt: true
 }, {
-  v: "fal/sync-lipsync-v3-image",
-  l: "Sync Lipsync v3 (premium)",
-  res: null
+  v: "heygen-avatar-6",
+  l: "HeyGen Avatar 6",
+  res: "720p"
+}, {
+  v: "heygen-avatar-6-turbo",
+  l: "HeyGen Avatar 6 Turbo",
+  res: "720p"
+}, {
+  v: "ltx-2.3-lipsync",
+  l: "LTX 2.3 Lip Sync",
+  res: "720p",
+  prompt: true
+}, {
+  v: "ltx-2-19b-lipsync",
+  l: "LTX 2 19B Lip Sync",
+  res: "720p",
+  prompt: true
 } ];
 
 var PLS_MODELS_AVATAR = [ {
-  v: "atlascloud/omnihuman-v2",
-  l: "OmniHuman 2.0 (Atlas, default)",
+  v: "omnihuman-2-0",
+  l: "OmniHuman 2.0 (default)",
   res: null,
   prompt: true
 }, {
-  v: "fal/omnihuman-v2",
-  l: "OmniHuman 2.0 (Fal)",
+  v: "omnihuman-1-5",
+  l: "OmniHuman 1.5",
+  res: [ "480p", "720p", "1080p" ],
+  prompt: true
+}, {
+  v: "kling-v2-avatar-pro",
+  l: "Kling Avatar v2 Pro",
   res: null,
   prompt: true
 }, {
-  v: "fal/h3-max-lipsync",
-  l: "H3 Max Lip Sync",
-  res: "480P"
+  v: "kling-v2-avatar-standard",
+  l: "Kling Avatar v2 Standard",
+  res: null,
+  prompt: true
 }, {
-  v: "atlascloud/infinitetalk",
-  l: "InfiniteTalk (lower quality)",
-  res: "480p"
+  v: "kling-v1-avatar-pro",
+  l: "Kling Avatar v1 Pro",
+  res: null,
+  prompt: true
 }, {
-  v: "fal/heygen-avatar4-image-to-video",
-  l: "HeyGen Avatar 4",
-  res: null
+  v: "kling-v1-avatar-standard",
+  l: "Kling Avatar v1 Standard",
+  res: null,
+  prompt: true
 }, {
-  v: "fal/sync-lipsync-v3-image",
-  l: "Sync Lipsync v3 (premium)",
-  res: null
+  v: "heygen-avatar-6",
+  l: "HeyGen Avatar 6",
+  res: [ "720p", "1080p" ]
 }, {
-  v: "vidu/s3-avatar-offline",
-  l: "Vidu S3 Avatar",
-  res: [ "720p", "1080p", "2k" ]
+  v: "heygen-avatar-6-turbo",
+  l: "HeyGen Avatar 6 Turbo",
+  res: [ "720p", "1080p" ]
 }, {
-  v: "vidu/s1-avatar-offline",
-  l: "Vidu S1 Avatar",
-  res: null
+  v: "infinitetalk-image-to-video",
+  l: "InfiniteTalk",
+  res: "480p",
+  prompt: true
 }, {
-  v: "wavespeed/seedance-2.5-talking-avatar",
-  l: "Seedance 2.5 Talking Avatar",
-  res: "720p"
+  v: "ltx-2.3-lipsync",
+  l: "LTX 2.3 Lip Sync",
+  res: [ "480p", "720p" ],
+  prompt: true
 }, {
-  v: "wavespeed/kling-ai-avatar-v2-pro",
-  l: "Kling AI Avatar v2 Pro",
-  res: null
+  v: "ltx-2-19b-lipsync",
+  l: "LTX 2 19B Lip Sync",
+  res: [ "480p", "720p" ],
+  prompt: true
 }, {
-  v: "fal/kling-ai-avatar-v2-pro",
-  l: "Kling AI Avatar v2 Pro (Fal)",
-  res: null
+  v: "ltx-2.5-fast-audio-to-video",
+  l: "LTX 2.5 Fast Audio-to-Video",
+  res: [ "480p", "720p", "1080p" ],
+  prompt: true
 }, {
-  v: "wavespeed/kling-ai-avatar-v2-standard",
-  l: "Kling AI Avatar v2 Standard",
-  res: null
-}, {
-  v: "wavespeed/skyreels-v3-talking-avatar",
-  l: "SkyReels V3 Talking Avatar",
-  res: "720p"
-}, {
-  v: "wavespeed/veed-fabric-1.0",
-  l: "VEED Fabric 1.0",
-  res: "480p"
-}, {
-  v: "wavespeed/longcat-avatar-1.6",
-  l: "LongCat Avatar 1.6",
-  res: "480p"
-}, {
-  v: "wavespeed/longcat-avatar-1.5",
-  l: "LongCat Avatar 1.5",
-  res: "480p"
-}, {
-  v: "wavespeed/pruna-p-video-2-pro-avatar",
-  l: "P-Video 2 Pro Avatar",
-  res: "768p"
-}, {
-  v: "wavespeed/infinitetalk-fast",
-  l: "InfiniteTalk Fast",
-  res: null
+  v: "wan2.2-speech-to-video",
+  l: "Wan 2.2 Speech-to-Video",
+  res: [ "480p", "720p" ],
+  prompt: true
 } ];
 
 var PLS_MODELS_VIDEO = [ {
-  v: "fal/sync-lipsync-v3",
-  l: "Sync Lipsync v3 (default)",
+  v: "sync-lipsync",
+  l: "Sync Lipsync (default)",
   res: null
 }, {
-  v: "fal/sync-lipsync-react-1",
-  l: "Sync Lipsync React-1",
+  v: "veed-lipsync",
+  l: "VEED Lipsync",
   res: null
 }, {
-  v: "fal/sync-lipsync-v2-pro",
-  l: "Sync Lipsync v2 Pro",
+  v: "latent-sync",
+  l: "Latent Sync (fast)",
   res: null
 }, {
-  v: "fal/sync-lipsync-v2",
-  l: "Sync Lipsync v2",
+  v: "creatify-lipsync",
+  l: "Creatify Lipsync",
   res: null
 }, {
-  v: "fal/sync-lipsync",
-  l: "Sync Lipsync (lowest price)",
+  v: "infinitetalk-video-to-video",
+  l: "InfiniteTalk Video-to-Video",
+  res: "480p"
+}, {
+  v: "volcengine-video-to-video-lip-sync",
+  l: "Volcengine Video Lip Sync",
   res: null
 }, {
-  v: "fal/veed-lipsync-v2",
-  l: "VEED Lipsync v2",
-  res: null
-}, {
-  v: "fal/heygen-v3-lipsync-precision",
-  l: "HeyGen Lipsync Precision",
-  res: null
-}, {
-  v: "fal/heygen-v3-lipsync-speed",
-  l: "HeyGen Lipsync Speed",
+  v: "heygen-video-translate",
+  l: "HeyGen Video Translate",
   res: null
 } ];
 

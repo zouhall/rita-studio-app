@@ -17,10 +17,9 @@ seen_keys: dict[str, str] = {}
 seen_tenants: set[str] = set()
 
 # Providers managed at the platform level via server environment variables (never per-user browser keys).
-PLATFORM_PROVIDERS: frozenset[str] = frozenset({"muapi"})
+PLATFORM_PROVIDERS: frozenset[str] = frozenset({"rita"})
 PLATFORM_MISSING_MSG = (
-    "RITA STUDIO's platform generation engine (MuAPI) is not configured on this server yet. "
-    "Set MUAPI_API_KEY in the server environment."
+    "RITA STUDIO's generation engine is not configured on this server yet."
 )
 
 
@@ -31,7 +30,10 @@ def is_platform_provider(provider_id: str) -> bool:
 def platform_key(provider: Provider | None) -> str:
     if not provider:
         return ""
-    return os.environ.get(provider.key_env, "").strip()
+    return (
+        os.environ.get(provider.key_env, "").strip()
+        or os.environ.get("RITA_ENGINE_API_KEY", "").strip()
+    )
 
 
 def seen_name(provider_id: str) -> str:
@@ -42,16 +44,23 @@ def error(status: int, message: str) -> JSONResponse:
     return JSONResponse(status_code=status, content={"error": {"message": message}})
 
 
+def _resolve_provider(cookies: dict) -> Provider:
+    cid = (cookies.get("oh_provider") or "").strip().lower()
+    if cid == "muapi":
+        cid = "rita"
+    return PROVIDERS.get(cid, PROVIDERS[DEFAULT])
+
+
 def cookie_key(cookies: dict) -> str:
     """The key this browser has saved for an optional BYOK provider, never for platform providers."""
-    provider = PROVIDERS.get(cookies.get("oh_provider", ""), PROVIDERS[DEFAULT])
+    provider = _resolve_provider(cookies)
     if is_platform_provider(provider.id):
         return ""
     return cookies.get(f"oh_key_{provider.id}") or ""
 
 
 def provider_and_key(cookies: dict) -> tuple[Provider, str]:
-    provider = PROVIDERS.get(cookies.get("oh_provider", ""), PROVIDERS[DEFAULT])
+    provider = _resolve_provider(cookies)
     if is_platform_provider(provider.id):
         key = platform_key(provider)
     else:

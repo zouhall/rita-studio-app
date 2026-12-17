@@ -87,7 +87,7 @@ def _hosted_owners() -> set[str]:
 async def collector() -> None:
     while True:
         await asyncio.sleep(POLL_SECONDS)
-        # hosted: unfinished videos across all tenant libraries (platform MuAPI key works across restarts too)
+        # hosted: unfinished videos across all tenant libraries (platform engine key works across restarts too)
         for owner in (_hosted_owners() if hosted.HOSTED else {""}):
             library.tenant.set(owner)
             try:
@@ -145,7 +145,7 @@ def key_required(provider: Optional[Provider] = None) -> JSONResponse:
 
 
 def platform_key_missing() -> JSONResponse:
-    """Platform-managed provider (MuAPI) has no server env key configured yet."""
+    """Platform-managed engine has no server env key configured yet."""
     return JSONResponse(status_code=503, content={"error": {
         "message": PLATFORM_MISSING_MSG, "code": "platform_key_missing"}})
 
@@ -216,13 +216,13 @@ async def providers(request: Request):
         "key_hint": key_hint,
         "from_env": from_env,
         "platform_managed": platform_managed,
-        "platform_configured": bool(platform_key(PROVIDERS.get("muapi"))),
+        "platform_configured": bool(platform_key(PROVIDERS.get("rita"))),
         "hosted": hosted.HOSTED,
         "providers": [
             {
                 "id": p.id,
                 "name": p.name,
-                "key_url": p.key_url,
+                "key_url": "" if is_platform_provider(p.id) else p.key_url,
                 "placeholder": "" if is_platform_provider(p.id) else p.key_placeholder,
                 "platform_managed": is_platform_provider(p.id),
                 "configured": bool(platform_key(p)) if is_platform_provider(p.id) else False,
@@ -234,9 +234,12 @@ async def providers(request: Request):
 
 @app.post("/studio/api/provider")
 async def set_provider(request: Request):
-    """Switch active provider (used to select the platform-managed MuAPI engine)."""
+    """Switch active provider (selects the platform-managed RITA Engine)."""
     body = await json_body(request)
-    provider = PROVIDERS.get(str(body.get("provider") or DEFAULT))
+    req_id = str(body.get("provider") or DEFAULT).strip().lower()
+    if req_id == "muapi":
+        req_id = "rita"
+    provider = PROVIDERS.get(req_id)
     if not provider:
         return error(400, "Unknown provider.")
     if not is_platform_provider(provider.id):
@@ -249,11 +252,14 @@ async def set_provider(request: Request):
 @app.post("/studio/api/key")
 async def set_key(request: Request):
     body = await json_body(request)
-    provider = PROVIDERS.get(str(body.get("provider") or DEFAULT))
+    req_id = str(body.get("provider") or DEFAULT).strip().lower()
+    if req_id == "muapi":
+        req_id = "rita"
+    provider = PROVIDERS.get(req_id)
     if not provider:
         return error(400, "Unknown provider.")
     if is_platform_provider(provider.id):
-        return error(403, "MuAPI is managed at the platform level via the server environment (MUAPI_API_KEY), not per-user browser keys.")
+        return error(403, "RITA Engine is managed at the platform level — no personal API key is needed.")
     key = str(body.get("key") or "").strip()
     if not re.fullmatch(r"[\x21-\x7e]{8,300}", key):
         return error(400, "Paste your API key.")
@@ -269,7 +275,7 @@ async def set_key(request: Request):
 async def forget_key(request: Request):
     provider, _ = current(request)
     if is_platform_provider(provider.id):
-        return error(403, "MuAPI is managed at the platform level and cannot be removed from the browser.")
+        return error(403, "RITA Engine is managed at the platform level and cannot be removed from the browser.")
     seen_keys.pop(seen_name(provider.id), None)
     response = JSONResponse({"ok": True})
     response.delete_cookie(f"oh_key_{provider.id}", path=COOKIE["path"])
@@ -354,8 +360,17 @@ async def task_pin_caps(request: Request):
 
 
 @app.get("/studio/api/{tool}-video/models")
+@app.get("/studio/api/tools/{tool}/models")
 async def tool_models(request: Request, tool: str):
     return {"models": current(request)[0].tool_models(tool)}
+
+
+@app.get("/studio/api/models/all")
+async def all_models(request: Request):
+    provider = current(request)[0]
+    if hasattr(provider, "all_models"):
+        return provider.all_models()
+    return {"image": provider.catalog("image"), "video": provider.catalog("video")}
 
 
 @app.get("/studio/api/act/examples")
@@ -377,8 +392,17 @@ async def estimate(request: Request):
 # ── generating ───────────────────────────────────────────────────────────────────────────
 TOOL_ONLY = ("input_video_url", "input_audio_url", "scale_factor", "character_orientation")
 # The upscalers the Image page's Upscale tab offers (they list under "Upscale Image" in history).
-UPSCALE_IMAGE_MODELS = ("fal/seedvr2-upscale-image", "fal/topaz-upscale-image-precision",
-                        "fal/topaz-upscale-image-generative", "fal/clarity-upscaler")
+UPSCALE_IMAGE_MODELS = (
+    "topaz-upscale-image-precision",
+    "topaz-upscale-image-generative",
+    "topaz-upscale-image-creative",
+    "topaz-image-upscale",
+    "seedvr2-image-upscale",
+    "nano-banana-3-upscale",
+    "ai-image-upscaler",
+    "ai-skin-enhancer",
+    "midjourney-upscale",
+)
 
 
 def reuse_params(mode: str, body: dict) -> Optional[dict]:
@@ -404,9 +428,16 @@ def reuse_params(mode: str, body: dict) -> Optional[dict]:
 
 # The Remix panel's models. Some are shared with Motion Control (which sends the photo as the start frame) and with
 # Edit Video (told apart by the sentence the Remix panel always sends first).
-REMIX_MODELS = ("higgsfield/genjutsu-motion-transfer", "higgsfield/genjutsu-light-motion-transfer",
-                "higgsfield/genjutsu-object-swap", "atlascloud/wan-2.2-animate-mix-std",
-                "atlascloud/wan-2.2-animate-mix-pro", "wavespeed/seedance-2.0-edit")
+REMIX_MODELS = (
+    "remix-video",
+    "wan2.2-animate",
+    "seedance-2.5-video-edit",
+    "seedance-2.5-flash-video-edit",
+    "wan2.7-video-edit",
+    "wan2.2-edit-video",
+    "kling-v3.0-pro-motion-control",
+    "kling-v3.0-std-motion-control",
+)
 REMIX_PROMPT = "Replace the person or object in the video with the one in the reference image."
 
 
@@ -414,7 +445,7 @@ def is_remix(body: dict) -> bool:
     model = str(body.get("model") or "")
     if model not in REMIX_MODELS or body.get("start_image_url") or not body.get("input_video_url"):
         return False
-    return model != "wavespeed/seedance-2.0-edit" or str(body.get("prompt") or "").startswith(REMIX_PROMPT)
+    return model not in ("seedance-2.5-video-edit", "seedance-2.5-flash-video-edit") or str(body.get("prompt") or "").startswith(REMIX_PROMPT)
 
 
 def tool_of(provider: Provider, mode: str, body: dict) -> str:
@@ -440,7 +471,7 @@ def tool_of(provider: Provider, mode: str, body: dict) -> str:
         return "upscale_video"
     if body.get("task_type") == "extend" or (listed("extend") and body.get("input_video_url")):
         return "extend_video"
-    if re.search(r"motion-control|animate-(move|mix)", model):
+    if re.search(r"motion-control|animate", model):
         return "motion_control"
     if body.get("task_type") == "edit" or (listed("edit") and has_video):
         return "edit_video"
@@ -481,8 +512,6 @@ def portrait_error(provider: Provider, key: str, built):
     """AI Influencer and photo Face Swap send only option ids and photo links; `built` is the request or a refusal."""
     if not key:
         return key_required(provider)
-    if provider.id != "videorouter":
-        return error(400, "AI Influencer and Face Swap run on VideoRouter. Pick it in Settings.")
     return error(400, built) if isinstance(built, str) else None
 
 
@@ -505,7 +534,7 @@ async def generate_face_swap_photo(request: Request):
 @app.get("/studio/api/face-swap-photo/price")
 async def face_swap_photo_price(request: Request, model: str = ""):
     provider, key = current(request)
-    if not key or model not in portrait.PORTRAIT_MODELS or provider.id != "videorouter":
+    if not key or model not in portrait.PORTRAIT_MODELS:
         return {"available": False}
     try:
         return await provider.estimate(key, {"kind": "image", "model": model, "n": "1", **portrait.swap_shape(model, None, None)})
@@ -655,7 +684,7 @@ async def generate_lipsync(request: Request):
 
 
 # ── language swap (dubbing) ──────────────────────────────────────────────────────────────
-DUBBING_MODEL = "atlascloud/seed-audio-1.5-dubbing"
+DUBBING_MODEL = "seed-audio-1.5-video-dubbing"
 DUBBING_LANGUAGES = ("ko en zh ja de fr pt-BR th id vi ms fil it ru nl pl tr sv es-ES es-MX ar pt-PT fi da no cs hu el ro hi").split()
 
 
@@ -682,7 +711,7 @@ async def generate_face_swap(request: Request):
     body = await json_body(request)
     if body.get("source_face_consent") is not True:
         return error(400, "Confirm you have the right to use this face.")
-    body.setdefault("model", "segmind/hyperswap-video-faceswap")
+    body.setdefault("model", "ai-video-face-swap")
     return await start_tool_job(provider, key, provider.face_swap, "face_swap", body, "Face swap")
 
 
@@ -814,7 +843,7 @@ async def health():
         "ok": True,
         "default_provider": DEFAULT,
         "hosted": hosted.HOSTED,
-        "platform_muapi_configured": bool(platform_key(PROVIDERS.get("muapi"))),
+        "platform_engine_configured": bool(platform_key(PROVIDERS.get("rita"))),
     }
 
 

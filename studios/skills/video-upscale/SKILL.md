@@ -22,8 +22,8 @@ default; 4x is available) — don't block on this, 2x is a fine default to proce
 Use `generate_video` with:
 - `input_video_url`: the source video's URL (singular field — this is a video-to-video call,
   not `input_video_urls`/reference-to-video).
-- `model`: `fal/seedvr2-upscale-video` (default — general quality restoration) or
-  `fal/crystal-video-upscale` (resolution-focused). Use the general one unless the user asks
+- `model`: `topaz-upscale-video-precision` (default — general quality restoration) or
+  `topaz-upscale-video-generative` (resolution-focused). Use the general one unless the user asks
   specifically about resolution/sharpness only.
 - `scale_factor`: `2.0` unless the user asked for more (`4.0`).
 - `prompt`: a short generic line is fine, e.g. "Upscale and enhance this video, preserve all

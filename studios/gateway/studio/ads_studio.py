@@ -57,19 +57,19 @@ _STYLE_BY_ID = {s["id"]: s for s in STYLES}
 
 PROMPT_ASSISTANTS: list[dict] = [
     {"id": "off", "label": "Off", "model": None, "note": "No AI rewrite — the stored style text + a template (default, free)"},
-    {"id": "deepseek-v4.1-flash", "label": "DeepSeek V4.1 Flash", "model": "deepseek/V4.1-Flash-1017",
+    {"id": "deepseek-v4-1-flash", "label": "DeepSeek V4.1 Flash", "model": "deepseek-v4-1-flash",
      "note": "Fast and inexpensive"},
-    {"id": "glm-5.3-flash", "label": "GLM 5.3 Flash", "model": "zhipu-ai/GLM-5.3-Flash", "note": "Cheapest"},
-    {"id": "gemini-3.8-flash", "label": "Gemini 3.8 Flash", "model": "google/gemini-3.8-flash", "note": "Fast, strong at visuals"},
-    {"id": "claude-sonnet-5", "label": "Claude Sonnet 5", "model": "anthropic/claude-sonnet-5", "note": "Best writing quality"},
+    {"id": "glm-5-3-flash-abliterated", "label": "GLM 5.3 Flash", "model": "glm-5-3-flash-abliterated", "note": "Cheapest"},
+    {"id": "gemini-3-8-flash", "label": "Gemini 3.8 Flash", "model": "gemini-3-8-flash", "note": "Fast, strong at visuals"},
+    {"id": "claude-sonnet-5", "label": "Claude Sonnet 5", "model": "claude-sonnet-5", "note": "Best writing quality"},
 ]
 DEFAULT_ASSISTANT = "off"
 _ASSISTANT_BY_ID = {a["id"]: a for a in PROMPT_ASSISTANTS}
 assert len(PROMPT_ASSISTANTS) <= 5
 
-_IMAGE_EDIT_PREFS = ("seedream55edit", "seedream50proedit", "seedream50liteedit")
-_IMAGE_T2I_PREFS = ("seedream55", "seedream50pro", "seedream50lite")
-_VIDEO_PREFS = ("seedance25flash", "seedance25", "seedance20fast", "seedance20")
+_IMAGE_EDIT_PREFS = ("seedream55edit", "seedream50flashedit", "nanobanana3edit", "nanobananaproedit")
+_IMAGE_T2I_PREFS = ("nanobanana3", "bytedanceseedream50pro", "seedream50flash", "nanobananapro")
+_VIDEO_PREFS = ("seedance25flashtexttovideo", "seedance25texttovideo", "seedance2texttovideofast", "klingv30protexttovideo")
 
 
 def _err(status: int, message: str, typ: str = "invalid_request_error") -> JSONResponse:

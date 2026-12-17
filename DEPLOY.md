@@ -1,11 +1,11 @@
 # Deploying RITA STUDIO (`app.rita.studio`)
 
-This guide deploys **RITA STUDIO** in production with **MuAPI** (`muapi.ai`) as the default all-in-one AI provider, isolated per-user workspaces, persistent media storage, and public Client Review links (`/share/{token}`).
+This guide deploys **RITA STUDIO** in production with **RITA Engine** as the platform-managed all-in-one AI engine, isolated per-user workspaces, persistent media storage, and public Client Review links (`/share/{token}`).
 
 ## 1. Prerequisites
 
 - Docker + Docker Compose v2 (or Python 3.12 + `ffmpeg` for bare-metal runs)
-- A **MuAPI** API key from [muapi.ai/dashboard/keys](https://muapi.ai/dashboard/keys) (one key covers Image, Video, Audio/TTS, Suno & MiniMax Music, Lip Sync, Face Swap, and AI Agent Chat)
+- Your platform **RITA Engine** API key (one server-side key covers Image, Video, Audio/TTS, Music, Lip Sync, Face Swap, 3D, Layers, and AI Agent)
 - Optional: a Cloudflare Named Tunnel token pointing `app.rita.studio` → `http://rita-studio:8787`
 
 ## 2. Configure `.env`
@@ -16,9 +16,9 @@ python3 -c "import secrets; print('OH_TENANT_SECRET=' + secrets.token_hex(32))"
 ```
 
 Edit `.env`:
-- **Platform MuAPI key (`MUAPI_API_KEY`)**: configured **once at the platform/server level** in `.env`. End-users never enter a MuAPI API key and never see the platform key or billing balance.
-- **Hosted multi-user mode (`app.rita.studio`)**: keep `OH_HOSTED=1` and set `OH_TENANT_SECRET`. Every visitor automatically gets an isolated workspace (`DATA_DIR/tenants/<hash>/`) via an `HttpOnly` session cookie (`rita_sid`), while all AI generations run transparently through the platform `MUAPI_API_KEY`.
-- **Single-user / private team studio**: set `OH_HOSTED=0`, set `MUAPI_API_KEY` in `.env`, and protect the hostname with Cloudflare Access / Basic Auth if exposed publicly.
+- **Platform Engine key (`RITA_ENGINE_API_KEY`)**: configured **once at the platform/server level** in `.env`. End-users never enter an API key and never see the platform key or billing balance.
+- **Hosted multi-user mode (`app.rita.studio`)**: keep `OH_HOSTED=1` and set `OH_TENANT_SECRET`. Every visitor automatically gets an isolated workspace (`DATA_DIR/tenants/<hash>/`) via an `HttpOnly` session cookie (`rita_sid`), while all AI generations run transparently through the platform `RITA_ENGINE_API_KEY`.
+- **Single-user / private team studio**: set `OH_HOSTED=0`, set `RITA_ENGINE_API_KEY` in `.env`, and protect the hostname with Cloudflare Access / Basic Auth if exposed publicly.
 
 ## 3. Launch with Docker Compose
 
@@ -50,7 +50,7 @@ docker compose -f docker-compose.prod.yml --profile tunnel up -d --build
 # Health check
 curl -s https://app.rita.studio/health
 
-# Default provider + live MuAPI catalog
+# Platform engine + live catalog
 curl -s https://app.rita.studio/studio/api/providers
 curl -s "https://app.rita.studio/studio/api/catalog?kind=image" | head -c 400
 ```

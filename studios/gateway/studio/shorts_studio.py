@@ -39,14 +39,14 @@ UPLOAD_KINDS = {"reference": "video/", "source": "video/", "character": "image/"
 _SEEDANCE_25 = re.compile(r"seedance-2[.-]5", re.I)
 
 _SITE_BASE = "https://videorouter.sh"
-TTS_MODEL = "tts-1"
+TTS_MODEL = "elevenlabs-tts-turbo-2-5"
 VOICES = [
-    {"id": "nova", "label": "Nova", "blurb": "Warm, upbeat"},
-    {"id": "shimmer", "label": "Shimmer", "blurb": "Soft, friendly"},
-    {"id": "alloy", "label": "Alloy", "blurb": "Neutral, clear"},
-    {"id": "echo", "label": "Echo", "blurb": "Calm, steady"},
-    {"id": "fable", "label": "Fable", "blurb": "Storyteller"},
-    {"id": "onyx", "label": "Onyx", "blurb": "Deep, confident"},
+    {"id": "21m00Tcm4TlvDq8ikWAM", "label": "Rachel", "blurb": "Warm, editorial"},
+    {"id": "EXAVITQu4vr4xnSDxMaL", "label": "Bella", "blurb": "Soft, commercial"},
+    {"id": "ErXwobaYiN019PkySvjV", "label": "Antoni", "blurb": "Crisp, clear host"},
+    {"id": "MF3mGyEYCl7XYWbV9V6O", "label": "Elli", "blurb": "Energetic UGC"},
+    {"id": "TxGEqnHWrfWFTfGW9XjX", "label": "Josh", "blurb": "Cinema storyteller"},
+    {"id": "pNInz6obpgDQGcFmaJgB", "label": "Adam", "blurb": "Deep, confident"},
 ]
 _VOICE_IDS = {v["id"] for v in VOICES}
 

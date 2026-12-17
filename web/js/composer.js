@@ -271,12 +271,12 @@ if (location.pathname.indexOf("/studio/nsfw") === 0) SUBTABS.image = SUBTABS.ima
 
 var DEFAULT_MODEL = {
   video: {
-    key: "minimaxh3",
-    slug: "machgen/minimax-h3"
+    key: "seedance25flashtexttovideo",
+    slug: "seedance-2.5-flash-text-to-video"
   },
   image: {
-    key: "gptimage26flare",
-    slug: "atlascloud/gpt-image-2.6-flare"
+    key: "nanobanana3",
+    slug: "nano-banana-3"
   }
 };
 
@@ -1835,18 +1835,7 @@ function stPinOps() {
 }
 
 function stHostName() {
-  var h = (ST.provider && ST.provider.slug || "").split("/")[0];
-  return {
-    wavespeed: "WaveSpeed",
-    toapis: "TOAPIS",
-    opensand: "OpenSand",
-    sandbase: "SandBase",
-    openrouter: "OpenRouter",
-    machgen: "MachGen",
-    atlascloud: "Atlas Cloud",
-    fal: "Fal",
-    socheap: "SoCheap"
-  }[h] || h;
+  return (ST.provider && ST.provider.provider) || "RITA Engine";
 }
 
 function stPromptExtendSupported() {

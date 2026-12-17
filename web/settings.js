@@ -1,4 +1,4 @@
-// The Settings page: platform-managed MuAPI status and optional alternative providers.
+// The Settings page: platform-managed RITA Engine status.
 (function() {
   var select = document.getElementById('provider'), input = document.getElementById('key');
   var status = document.getElementById('keyStatus'), error = document.getElementById('keyError');
@@ -19,10 +19,7 @@
   var hintEl = document.getElementById('providerHint');
   var t = window.ohT || function(s) { return s; };
   var HINTS = {
-    muapi: 'Managed by RITA STUDIO at the platform level — powers Nano Banana, Seedream, Midjourney, Kling 3.0, Seedance, Veo 3.1, Sora 2, Suno Music, ElevenLabs, Lip Sync, Face Swap and AI Agent.',
-    openrouter: 'Optional personal key for image generation and AI Agent chat via OpenRouter.',
-    vercel: 'Optional personal key for image, video and AI Agent chat via Vercel AI Gateway.',
-    videorouter: 'Optional personal key for multi-model routing via VideoRouter.'
+    rita: 'Managed by RITA STUDIO at the platform level — powers Image, Video, Audio, Music, Voice, Lip Sync, Face Swap, 3D, Layers, and AI Agent.'
   };
 
   function show() {
@@ -47,8 +44,8 @@
       }
       if (platformDesc) {
         platformDesc.textContent = configured
-          ? t('MuAPI is connected at the platform level. All studios and models are ready to use with no personal API key required.')
-          : t('MuAPI is configured at the platform level via the server environment variable MUAPI_API_KEY. No personal browser key is needed here.');
+          ? t('RITA Engine is connected at the platform level. All studios and models are ready to use with no personal API key required.')
+          : t('RITA Engine is configured at the platform level by the server administrator. No personal browser key is needed here.');
       }
       if (platformActions) platformActions.hidden = (saved.current === p.id);
       return;

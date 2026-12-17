@@ -127,12 +127,12 @@ STYLES: list[dict] = [
 ]
 _STYLE_BY_ID = {s["id"]: s for s in STYLES}
 
-_NARRATOR_IDS = ("onyx", "nova", "alloy", "echo", "fable", "shimmer", "sage", "mmx-narrator", "mmx-deep-voice-man",
-                 "mmx-calm-woman", "mmx-trustworthy-man", "mmx-gentle-man", "mmx-compelling-lady",
-                 "mmx-upbeat-woman", "mmx-friendly-guy")
-_DEFAULT_VOICE = {"model": "tts-1", "voice": "onyx", "label": "Onyx"}
+_NARRATOR_IDS = ("21m00Tcm4TlvDq8ikWAM", "pNInz6obpgDQGcFmaJgB", "EXAVITQu4vr4xnSDxMaL",
+                 "ErXwobaYiN019PkySvjV", "MF3mGyEYCl7XYWbV9V6O", "TxGEqnHWrfWFTfGW9XjX",
+                 "9BWtsMINqrJLrRacOk9x")
+_DEFAULT_VOICE = {"model": "elevenlabs-tts-turbo-2-5", "voice": "pNInz6obpgDQGcFmaJgB", "label": "Adam · Deep Narrator"}
 
-_IMAGE_T2I_PREFS = ("seedream55", "seedream50pro", "seedream50lite")
+_IMAGE_T2I_PREFS = ("nanobanana3", "bytedanceseedream50pro", "seedream50flash", "nanobananapro")
 
 
 def _err(status: int, message: str, typ: str = "invalid_request_error") -> JSONResponse:

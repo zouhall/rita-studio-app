@@ -1016,7 +1016,7 @@ oaiq("init", {
       <div class="ly-refs" id="lyRefs"></div>
       <input type="text" id="lyPrompt" placeholder="Describe how to edit image..." maxlength="2000" onkeydown="if(event.key==='Enter')lyEdit()"/>
       <button class="ly-scope" id="lyScope" onclick="lyToggleScope()"></button>
-      <select id="lyEditModel" onchange="lyQuoteEdit()"><option value="gemini-nano-banana-3">Nano Banana 3</option><option value="gemini-3-pro-image-preview">Nano Banana Pro</option><option value="flux-kontext-pro">FLUX Kontext Pro</option><option value="gpt-image-2.6-flare">GPT Image 2.6</option><option value="atlascloud/qwen-image-edit">Qwen Image Edit</option></select>
+      <select id="lyEditModel" onchange="lyQuoteEdit()"><option value="nano-banana-3-edit">Nano Banana 3 Edit</option><option value="nano-banana-pro-edit">Nano Banana Pro Edit</option><option value="flux-kontext-pro-i2i">FLUX Kontext Pro</option><option value="gpt-image-2.6-flare-image-to-image">GPT Image 2.6 Flare</option><option value="qwen-image-edit">Qwen Image Edit</option></select>
       <button class="ly-go" id="lyEditGo" onclick="lyEdit()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg> <small id="lyEditPrice"></small></button>
     </div>
     <div class="ly-zoom"><button onclick="lyZoomBy(1/1.25)">−</button><span id="lyZoomTxt">100%</span><button onclick="lyZoomBy(1.25)">+</button></div>
@@ -1066,7 +1066,7 @@ oaiq("init", {
 <div id="lyT_upscale" hidden>
   <label class="ly-lbl">Model</label>
   <div class="ly-pick" id="lyUpPick"></div>
-  <select id="lyUpModel" hidden><option value="fal/seedvr2-upscale-image">ByteDance Upscale</option><option value="fal/topaz-upscale-image-precision">Topaz</option><option value="fal/topaz-upscale-image-generative">Topaz Generative</option><option value="fal/clarity-upscaler">Clarity</option></select>
+  <select id="lyUpModel" hidden><option value="topaz-upscale-image-precision">Topaz Precision</option><option value="topaz-upscale-image-generative">Topaz Generative</option><option value="topaz-upscale-image-creative">Topaz Creative</option><option value="topaz-image-upscale">Topaz Fast</option><option value="seedvr2-image-upscale">SeedVR2 Upscale (8x)</option><option value="nano-banana-3-upscale">Nano Banana 3 Upscale</option><option value="ai-image-upscaler">AI Image Upscaler</option><option value="ai-skin-enhancer">AI Skin Enhancer</option></select>
   <label class="ly-lbl">Scale factor</label>
   <div class="ly-seg ly-scale" id="lyScale"><button data-v="1" class="on">x1</button><button data-v="2">x2</button><button data-v="4">x4</button><button data-v="8">x8</button></div>
   <div id="lyUpAdv">
@@ -1130,7 +1130,7 @@ oaiq("init", {
   </div>
 </div>
         </div>
-        <div class="ly-aimodel" id="lyAiModelRow" hidden><label class="ly-lbl">Model</label><select id="lyAiModel" style="width:100%;max-width:none" onchange="lyQuoteTool()"><option value="gemini-3-pro-image-preview">Nano Banana Pro</option><option value="gemini-nano-banana-3">Nano Banana 3</option><option value="gemini-nano-banana-2.1">Nano Banana 2.1</option><option value="gpt-image-2.6-flare">GPT Image 2.6 Flare</option><option value="gpt-image-2.6-sunburst">GPT Image 2.6 Sunburst</option></select></div>
+        <div class="ly-aimodel" id="lyAiModelRow" hidden><label class="ly-lbl">Model</label><select id="lyAiModel" style="width:100%;max-width:none" onchange="lyQuoteTool()"><option value="nano-banana-pro">Nano Banana Pro</option><option value="nano-banana-3" selected>Nano Banana 3</option><option value="nano-banana-2-1">Nano Banana 2.1</option><option value="gpt-image-2.6-flare-text-to-image">GPT Image 2.6 Flare</option><option value="gpt-image-2.6-sunburst-text-to-image">GPT Image 2.6 Sunburst</option></select></div>
         <div class="ly-target" id="lyTarget"></div>
         <div id="lyFoot1"><button class="ly-go wide" id="lyToolGo" onclick="lyRunTool()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg> <span id="lyToolGoTxt"></span> <small id="lyToolPrice"></small></button></div>
         <div class="ly-gbar" id="lyGBar" hidden>
@@ -2516,7 +2516,7 @@ function lyQuoteAi(el) {
   }).catch(function() {});
 }
 function lyDecompModel() {
-  return lySegVal("lyMode") === "fast" ? "runway/seedream-5.0-pro-layers" : "runway/seedream-5.5-layers";
+  return lySegVal("lyMode") === "fast" ? "bytedance-seedream-5.0-pro-layer" : "seedream-5.5-layer";
 }
 function lyModeSync() {
   var cap = lySegVal("lyMode") === "fast" ? 17 : 30;
@@ -2528,7 +2528,7 @@ function lyQuoteTool() {
   if (!t) return;
   el.textContent = "";
   if (t.target && !l) return;
-  if (L.open === "decomp") lyQuote("kind=image&model=" + lyDecompModel() + "&n=" + T.dc.count + "&img_resolution=" + lySegVal("lyRes"), el, true); else if (L.open === "upscale") lyQuote("kind=image&model=" + encodeURIComponent($("lyUpModel").value) + "&scale=" + lySegVal("lyScale") + "&in_w=" + l.nw + "&in_h=" + l.nh, el); else if (L.open === "cutout") lyQuote("kind=image&model=fal/bria-remove-background", el); else if (L.open === "text" && T.tx && T.tx.items) lyQuoteAi(el); else if (L.open === "expand" && T.ex.fill && lyFrameGrows()) lyQuoteAi(el); else if (t.ai && L.open !== "text") lyQuoteAi(el);
+  if (L.open === "decomp") lyQuote("kind=image&model=" + lyDecompModel() + "&n=" + T.dc.count + "&img_resolution=" + lySegVal("lyRes"), el, true); else if (L.open === "upscale") lyQuote("kind=image&model=" + encodeURIComponent($("lyUpModel").value) + "&scale=" + lySegVal("lyScale") + "&in_w=" + l.nw + "&in_h=" + l.nh, el); else if (L.open === "cutout") lyQuote("kind=image&model=ai-background-remover", el); else if (L.open === "text" && T.tx && T.tx.items) lyQuoteAi(el); else if (L.open === "expand" && T.ex.fill && lyFrameGrows()) lyQuoteAi(el); else if (t.ai && L.open !== "text") lyQuoteAi(el);
 }
 function lyQuoteEdit() {
   var l = lySelLayer();
@@ -2542,22 +2542,38 @@ var LY_UP_ICONS = {
   frame: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></svg>'
 };
 var LY_UP_INFO = {
-  "fal/seedvr2-upscale-image": {
-    icon: "bars",
-    desc: "High-resolution upscaling with ByteDance SeedVR2."
-  },
-  "fal/topaz-upscale-image-precision": {
+  "topaz-upscale-image-precision": {
     icon: "steps",
-    desc: "The default model for general-purpose use."
+    desc: "The default Topaz precision model for crisp general-purpose use."
   },
-  "fal/topaz-upscale-image-generative": {
+  "topaz-upscale-image-generative": {
     icon: "steps",
-    desc: "Diffusion-based model that adds creative details on its own.",
+    desc: "Diffusion-based model that adds realistic details.",
     badge: "Premium"
   },
-  "fal/clarity-upscaler": {
+  "topaz-upscale-image-creative": {
     icon: "spark",
-    desc: "Adds fine texture and detail."
+    desc: "Creative Topaz model with artistic texture preservation."
+  },
+  "topaz-image-upscale": {
+    icon: "steps",
+    desc: "Fast Topaz image upscale for clean 2x–4x enlargement."
+  },
+  "seedvr2-image-upscale": {
+    icon: "bars",
+    desc: "High-resolution upscaling with ByteDance SeedVR2 (up to 8x)."
+  },
+  "nano-banana-3-upscale": {
+    icon: "spark",
+    desc: "Google Nano Banana 3 native detail-preserving upscaler."
+  },
+  "ai-image-upscaler": {
+    icon: "frame",
+    desc: "Fast general-purpose AI image upscaler."
+  },
+  "ai-skin-enhancer": {
+    icon: "spark",
+    desc: "Natural portrait skin texture & clarity enhancer."
   }
 };
 var LY_UP_PRESETS = [ {
@@ -2620,7 +2636,7 @@ function lyUpItems() {
   });
 }
 function lyUpSync() {
-  var m = $("lyUpModel").value, precision = m === "fal/topaz-upscale-image-precision";
+  var m = $("lyUpModel").value, precision = m === "topaz-upscale-image-precision";
   lyPick("lyUpPick", lyUpItems(), m, lyUpSet);
   lyPick("lyPresetPick", LY_UP_PRESETS, T.up.preset, function(v) {
     T.up.preset = v;
@@ -2628,11 +2644,11 @@ function lyUpSync() {
     lyUpSync();
     lyUpOverlay();
   });
-  $("lyUpAdv").hidden = !(precision || m === "fal/topaz-upscale-image-generative");
+  $("lyUpAdv").hidden = !(precision || m === "topaz-upscale-image-generative");
   $("lyUpTopaz").hidden = !precision;
   $("lyFaceSw").classList.toggle("on", T.up.face);
   var x8 = document.querySelector('#lyScale [data-v="8"]');
-  x8.hidden = m !== "fal/seedvr2-upscale-image";
+  x8.hidden = m !== "seedvr2-image-upscale";
   if (x8.hidden && x8.classList.contains("on")) {
     x8.classList.remove("on");
     document.querySelector('#lyScale [data-v="4"]').classList.add("on");
@@ -2641,7 +2657,7 @@ function lyUpSync() {
 function lyUpSet(v) {
   var sel = $("lyUpModel");
   sel.value = v;
-  if (sel.selectedIndex < 0) sel.value = "fal/topaz-upscale-image-precision";
+  if (sel.selectedIndex < 0) sel.value = "topaz-upscale-image-precision";
   L.upDone = false;
   lyUpSync();
   lyQuoteTool();
@@ -2658,12 +2674,12 @@ function lyUpBody() {
     model: m,
     scale_factor: +lySegVal("lyScale")
   };
-  if (m === "fal/topaz-upscale-image-precision") {
+  if (m === "topaz-upscale-image-precision") {
     b.upscale_preset = T.up.preset;
     b.sharpen = T.up.sharpen / 100;
     b.denoise = T.up.denoise / 100;
   }
-  if (m === "fal/topaz-upscale-image-precision" || m === "fal/topaz-upscale-image-generative") b.face_enhancement = T.up.face;
+  if (m === "topaz-upscale-image-precision" || m === "topaz-upscale-image-generative") b.face_enhancement = T.up.face;
   return b;
 }
 function lyUpOverlay() {
@@ -2683,7 +2699,7 @@ function lyUpReset() {
     b.classList.toggle("on", b.dataset.v === "1");
   });
   $("lyUpAdv").classList.remove("open");
-  lyUpSet("fal/topaz-upscale-image-precision");
+  lyUpSet("topaz-upscale-image-precision");
 }
 function lyRunTool() {
   var l = lySelLayer(), id = L.open;
@@ -3998,7 +4014,7 @@ function lyGradeDownload() {
   var p = new URLSearchParams(location.search), q = p.get("image");
   if (p.get("model") === "nano_banana_pro_inpaint") {
     L.inpaint = true;
-    $("lyEditModel").value = "gemini-3-pro-image-preview";
+    $("lyEditModel").value = "nano-banana-pro-edit";
   }
   if (p.get("tool") === "relight") L.startTool = "relight";
   if (p.get("tool") === "upscale") {
@@ -4009,7 +4025,7 @@ function lyGradeDownload() {
     $("lyLandMain").hidden = true;
     $("lyLandUp").hidden = false;
   }
-  lyUpSet(p.get("upmodel") || "fal/topaz-upscale-image-precision");
+  lyUpSet(p.get("upmodel") || "topaz-upscale-image-precision");
   if (q) lyFromRemote(q);
 })();
 </script></body></html>

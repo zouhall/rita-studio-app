@@ -22,8 +22,8 @@ question is enough for a simple request.
 Use `generate_video` with:
 - `prompt`: the scene description, rewritten as a clear, visual, present-tense description
   (subject + action + setting + camera/mood if relevant) — not a literary passage.
-- `model`: `machgen/seedance-2.5` (default, no references). If the user asks for higher
-  quality or the default gets rejected, `fal/wan-3.0-prime` is a fallback.
+- `model`: `seedance-2.5-flash-text-to-video` (default, no references). If the user asks for higher
+  quality or the default gets rejected, `wan3.0-text-to-video` is a fallback.
 - `duration_secs`, `aspect_ratio`, `resolution`: only set these if the user specified
   something — otherwise leave them out and let the platform default.
 

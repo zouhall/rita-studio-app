@@ -20,7 +20,7 @@ ask for it before doing anything else.
 
 Use `generate_image` with:
 - `input_image_urls`: a one-item array containing the source image's URL.
-- `model`: `fal/clarity-upscaler` (the only upscale-capable model on this platform today).
+- `model`: `topaz-upscale-image-precision` (the only upscale-capable model on this platform today).
 - `prompt`: a short generic line is fine, e.g. "Upscale and enhance this image, preserve all
   original detail." — the backend doesn't actually need a real prompt for this model, but the
   field is required.

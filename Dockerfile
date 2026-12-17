@@ -17,7 +17,7 @@ USER rita
 ENV HOST=0.0.0.0 \
     PORT=8787 \
     DATA_DIR=/data \
-    OH_DEFAULT_PROVIDER=muapi \
+    OH_DEFAULT_PROVIDER=rita \
     OH_BASE_PATH=
 
 VOLUME /data

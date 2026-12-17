@@ -6,7 +6,7 @@
 <title>RITA STUDIO · Docs &amp; Tutorials</title>
 <meta name="description" content="RITA STUDIO — AI creative studio for editorial images, cinema video, audio, brand kits, casting @elements, and campaign packs."/>
 <meta property="og:title" content="RITA STUDIO · Docs &amp; Tutorials"/>
-<meta property="og:description" content="We cook content. We create worlds. Editorial AI creative studio powered by MuAPI."/>
+<meta property="og:description" content="We cook content. We create worlds. Editorial AI creative studio powered by RITA Engine."/>
 <meta property="og:image" content="/assets/brand/og-card.jpg"/>
 <meta property="og:type" content="website"/>
 <meta name="twitter:card" content="summary_large_image"/>
@@ -656,7 +656,7 @@
     <div class="rdoc-content" id="rdocSections">
 
       <!-- 01 QUICK START -->
-      <article class="rdoc-section" id="quickstart" data-search="quick start setup api keys openrouter atlas fal replicate local gpu settings démarrage clés api démarrage rapide">
+      <article class="rdoc-section" id="quickstart" data-search="quick start setup rita engine local gpu settings démarrage moteur rita démarrage rapide">
         <div class="rdoc-sec-kicker">01 · <span data-lang-block="en">FOUNDATIONS</span><span data-lang-block="fr">FONDATIONS</span></div>
         <div class="rdoc-sec-head">
           <h2 data-lang-block="en">Quick Start &amp; Connecting Your Models</h2>
@@ -664,18 +664,18 @@
           <span class="rdoc-badge">2 min</span>
         </div>
         <p data-lang-block="en">
-          RITA STUDIO is a unified creative workspace for fashion editorials, commercial campaigns, cinema-grade video, voice/music production, and autonomous AI direction. <strong>MuAPI</strong> is configured once at the platform level — so creators start generating immediately with zero API key setup — while local open-weight GPU models are also available on self-hosted machines.
+          RITA STUDIO is a unified creative workspace for fashion editorials, commercial campaigns, cinema-grade video, voice/music production, and autonomous AI direction. <strong>RITA Engine</strong> is configured once at the platform level — so creators start generating immediately with zero API key setup — while local open-weight GPU models are also available on self-hosted machines.
         </p>
         <p data-lang-block="fr">
-          RITA STUDIO est un studio créatif unifié conçu pour les éditoriaux mode, les campagnes commerciales, la vidéo cinématographique, la production audio/musicale et la direction par Agent IA. <strong>MuAPI</strong> est configuré une seule fois au niveau de la plateforme — les créateurs génèrent immédiatement sans saisir de clé API — et les modèles open-weight sur GPU local restent disponibles en auto-hébergement.
+          RITA STUDIO est un studio créatif unifié conçu pour les éditoriaux mode, les campagnes commerciales, la vidéo cinématographique, la production audio/musicale et la direction par Agent IA. <strong>RITA Engine</strong> est configuré une seule fois au niveau de la plateforme — les créateurs génèrent immédiatement sans saisir de clé API — et les modèles open-weight sur GPU local restent disponibles en auto-hébergement.
         </p>
         <div class="rdoc-steps">
           <div class="rdoc-step">
             <div class="rdoc-step-n">1</div>
-            <h4 data-lang-block="en">Platform-Managed MuAPI Engine</h4>
-            <h4 data-lang-block="fr">Moteur MuAPI géré par la plateforme</h4>
-            <p data-lang-block="en"><strong>MuAPI</strong> runs at the platform level via the server’s <code>MUAPI_API_KEY</code> — powering Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap &amp; AI Agent out of the box. Check status in <a href="/settings" class="rdoc-link-btn">Settings</a> (optional BYOK providers like OpenRouter or Vercel AI Gateway are also supported).</p>
-            <p data-lang-block="fr"><strong>MuAPI</strong> fonctionne au niveau de la plateforme via la variable serveur <code>MUAPI_API_KEY</code> — alimentant Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap et AI Agent immédiatement. Vérifiez le statut dans <a href="/settings" class="rdoc-link-btn">Paramètres</a> (les fournisseurs BYOK optionnels comme OpenRouter ou Vercel AI Gateway restent disponibles).</p>
+            <h4 data-lang-block="en">Platform-Managed RITA Engine</h4>
+            <h4 data-lang-block="fr">Moteur RITA géré par la plateforme</h4>
+            <p data-lang-block="en"><strong>RITA Engine</strong> runs at the platform level via the server’s <code>RITA_ENGINE_API_KEY</code> — powering Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap, 3D &amp; AI Agent out of the box. Check status anytime in <a href="/settings" class="rdoc-link-btn">Settings</a>.</p>
+            <p data-lang-block="fr"><strong>RITA Engine</strong> fonctionne au niveau de la plateforme via la variable serveur <code>RITA_ENGINE_API_KEY</code> — alimentant Nano Banana, Seedream, Kling 3.0, Seedance, Veo 3.1, Suno, ElevenLabs, Lip Sync, Face Swap, 3D et AI Agent immédiatement. Vérifiez le statut dans <a href="/settings" class="rdoc-link-btn">Paramètres</a>.</p>
           </div>
           <div class="rdoc-step">
             <div class="rdoc-step-n">2</div>
@@ -1112,8 +1112,8 @@ docker compose up -d</pre>
             </thead>
             <tbody>
               <tr>
-                <td><code>MUAPI_API_KEY</code></td>
-                <td><span data-lang-block="en"><strong>Platform-level</strong> MuAPI key powering Image, Video, Audio, Music, Lip Sync, Face Swap &amp; AI Agent for all users automatically (never exposed to browsers).</span><span data-lang-block="fr">Clé MuAPI <strong>au niveau plateforme</strong> alimentant Image, Vidéo, Audio, Musique, Lip Sync, Face Swap et AI Agent pour tous les utilisateurs (jamais exposée aux navigateurs).</span></td>
+                <td><code>RITA_ENGINE_API_KEY</code></td>
+                <td><span data-lang-block="en"><strong>Platform-level</strong> engine key powering Image, Video, Audio, Music, Lip Sync, Face Swap, 3D &amp; AI Agent for all users automatically (never exposed to browsers).</span><span data-lang-block="fr">Clé moteur <strong>au niveau plateforme</strong> alimentant Image, Vidéo, Audio, Musique, Lip Sync, Face Swap, 3D et AI Agent pour tous les utilisateurs (jamais exposée aux navigateurs).</span></td>
               </tr>
               <tr>
                 <td><code>HOST</code> / <code>PORT</code></td>

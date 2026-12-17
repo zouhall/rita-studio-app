@@ -2,10 +2,10 @@ var VST_PENDING_RECORDING_ID = "__vst_pending_recording__";
 
 var VST = {
   voice: {
-    id: "alloy",
-    model: "tts-1",
-    voice: "alloy",
-    label: "Alloy"
+    id: "elevenlabs-tts-turbo-2-5:Rachel",
+    model: "elevenlabs-tts-turbo-2-5",
+    voice: "21m00Tcm4TlvDq8ikWAM",
+    label: "Rachel · Warm Editorial"
   },
   voices: [],
   optionsLoaded: false,

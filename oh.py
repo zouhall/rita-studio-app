@@ -30,7 +30,7 @@ Settings (all optional):
     RITA_URL          where the app runs (default http://127.0.0.1:8787). OH_URL still works.
     RITA_API_KEY      a key to send with each request (the app on your computer uses its own key when this is empty;
                       the hosted app always needs it, and it names your library there). OH_API_KEY still works.
-    OH_PROVIDER       videorouter, openrouter or vercel (default: the app's)
+    OH_PROVIDER       rita (default: the app's platform RITA Engine)
     OH_MAX_COST_USD   refuse a job that is quoted above this price (default 5; the MCP server always applies it)
 """
 
@@ -71,7 +71,7 @@ def _cookies() -> str:
     if provider and not key:
         return f"oh_provider={provider}"
     if key:
-        return f"oh_provider={provider or 'videorouter'}; oh_key_{provider or 'videorouter'}={key}"
+        return f"oh_provider={provider or 'rita'}; oh_key_{provider or 'rita'}={key}"
     return ""
 
 
@@ -149,27 +149,58 @@ def download(url: str, folder: Path) -> Path:
 # ── models ───────────────────────────────────────────────────────────────────────────────
 # Models of the tools whose lists the app does not serve: Motion Control, Remix and Lip Sync. The resolution is what the
 # app sends with that model.
-MOTION = ["atlascloud/kling-v3.0-motion-control-std", "atlascloud/kling-v3.0-motion-control-pro",
-          "atlascloud/kling-v2.6-motion-control-std", "atlascloud/kling-v2.6-motion-control-pro",
-          "atlascloud/wan-2.2-animate-move-std", "atlascloud/wan-2.2-animate-move-pro",
-          "atlascloud/wan-2.2-animate-mix-std", "atlascloud/wan-2.2-animate-mix-pro"]
-SWAP_MOTION = ["atlascloud/kling-v2.6-motion-control-pro", "atlascloud/kling-v2.6-motion-control-std",
-               "atlascloud/kling-v3.0-motion-control-pro", "atlascloud/kling-v3.0-motion-control-std",
-               "novita/kling-motion-control-pro", "novita/kling-motion-control-std"]
+MOTION = [
+    "kling-v3.0-std-motion-control",
+    "kling-v3.0-pro-motion-control",
+    "kling-v2.6-std-motion-control",
+    "kling-v2.6-pro-motion-control",
+    "seedance-2.5-motion-control",
+    "seedance-2.5-intl-motion-control",
+    "seedance-2-motion-control",
+    "wan2.2-animate",
+]
+SWAP_MOTION = [
+    "kling-v3.0-pro-motion-control",
+    "kling-v3.0-std-motion-control",
+    "kling-v2.6-pro-motion-control",
+    "kling-v2.6-std-motion-control",
+    "seedance-2.5-motion-control",
+    "seedance-2-motion-control",
+]
 SWAP_PROMPT = ("Replace the person or object in the video with the one in the reference image. Keep the scene, camera, "
                "lighting and motion unchanged.")
 REMIX = {   # model: (mode, most photos, takes resolution, takes a prompt, always-sent prompt)
-    "higgsfield/genjutsu-motion-transfer": ("transfer", 8, True, True, ""),
-    "higgsfield/genjutsu-light-motion-transfer": ("transfer", 8, True, True, ""),
-    "atlascloud/wan-2.2-animate-mix-std": ("transfer", 1, False, False, ""),
-    "atlascloud/wan-2.2-animate-mix-pro": ("transfer", 1, False, False, ""),
-    "higgsfield/genjutsu-object-swap": ("swap", 8, True, True, ""),
-    "wavespeed/seedance-2.0-edit": ("swap", 1, True, True, SWAP_PROMPT)}
-LIPSYNC_IMAGE = {"fal/h3-max-lipsync": "480P", "atlascloud/infinitetalk": "480p", "fal/heygen-avatar4-image-to-video": None,
-                 "fal/sync-lipsync-v3-image": None, "atlascloud/omnihuman-v2": None, "fal/omnihuman-v2": "480p",
-                 "wavespeed/pruna-p-video-2-pro-avatar": "768p", "wavespeed/infinitetalk-fast": None}
-LIPSYNC_VIDEO = ["fal/sync-lipsync-v3", "fal/sync-lipsync-react-1", "fal/sync-lipsync-v2-pro", "fal/sync-lipsync-v2",
-                 "fal/sync-lipsync", "fal/veed-lipsync-v2", "fal/heygen-v3-lipsync-precision", "fal/heygen-v3-lipsync-speed"]
+    "remix-video": ("transfer", 4, True, True, ""),
+    "wan2.2-animate": ("transfer", 1, True, True, ""),
+    "kling-v3.0-pro-motion-control": ("transfer", 1, True, True, ""),
+    "seedance-2.5-video-edit": ("swap", 4, True, True, SWAP_PROMPT),
+    "seedance-2.5-flash-video-edit": ("swap", 4, True, True, SWAP_PROMPT),
+    "wan2.7-video-edit": ("swap", 4, True, True, SWAP_PROMPT),
+}
+LIPSYNC_IMAGE = {
+    "omnihuman-2-0": None,
+    "omnihuman-1-5": "720p",
+    "kling-v2-avatar-pro": None,
+    "kling-v2-avatar-standard": None,
+    "kling-v1-avatar-pro": None,
+    "kling-v1-avatar-standard": None,
+    "heygen-avatar-6": "720p",
+    "heygen-avatar-6-turbo": "720p",
+    "infinitetalk-image-to-video": "480p",
+    "ltx-2.3-lipsync": "720p",
+    "ltx-2-19b-lipsync": "720p",
+    "ltx-2.5-fast-audio-to-video": "720p",
+    "wan2.2-speech-to-video": "720p",
+}
+LIPSYNC_VIDEO = [
+    "sync-lipsync",
+    "veed-lipsync",
+    "latent-sync",
+    "creatify-lipsync",
+    "infinitetalk-video-to-video",
+    "volcengine-video-to-video-lip-sync",
+    "heygen-video-translate",
+]
 KINDS = ("image", "video", "edit-video", "extend-video", "upscale-video", "motion-control", "remix", "lip-sync",
          "speech", "music", "voice-changer")
 
@@ -319,7 +350,7 @@ def build_image(a: dict) -> dict:
 
 
 def build_upscale_image(a: dict) -> dict:
-    return {"body": {"model": a.get("model") or "fal/clarity-upscaler",
+    return {"body": {"model": a.get("model") or "topaz-upscale-image-precision",
                      "input_references": [{"image_url": {"url": source(a["image"])}}]}}
 
 
@@ -338,9 +369,8 @@ def build_video(a: dict) -> dict:
     return {"path": "/studio/api/generate/video", "body": body, "query": query}
 
 
-# Edit defaults go by what does the edit, not by price: the cheapest row (Pika Additions) ignored "make it rain".
-EDIT_DEFAULT = "fal/flux-3-edit-video"                  # words only; takes no photos
-EDIT_PHOTO_DEFAULT = "botsmart/seedance-2.5-flash"      # takes reference photos
+EDIT_DEFAULT = "seedance-2.5-video-edit"
+EDIT_PHOTO_DEFAULT = "seedance-2.5-flash-video-edit"
 
 
 def pick_edit_model(models: dict, photos: int, secs: float | None) -> str | None:
@@ -422,7 +452,7 @@ def build_upscale_video(a: dict) -> dict:
 def build_motion(a: dict) -> dict:
     model, orientation = a.get("model") or MOTION[0], a.get("orientation") or "video"
     if orientation == "image" and model not in SWAP_MOTION:
-        raise OhError("Pick one of the Kling motion control models for --orientation image.")
+        raise OhError("Pick one of the Kling or Seedance motion control models for --orientation image.")
     video = source(a["video"])
     body = {"model": model, "start_image_url": source(a["image"])}
     if orientation == "image":
@@ -460,11 +490,11 @@ def build_lip_sync(a: dict) -> dict:
         raise OhError("Give a photo (--image) or a video (--video), not both.")
     if bool(a.get("audio")) == bool(a.get("text")):
         raise OhError("Give the speech as a file (--audio) or as text (--text).")
-    model = a.get("model") or ("fal/h3-max-lipsync" if face else LIPSYNC_VIDEO[0])
+    model = a.get("model") or ("omnihuman-2-0" if face else LIPSYNC_VIDEO[0])
     secs = probe(a["audio"]).get("secs") if a.get("audio") else None
     if a.get("text"):
         spoken = call("POST", "/studio/api/pet-lipsync/tts",
-                      {"text": a["text"], "model": "tts-1", "voice": a.get("voice") or "alloy"})["url"]
+                      {"text": a["text"], "model": "elevenlabs-tts-turbo-2-5", "voice": a.get("voice") or "21m00Tcm4TlvDq8ikWAM"})["url"]
         secs = max(2.0, len(a["text"].split()) / 2.5)
     else:
         spoken = source(a["audio"])
@@ -482,7 +512,7 @@ def build_face_swap(a: dict) -> dict:
     if a.get("i_have_the_rights") is not True:
         raise OhError("Only swap in a face you have the right to use. Confirm with --i-have-the-rights (i_have_the_rights).")
     return {"path": "/studio/api/generate/face-swap", "body": {
-        "model": a.get("model") or "segmind/hyperswap-video-faceswap", "video_url": source(a["video"]),
+        "model": a.get("model") or "ai-video-face-swap", "video_url": source(a["video"]),
         "face_image_url": source(a["face"]), "source_face_consent": True}}
 
 

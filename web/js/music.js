@@ -5,24 +5,20 @@ function msFmt(t, v) {
 }
 
 var MS_BLURB = {
-  "kie/suno-v5.5": "Latest Suno. Natural vocals, strong song structure, any genre.",
-  "kie/suno-v6": "Newest Suno generation. Can run to several minutes; set a target length.",
-  "kie/suno-v6-wild": "V6 tuned to follow your style description more adventurously.",
-  "kie/suno-v6-mini": "Lighter, faster V6 tier.",
-  "kie/suno-v5": "Previous-generation Suno, well-loved for clean mixes.",
-  "kie/suno-v4.5-plus": "Richer sound and longer songs than V4.5.",
-  "kie/suno-v4.5": "Smarter prompt following than V4.",
-  "kie/suno-v4": "Original V4 model.",
-  "atlascloud/minimax-music-3.0": "Full arranged songs up to five minutes, with section-tag control ([Verse]/[Chorus]). Writes lyrics for you if you give none.",
-  "atlascloud/minimax-music-2.6": "Previous MiniMax music model. Style prompt plus lyrics with structure tags.",
-  "mureka-v9": "Top-ranked on the Artificial Analysis music leaderboards.",
-  "mureka-v8": "Previous Mureka generation.",
-  "lyria-3.5": "Google's full-song model. Control everything in the description, including [Verse]/[Chorus] and timed sections.",
-  "lyria-3-pro-preview": "Google's higher-fidelity Lyria (preview).",
-  "lyria-3-clip-preview": "Fixed 30-second clip or loop. Cheapest way to audition an idea.",
-  "elevenlabs-music-v2.5": "Billed per minute, so you choose the exact length.",
-  "sonilo-music": "Licensed instrumental-style music, billed per second so you choose the exact length.",
-  "stepaudio-3-music": "StepFun's music model. Free during preview."
+  "suno-create-music": "Full songs with natural vocals or instrumental, style & structure control.",
+  "minimax-music-3.0": "Full arranged songs with section-tag control ([Verse]/[Chorus]).",
+  "lyria-3-pro": "Google's high-fidelity full-song music model.",
+  "lyria-3": "Google Lyria 3 music generation from natural descriptions.",
+  "lyria-2": "Fast musical sketching and instrumental ideas with Lyria 2.",
+  "suno-generate-sounds": "Sound effects, loops, stems and Foley audio.",
+  "suno-extend-music": "Continue and extend an existing music track seamlessly.",
+  "suno-remix-music": "Remix and re-arrange an existing song into a new style.",
+  "suno-add-vocals": "Layer generated vocals onto an instrumental track.",
+  "suno-add-instrumental": "Generate an instrumental arrangement around vocals.",
+  "suno-generate-mashup": "Blend multiple audio tracks into a cohesive mashup.",
+  "mmaudio-v2-text-to-audio": "Cinematic sound effects and ambient foley from text.",
+  "seed-audio-1.5-text-to-audio": "Multi-modal audio & soundscape generation.",
+  "suno-convert-to-wav": "Convert generated tracks to lossless WAV."
 };
 
 var MS = {

@@ -1,6 +1,6 @@
 """Hosting RITA STUDIO for several people at one address (`OH_HOSTED=1`).
 
-Hosted, MuAPI runs at the platform level via the server's `MUAPI_API_KEY`, so visitors never enter a MuAPI API key.
+Hosted, RITA Engine runs at the platform level via the server's `RITA_ENGINE_API_KEY`, so visitors never enter an API key.
 Each browser receives an automatic HttpOnly session cookie (`rita_sid`) whose keyed hash decides its isolated workspace
 (`DATA_DIR/tenants/<id>/`). Nobody can list another visitor's library, Brand Kits, Elements, or studio projects. Files
 are kept in one folder under random 128-bit names: whoever has the link to a file can open it.

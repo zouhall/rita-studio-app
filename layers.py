@@ -12,9 +12,9 @@ from typing import Any
 
 import portrait
 
-TEXT_MODEL = "google/gemini-3.8-flash"
+TEXT_MODEL = "gemini-3-8-flash"
 MAX_TEXT_EDITS = 12
-BACKGROUND_REMOVE_MODEL = "fal/bria-remove-background"
+BACKGROUND_REMOVE_MODEL = "ai-background-remover"
 KEEP = ("Keep everything else exactly as it is: the person's identity, face shape, expression, pose, hair, clothing, "
         "objects, background and framing. Return only the edited image.")
 ENHANCE = {

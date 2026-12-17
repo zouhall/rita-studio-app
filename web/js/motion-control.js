@@ -14,37 +14,45 @@ function actSetOrientation(o) {
 }
 
 var ACT_MODELS = [ {
-  v: "atlascloud/kling-v3.0-motion-control-std",
+  v: "kling-v3.0-std-motion-control",
   l: "Kling 3.0 Motion Control",
   q: "std"
 }, {
-  v: "atlascloud/kling-v3.0-motion-control-pro",
+  v: "kling-v3.0-pro-motion-control",
   l: "Kling 3.0 Motion Control",
   q: "pro"
 }, {
-  v: "atlascloud/kling-v2.6-motion-control-std",
+  v: "kling-v2.6-std-motion-control",
   l: "Kling 2.6 Motion Control",
   q: "std"
 }, {
-  v: "atlascloud/kling-v2.6-motion-control-pro",
+  v: "kling-v2.6-pro-motion-control",
   l: "Kling 2.6 Motion Control",
   q: "pro"
 }, {
-  v: "atlascloud/wan-2.2-animate-move-std",
-  l: "Wan 2.2 Animate Move",
-  q: "std"
-}, {
-  v: "atlascloud/wan-2.2-animate-move-pro",
-  l: "Wan 2.2 Animate Move",
+  v: "seedance-2.5-motion-control",
+  l: "Seedance 2.5 Motion Control",
   q: "pro"
 }, {
-  v: "atlascloud/wan-2.2-animate-mix-std",
-  l: "Wan 2.2 Animate Mix",
+  v: "seedance-2.5-intl-motion-control",
+  l: "Seedance 2.5 Intl Motion Control",
+  q: "pro"
+}, {
+  v: "seedance-2.5-spicy-motion-control",
+  l: "Seedance 2.5 Spicy Motion Control",
+  q: "pro"
+}, {
+  v: "seedance-2-motion-control",
+  l: "Seedance 2.0 Motion Control",
   q: "std"
 }, {
-  v: "atlascloud/wan-2.2-animate-mix-pro",
-  l: "Wan 2.2 Animate Mix",
-  q: "pro"
+  v: "seedance-2-spicy-motion-control",
+  l: "Seedance 2.0 Spicy Motion Control",
+  q: "std"
+}, {
+  v: "wan2.2-animate",
+  l: "Wan 2.2 Animate",
+  q: "std"
 } ];
 
 var ACT_EX_LABELS = {
@@ -62,7 +70,7 @@ var ACT_EX_LABELS = {
   "smooth-groove": "Smooth Groove"
 };
 
-var ACT_SWAP_MODELS = [ "atlascloud/kling-v2.6-motion-control-pro", "atlascloud/kling-v2.6-motion-control-std", "atlascloud/kling-v3.0-motion-control-pro", "atlascloud/kling-v3.0-motion-control-std", "novita/kling-motion-control-pro", "novita/kling-motion-control-std" ];
+var ACT_SWAP_MODELS = [ "kling-v3.0-pro-motion-control", "kling-v3.0-std-motion-control", "kling-v2.6-pro-motion-control", "kling-v2.6-std-motion-control", "seedance-2.5-motion-control", "seedance-2.5-intl-motion-control", "seedance-2-motion-control" ];
 
 function actModelsFor(orientation) {
   return orientation === "image" ? ACT_MODELS.filter(function(m) {

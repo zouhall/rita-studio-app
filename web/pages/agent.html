@@ -6,7 +6,7 @@
 <title>RITA STUDIO · AI Agent</title>
 <meta name="description" content="RITA STUDIO — AI creative studio for editorial images, cinema video, audio, brand kits, casting @elements, and campaign packs."/>
 <meta property="og:title" content="RITA STUDIO · AI Agent"/>
-<meta property="og:description" content="We cook content. We create worlds. Editorial AI creative studio powered by MuAPI."/>
+<meta property="og:description" content="We cook content. We create worlds. Editorial AI creative studio powered by RITA Engine."/>
 <meta property="og:image" content="/assets/brand/og-card.jpg"/>
 <meta property="og:type" content="website"/>
 <meta name="twitter:card" content="summary_large_image"/>
@@ -1596,11 +1596,11 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape" && mpIsOpen() && !document.querySelector(".el-modal-overlay.open, .el-picker-overlay.open")) mpClose();
 });
 </script>
-<script>var AG_DEFAULT_AGENT_MODEL = "deepseek-v4-flash";
+<script>var AG_DEFAULT_AGENT_MODEL = "glm-5-3-flash-abliterated";
 
-var AG_DEFAULT_IMAGE_MODEL = "pika/gemini-3.1-flash-image";
+var AG_DEFAULT_IMAGE_MODEL = "nano-banana-3";
 
-var AG_DEFAULT_VIDEO_MODEL = "machgen/minimax-h3";
+var AG_DEFAULT_VIDEO_MODEL = "seedance-2.5-flash-text-to-video";
 
 var AG = {
   skills: [],
@@ -1619,32 +1619,54 @@ var AG = {
   videoModel: AG_DEFAULT_VIDEO_MODEL,
   catalog: {},
   modelsSearch: {
+    agent: "",
     image: "",
     video: ""
   }
 };
 
 var AG_AGENT_MODELS = [ {
-  slug: "deepseek-v4-flash",
-  label: "DeepSeek V4 Flash (default)"
+  slug: "glm-5-3-flash-abliterated",
+  label: "GLM-5.3 Flash (default)"
+}, {
+  slug: "claude-sonnet-5-5",
+  label: "Claude Sonnet 5.5"
 }, {
   slug: "claude-sonnet-5",
   label: "Claude Sonnet 5"
 }, {
-  slug: "claude-opus-4.8",
+  slug: "claude-opus-5-5",
+  label: "Claude Opus 5.5"
+}, {
+  slug: "claude-opus-4-8",
   label: "Claude Opus 4.8"
 }, {
   slug: "claude-fable-5-1",
   label: "Claude Fable 5.1"
 }, {
-  slug: "gpt-5.1",
-  label: "GPT-5.1"
+  slug: "gpt-5-6-luna",
+  label: "GPT-5.6 Luna"
 }, {
-  slug: "gpt-5.1-codex",
-  label: "GPT-5.1 Codex"
+  slug: "gpt-5-5",
+  label: "GPT-5.5"
 }, {
-  slug: "gemini-3.1-pro-preview",
-  label: "Gemini 3.1 Pro Preview"
+  slug: "gemini-3-8-flash",
+  label: "Gemini 3.8 Flash"
+}, {
+  slug: "gemini-3-1-pro",
+  label: "Gemini 3.1 Pro"
+}, {
+  slug: "deepseek-v4-1-flash",
+  label: "DeepSeek V4.1 Flash"
+}, {
+  slug: "deepseek-v4-pro",
+  label: "DeepSeek V4 Pro"
+}, {
+  slug: "qwen-3-8-27b-abliterated",
+  label: "Qwen 3.8 27B"
+}, {
+  slug: "mimo-v2-6-flash-abliterated",
+  label: "MiMo V2.6 Flash"
 } ];
 
 function agEsc(s) {
@@ -1839,20 +1861,67 @@ function agLoadCatalog(kind, cb) {
   });
 }
 
+function agLoadAgentModels(cb) {
+  if (AG.catalog.agent) {
+    cb();
+    return;
+  }
+  fetch("/studio/api/tools/text/models").then(function(r) {
+    return r.json();
+  }).then(function(d) {
+    var live = d && d.models || [];
+    var seen = {};
+    var out = [];
+    AG_AGENT_MODELS.forEach(function(m) {
+      seen[m.slug] = true;
+      out.push(m);
+    });
+    live.forEach(function(m) {
+      var slug = m.id || m.slug || m.name;
+      if (!slug || seen[slug]) return;
+      seen[slug] = true;
+      out.push({ slug: slug, label: m.name || m.label || slug });
+    });
+    AG.catalog.agent = out;
+    cb();
+  }).catch(function() {
+    AG.catalog.agent = AG_AGENT_MODELS.slice();
+    cb();
+  });
+}
+
+function agRenderAgentRows() {
+  var rowsEl = document.getElementById("agModelRows");
+  if (!rowsEl) return;
+  var models = AG.catalog.agent || AG_AGENT_MODELS;
+  var q = (AG.modelsSearch.agent || "").toLowerCase();
+  var filtered = models.filter(function(m) {
+    return (m.label + " " + m.slug).toLowerCase().indexOf(q) !== -1;
+  });
+  rowsEl.innerHTML = filtered.length ? filtered.map(function(m) {
+    var checked = AG.agentModel === m.slug;
+    return '<label class="ag-model-item"><input type="radio" name="agAgentModelRadio" data-slug="' + agEsc(m.slug) + '"' + (checked ? " checked" : "") + '/><span class="name">' + agEsc(m.label) + "</span></label>";
+  }).join("") : '<div class="ag-dd-empty">No matches</div>';
+  Array.prototype.forEach.call(rowsEl.querySelectorAll("input[type=radio]"), function(r) {
+    r.onchange = function() {
+      AG.agentModel = r.getAttribute("data-slug");
+      agUpdateModelsBtnLabel();
+    };
+  });
+}
+
 function agRenderModelsList() {
   var kind = AG.modelsTab;
   var listEl = document.getElementById("agModelsList");
   if (kind === "agent") {
-    listEl.innerHTML = AG_AGENT_MODELS.map(function(m) {
-      var checked = AG.agentModel === m.slug;
-      return '<label class="ag-model-item"><input type="radio" name="agAgentModelRadio" data-slug="' + m.slug + '"' + (checked ? " checked" : "") + '/><span class="name">' + agEsc(m.label) + "</span></label>";
-    }).join("");
-    Array.prototype.forEach.call(listEl.querySelectorAll("input[type=radio]"), function(r) {
-      r.onchange = function() {
-        AG.agentModel = r.getAttribute("data-slug");
-        agUpdateModelsBtnLabel();
-      };
-    });
+    listEl.innerHTML = '<input class="ag-model-search" id="agModelSearch" placeholder="Search model…"/>' + '<div class="ag-model-rows" id="agModelRows"><div class="ag-dd-empty">Loading…</div></div>';
+    var aSearch = document.getElementById("agModelSearch");
+    aSearch.value = AG.modelsSearch.agent || "";
+    aSearch.oninput = function() {
+      AG.modelsSearch.agent = this.value;
+      agRenderAgentRows();
+    };
+    agLoadAgentModels(agRenderAgentRows);
     return;
   }
   listEl.innerHTML = '<input class="ag-model-search" id="agModelSearch" placeholder="Search model…"/>' + '<div class="ag-model-rows" id="agModelRows"><div class="ag-dd-empty">Loading…</div></div>';

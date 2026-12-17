@@ -12,40 +12,43 @@ var RM_WAN = "Wan 2.2 Animate Mix";
 
 var RM_MODELS = {
   transfer: [ {
-    v: "higgsfield/genjutsu-motion-transfer",
-    l: "Genjutsu",
-    max: 8
+    v: "remix-video",
+    l: "Remix Video",
+    max: 4
   }, {
-    v: "higgsfield/genjutsu-light-motion-transfer",
-    l: "Genjutsu Light (cheaper, first 15 s)",
-    max: 8,
-    note: "Light uses the first 15 seconds of the clip."
-  }, {
-    v: "atlascloud/wan-2.2-animate-mix-std",
-    l: "{name} — Standard".replace("{name}", RM_WAN),
+    v: "wan2.2-animate",
+    l: "Wan 2.2 Animate",
     max: 1,
-    res: false,
-    noprompt: true,
-    note: "Takes 1 photo and keeps the clip's scene and motion. Output has no audio."
+    res: true,
+    note: "Takes 1 photo and keeps the clip's scene and motion."
   }, {
-    v: "atlascloud/wan-2.2-animate-mix-pro",
-    l: "{name} — Pro".replace("{name}", RM_WAN),
+    v: "kling-v3.0-pro-motion-control",
+    l: "Kling 3.0 Pro Motion Control",
     max: 1,
-    res: false,
-    noprompt: true,
-    note: "Takes 1 photo and keeps the clip's scene and motion. Output has no audio."
+    res: true,
+    note: "High-fidelity subject motion transfer."
   } ],
   swap: [ {
-    v: "higgsfield/genjutsu-object-swap",
-    l: "Genjutsu",
-    max: 8
-  }, {
-    v: "wavespeed/seedance-2.0-edit",
-    l: "Seedance 2.0 Edit",
-    max: 1,
+    v: "seedance-2.5-video-edit",
+    l: "Seedance 2.5 Video Edit",
+    max: 4,
     audio: true,
     defprompt: RM_SWAP_PROMPT,
-    note: "Takes 1 photo. It edits by instruction, so the scene can shift a little."
+    note: "Multi-reference video editing with preserved audio."
+  }, {
+    v: "seedance-2.5-flash-video-edit",
+    l: "Seedance 2.5 Flash Video Edit",
+    max: 4,
+    audio: true,
+    defprompt: RM_SWAP_PROMPT,
+    note: "Faster Seedance 2.5 video object & subject swap."
+  }, {
+    v: "wan2.7-video-edit",
+    l: "Wan 2.7 Video Edit",
+    max: 4,
+    audio: true,
+    defprompt: RM_SWAP_PROMPT,
+    note: "Instruction-guided video editing with Wan 2.7."
   } ]
 };
 

@@ -23,7 +23,7 @@ Use `generate_image` with:
 - `input_image_urls`: array containing the source image's URL (pass every reference this edit
   needs, not just one, if the user attached more than one — e.g. a style reference alongside
   the base image).
-- `model`: `fal/nano-banana-2-edit` (default). `fal/nano-banana-pro-edit` for higher fidelity
+- `model`: `nano-banana-3-edit` (default). `nano-banana-pro-edit` for higher fidelity
   if the user asks for it.
 - `prompt`: the edit instruction, rewritten as a clear, specific imperative describing the END
   STATE (what the image should look like after the edit), not a diff/patch description — e.g.

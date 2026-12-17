@@ -28,8 +28,8 @@ use `generate_video` with `start_image_url` (the character image) and `input_vid
 with `start_image_url` (the character image) and `input_video_url` (singular — the motion
 clip's URL). Output length matches the source motion video.
 
-Both orientations: `model` is `novita/kling-motion-control-std` (default) or
-`novita/kling-motion-control-pro` (higher quality, costs more — offer it if the user asks for
+Both orientations: `model` is `kling-v3.0-std-motion-control` (default) or
+`kling-v3.0-pro-motion-control` (higher quality, costs more — offer it if the user asks for
 better quality). `prompt`: a short description of the character and the motion, e.g. "The
 person in the reference image performs the dance/gesture shown in the motion video."
 

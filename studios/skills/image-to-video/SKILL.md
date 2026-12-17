@@ -25,7 +25,7 @@ Use `generate_video` with:
   `input_image_urls`).
 - `prompt`: the motion/action description — what should happen/move in the shot, written as a
   clear, visual instruction.
-- `model`: `machgen/seedance-2.5` (default). `fal/wan-3.0-prime` is a fallback for higher
+- `model`: `seedance-2.5-flash-text-to-video` (default). `wan3.0-text-to-video` is a fallback for higher
   quality or if the default rejects the request.
 
 Do not set `input_image_urls`, `input_video_urls`, `input_video_url`, or `input_audio_urls` on

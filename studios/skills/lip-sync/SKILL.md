@@ -28,9 +28,9 @@ Ask which one applies if it isn't obvious from what they've attached. Never set 
 Use `generate_lipsync` with:
 - `audio_url`: the driving audio (from the user, or a `generate_speech` result).
 - `image_url` OR `video_url` (never both — see above).
-- `model`: for `image_url` mode, `fal/h3-max-lipsync` (default); for `video_url` mode,
-  `fal/sync-lipsync-v3` (default, best quality-per-cost) — `fal/veed-lipsync-v2` and the
-  `fal/heygen-v3-lipsync-*` rows are alternatives if the user names one.
+- `model`: for `image_url` mode, `omnihuman-2-0` (default); for `video_url` mode,
+  `sync-lipsync` (default, best quality-per-cost) — `veed-lipsync` and the
+  `heygen-avatar-6` rows are alternatives if the user names one.
 
 Output duration always matches the driving audio's real length (image mode) or the
 video/audio's longer length (video mode) — don't try to set a duration.

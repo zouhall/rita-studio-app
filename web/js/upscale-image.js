@@ -1,10 +1,15 @@
 // Upscale Image: upload a photo, then pick the model, scale and settings here (the website opens its editor for this).
 var PHE = {url: null, w: 0, h: 0};
 var PHE_INFO = {
-  "fal/seedvr2-upscale-image": "High-resolution upscaling with ByteDance SeedVR2.",
-  "fal/topaz-upscale-image-precision": "The default model for general-purpose use.",
-  "fal/topaz-upscale-image-generative": "Diffusion-based model that adds creative details on its own.",
-  "fal/clarity-upscaler": "Adds fine texture and detail."
+  "topaz-upscale-image-precision": "The default Topaz precision model for crisp general-purpose upscaling.",
+  "topaz-upscale-image-generative": "Diffusion-based Topaz model that synthesizes rich realistic detail.",
+  "topaz-upscale-image-creative": "Creative Topaz model with artistic texture and color preservation.",
+  "topaz-image-upscale": "Fast Topaz image upscale for clean 2x–4x enlargement.",
+  "seedvr2-image-upscale": "High-resolution upscaling with ByteDance SeedVR2 (up to 8x).",
+  "nano-banana-3-upscale": "Google Nano Banana 3 native detail-preserving upscaler.",
+  "ai-image-upscaler": "Fast general-purpose AI image upscaler.",
+  "ai-skin-enhancer": "Natural portrait skin texture & clarity enhancer.",
+  "midjourney-upscale": "Midjourney native image upscaler."
 };
 var PHE_PRESETS = {
   "standard": "The default for general-purpose use.",
@@ -42,12 +47,12 @@ function pheSend(file) {
 }
 // Only what the chosen model takes is shown: Topaz has settings, SeedVR2 alone goes to 8x.
 function pheSync() {
-  var m = pheEl("pheModel").value, precision = m === "fal/topaz-upscale-image-precision";
+  var m = pheEl("pheModel").value, precision = m === "topaz-upscale-image-precision";
   pheEl("pheDesc").textContent = PHE_INFO[m] || "";
-  pheEl("pheAdv").style.display = precision || m === "fal/topaz-upscale-image-generative" ? "" : "none";
+  pheEl("pheAdv").style.display = precision || m === "topaz-upscale-image-generative" ? "" : "none";
   pheEl("pheTopaz").style.display = precision ? "" : "none";
   pheEl("phePresetDesc").textContent = PHE_PRESETS[pheEl("phePreset").value] || "";
-  var scale = pheEl("pheScale"), keep = scale.value || "1", options = m === "fal/seedvr2-upscale-image" ? [1, 2, 4, 8] : [1, 2, 4];
+  var scale = pheEl("pheScale"), keep = scale.value || "1", options = m === "seedvr2-image-upscale" ? [1, 2, 4, 8] : [1, 2, 4];
   scale.innerHTML = options.map(function(v) { return '<option value="' + v + '">x' + v + "</option>"; }).join("");
   scale.value = options.indexOf(+keep) >= 0 ? keep : "4";
   pheQuote();
@@ -73,12 +78,12 @@ function pheQuote() {
 function pheBody() {
   var m = pheEl("pheModel").value, b = {model: m, scale_factor: +pheEl("pheScale").value,
     input_references: [{image_url: {url: PHE.url}}]};
-  if (m === "fal/topaz-upscale-image-precision") {
+  if (m === "topaz-upscale-image-precision") {
     b.upscale_preset = pheEl("phePreset").value;
     b.sharpen = +pheEl("pheSharpen").value / 100;
     b.denoise = +pheEl("pheDenoise").value / 100;
   }
-  if (m === "fal/topaz-upscale-image-precision" || m === "fal/topaz-upscale-image-generative") b.face_enhancement = pheEl("pheFace").checked;
+  if (m === "topaz-upscale-image-precision" || m === "topaz-upscale-image-generative") b.face_enhancement = pheEl("pheFace").checked;
   return b;
 }
 function pheGenerate() {

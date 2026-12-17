@@ -30,8 +30,8 @@ Use `generate_video` with:
 - `prompt`: the new shot's description, referencing what each attached element should
   contribute (e.g. "the character from the reference image, performing the action described,
   in the style/setting of the reference video").
-- `model`: `fal/seedance-2.5-reference` (default, multi-reference) or
-  `atlascloud/seedance-2.5` (alternative host). `fal/wan-3.0-prime` is a fallback for
+- `model`: `seedance-2-omni-reference` (default, multi-reference) or
+  `seedance-2.5-text-to-video` (alternative host). `wan3.0-text-to-video` is a fallback for
   moderation rejection.
 
 Do not set `start_image_url` or the singular `input_video_url` on this call — those are for

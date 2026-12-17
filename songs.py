@@ -8,7 +8,7 @@ import shutil
 
 from providers import ProviderError
 
-MODEL = "lyria-3.5"
+MODEL = "suno-create-music"
 CLIP_SECS = 14.5      # the default lip-sync model takes at most 14.8 seconds of audio
 RATE = 16000
 

@@ -21,8 +21,8 @@ subject/style/composition before generating — don't over-interrogate for a sim
 Use `generate_image` with:
 - `prompt`: the description, rewritten as a clear visual brief — subject, setting, style/mood,
   composition — not a literary passage, only what should actually be visible.
-- `model`: `fal/nano-banana-2` (default). If the user asks for higher fidelity, offer
-  `fal/nano-banana-pro`; for strong photorealism/product-shot style, `fal/seedream-4.0`;
+- `model`: `nano-banana-3` (default). If the user asks for higher fidelity, offer
+  `nano-banana-pro`; for strong photorealism/product-shot style, `bytedance-seedream-5.0-pro`;
   `gpt-image-1` is also available if they ask for it by name.
 - `aspect_ratio`, `resolution`, `n`: only set these if the user specified something.
 
