@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import hmac
 import logging
 import os
 import re
@@ -25,6 +26,7 @@ import layers
 import library
 import localgen
 import portrait
+import quota
 from common import (
     PLATFORM_MISSING_MSG,
     cookie_key,
@@ -57,7 +59,7 @@ _STATIC_EXTS = (".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico",
 
 # what calls a model (and costs money): without a key the page is sent to Settings (or 503 if platform key missing)
 NEEDS_KEY = re.compile(
-    r"^POST /studio/api/(generate/(lipsync|face-swap|face-swap-photo|ai-influencer)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
+    r"^POST /studio/api/(generate/(lipsync|face-swap|face-swap-photo|ai-influencer|model)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
     r"|agent/sessions(/\d+/messages)?|ads/(generate|avatars/generate)|marketing/generate|shorts/(generate|script)"
     r"|faceless/(reference|channels(/\d+/(topics|episodes))?))$"
     r"|^GET /studio/api/shorts/voice-preview$")
@@ -181,6 +183,8 @@ async def guard(request: Request, call_next):
         provider, key = current(request)
         if not key:
             return platform_key_missing() if is_platform_provider(provider.id) else key_required()
+        if not quota.access_granted(request):
+            return error(403, "An invite access code is required to generate. Enter your code in Settings.")
     response = await call_next(request)
     if mint_sid:
         response.set_cookie(hosted.SESSION_COOKIE, mint_sid, **_cookie_opts(request, samesite="lax"))
@@ -314,6 +318,74 @@ async def provider_balance(request: Request):
                     bal = raw["data"].get(k)
                     break
     return {"supported": True, "has_key": True, "provider": provider.id, "balance": bal, "raw": raw}
+
+
+# ── quota, access codes & admin usage ───────────────────────────────────────────────────
+def _check_admin(request: Request) -> Optional[JSONResponse]:
+    token = quota.admin_token()
+    if not token:
+        return error(503, "Admin API is disabled (RITA_ADMIN_TOKEN is not set).")
+    auth = (request.headers.get("authorization") or "").strip()
+    supplied = auth[7:].strip() if auth.lower().startswith("bearer ") else (request.headers.get("x-rita-admin-token") or "").strip()
+    if not supplied or not hmac.compare_digest(supplied, token):
+        return error(403, "Invalid admin token.")
+    return None
+
+
+@app.get("/studio/api/quota")
+async def get_quota(request: Request):
+    return quota.status_for(request)
+
+
+@app.post("/studio/api/access")
+async def unlock_access(request: Request):
+    codes = quota.access_codes()
+    if not codes:
+        return {"ok": True, "quota": quota.status_for(request)}
+    body = await json_body(request)
+    code = str(body.get("code") or "").strip()
+    if not code or code not in codes:
+        return error(403, "Invalid access code.")
+    signed = quota.sign_access_code(code)
+    st = quota.status_for(request)
+    st["access_granted"] = True
+    response = JSONResponse({"ok": True, "quota": st})
+    response.set_cookie(quota.ACCESS_COOKIE, signed, **_cookie_opts(request, samesite="lax"))
+    return response
+
+
+@app.delete("/studio/api/access")
+async def clear_access():
+    response = JSONResponse({"ok": True})
+    response.delete_cookie(quota.ACCESS_COOKIE, path=COOKIE["path"])
+    return response
+
+
+@app.get("/studio/api/admin/usage")
+async def admin_usage(request: Request):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    return quota.admin_summary()
+
+
+@app.post("/studio/api/admin/quota")
+async def admin_quota(request: Request):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    body = await json_body(request)
+    tid = str(body.get("tenant_id") or "").strip()
+    if not tid:
+        return error(400, "tenant_id is required.")
+    if body.get("reset_today"):
+        quota.reset_tenant_today(tid)
+    if body.get("daily_limit_usd") is not None:
+        try:
+            quota.set_tenant_limit(tid, float(body["daily_limit_usd"]))
+        except (TypeError, ValueError):
+            return error(400, "daily_limit_usd must be a number.")
+    return {"ok": True, "summary": quota.admin_summary()}
 
 
 # ── models ───────────────────────────────────────────────────────────────────────────────
@@ -481,13 +553,15 @@ def tool_of(provider: Provider, mode: str, body: dict) -> str:
 @app.post("/studio/api/generate/image")
 async def generate_image(request: Request):
     provider, key = current(request)
-    return await make_image(provider, key, await json_body(request))
+    return await make_image(request, provider, key, await json_body(request))
 
 
-async def make_image(provider: Provider, key: str, body: dict):
+async def make_image(request: Request, provider: Provider, key: str, body: dict):
     local = localgen.is_local(body.get("model"))
     if not local and not key:
         return key_required(provider)
+    if not local:
+        quota.check_and_record(request, provider=provider, model=str(body.get("model") or ""), kind="image", body=body)
     creation = library.add_creation(provider=localgen.PROVIDER_ID if local else provider.id, mode="images", body=body,
                                     running=True, params=reuse_params("images", body),
                                     tool="" if local else tool_of(provider, "images", body))
@@ -520,7 +594,7 @@ async def generate_ai_influencer(request: Request):
     provider, key = current(request)
     sent = await json_body(request)
     built = portrait.influencer_request(sent if isinstance(sent, dict) else {})
-    return portrait_error(provider, key, built) or await make_image(provider, key, built)
+    return portrait_error(provider, key, built) or await make_image(request, provider, key, built)
 
 
 @app.post("/studio/api/generate/face-swap-photo")
@@ -528,7 +602,7 @@ async def generate_face_swap_photo(request: Request):
     provider, key = current(request)
     sent = await json_body(request)
     built = portrait.face_swap_request(sent if isinstance(sent, dict) else {})
-    return portrait_error(provider, key, built) or await make_image(provider, key, built)
+    return portrait_error(provider, key, built) or await make_image(request, provider, key, built)
 
 
 @app.get("/studio/api/face-swap-photo/price")
@@ -547,7 +621,7 @@ async def layers_ai(request: Request):
     provider, key = current(request)
     sent = await json_body(request)
     built = layers.ai_request(sent if isinstance(sent, dict) else {})
-    return portrait_error(provider, key, built) or await make_image(provider, key, built)
+    return portrait_error(provider, key, built) or await make_image(request, provider, key, built)
 
 
 @app.post("/studio/api/layers/detect-text")
@@ -559,6 +633,7 @@ async def layers_detect_text(request: Request):
         return key_required(provider)
     if not portrait.link_ok(url):
         return error(400, "Add a picture first.")
+    quota.check_and_record(request, provider=provider, model=layers.TEXT_MODEL, kind="chat")
     try:
         body = layers.detect_request(await publish_local(provider, key, url, {}))
         status, data = await provider.chat(key, body)
@@ -578,7 +653,7 @@ async def generate_background_remove(request: Request):
         return key_required(provider)
     if not portrait.link_ok(url):
         return error(400, "image_url is required")
-    return await make_image(provider, key, {"model": layers.BACKGROUND_REMOVE_MODEL, "input_references": [{"image_url": {"url": url}}]})
+    return await make_image(request, provider, key, {"model": layers.BACKGROUND_REMOVE_MODEL, "input_references": [{"image_url": {"url": url}}]})
 
 
 @app.post("/studio/api/media-download")
@@ -639,6 +714,7 @@ async def generate_video(request: Request):
     provider, key = current(request)
     if not key:
         return key_required(provider)
+    quota.check_and_record(request, provider=provider, model=str(body.get("model") or ""), kind="video", body=body)
     record = {"provider": provider.id, "mode": "video", "body": body, "params": reuse_params("video", body),
               "tool": tool_of(provider, "video", body)}
     try:
@@ -662,7 +738,8 @@ async def video_status(request: Request, job_id: str):
 
 
 # ── lip sync and face swap ───────────────────────────────────────────────────────────────
-async def start_tool_job(provider: Provider, key: str, start, tool: str, body: dict, prompt: str) -> dict:
+async def start_tool_job(request: Request, provider: Provider, key: str, start, tool: str, body: dict, prompt: str) -> dict:
+    quota.check_and_record(request, provider=provider, model=str(body.get("model") or ""), kind="video", body=body)
     record = {"provider": provider.id, "mode": "video", "body": {"model": body["model"], "prompt": prompt},
               "params": None, "tool": tool}
     try:
@@ -680,7 +757,7 @@ async def generate_lipsync(request: Request):
     body = await json_body(request)
     if not body.get("model"):
         return error(400, "Pick a model.")
-    return await start_tool_job(provider, key, provider.lipsync, "lip_sync", body, str(body.get("prompt") or ""))
+    return await start_tool_job(request, provider, key, provider.lipsync, "lip_sync", body, str(body.get("prompt") or ""))
 
 
 # ── language swap (dubbing) ──────────────────────────────────────────────────────────────
@@ -694,6 +771,7 @@ async def language_swap(request: Request):
     body = await json_body(request)
     if body.get("consent") is not True or body.get("language") not in DUBBING_LANGUAGES or not body.get("video_url"):
         return error(400, "Select a target language and confirm speaker permission.")
+    quota.check_and_record(request, provider=provider, model=DUBBING_MODEL, kind="video", body=body)
     call = await publish_local(provider, key, {"model": DUBBING_MODEL, "video_url": body["video_url"],
                                                "language": body["language"], "enable_video_output": True,
                                                "enable_subtitles": True}, {})
@@ -712,13 +790,103 @@ async def generate_face_swap(request: Request):
     if body.get("source_face_consent") is not True:
         return error(400, "Confirm you have the right to use this face.")
     body.setdefault("model", "ai-video-face-swap")
-    return await start_tool_job(provider, key, provider.face_swap, "face_swap", body, "Face swap")
+    return await start_tool_job(request, provider, key, provider.face_swap, "face_swap", body, "Face swap")
 
 
 @app.get("/studio/api/generate/lipsync/{job_id:path}")
 @app.get("/studio/api/generate/face-swap/{job_id:path}")
 async def tool_job_status(request: Request, job_id: str):
     return await video_status(request, job_id)
+
+
+# ── unified 920-model runner (3D, LoRA, Audio, Utility & any live catalog model) ────────
+def _is_keepable_media(url: str, content_type: str) -> Optional[str]:
+    ct = (content_type or "").lower()
+    low = (url or "").lower().split("?", 1)[0]
+    if ct.startswith("image/") or low.endswith((".png", ".jpg", ".jpeg", ".webp")):
+        return "png"
+    if ct.startswith("video/") or low.endswith((".mp4", ".webm", ".mov")):
+        return "mp4"
+    if ct.startswith("audio/") or low.endswith((".mp3", ".wav", ".m4a", ".ogg", ".flac")):
+        return "mp3"
+    return None
+
+
+async def _store_generic_outputs(outputs: list) -> list[dict]:
+    items = []
+    for o in outputs:
+        ext = _is_keepable_media(o.url or "", o.content_type or "")
+        if ext:
+            try:
+                saved = await keep(o, ext)
+                items.append({"url": saved, "kind": "image" if ext == "png" else ("video" if ext == "mp4" else "audio")})
+                continue
+            except Exception:
+                pass
+        if o.url:
+            low = o.url.lower().split("?", 1)[0]
+            kind = "3d" if low.endswith((".glb", ".gltf", ".obj", ".fbx", ".usdz")) else "file"
+            items.append({"url": o.url, "kind": kind})
+    return items
+
+
+@app.post("/studio/api/generate/model")
+async def generate_model(request: Request):
+    provider, key = need_key(request)
+    if not hasattr(provider, "run_model"):
+        return error(400, "Active provider does not support generic model execution.")
+    body = await json_body(request)
+    slug = str(body.get("model") or "").strip()
+    if not slug:
+        return error(400, "model is required.")
+    inputs = body.get("inputs") if isinstance(body.get("inputs"), dict) else {k: v for k, v in body.items() if k != "model"}
+    meta = provider.model_meta(slug) if hasattr(provider, "model_meta") else None
+    if not meta:
+        return error(404, f"Unknown model '{slug}'.")
+    cat = (meta.get("category") or "").lower()
+    kind = "video" if "video" in cat else ("3d" if "3d" in cat else ("music" if "audio" in cat else ("chat" if "text-to-text" in cat else "image")))
+    quota.check_and_record(request, provider=provider, model=slug, kind=kind, body=inputs)
+    published = await publish_local(provider, key, inputs, {})
+    res = await provider.run_model(key, slug, published)
+    if res.get("status") == "completed":
+        if res.get("text") is not None:
+            return {"status": "completed", "model": slug, "text": res["text"]}
+        items = await _store_generic_outputs(res.get("outputs") or [])
+        prompt_txt = str(inputs.get("prompt") or inputs.get("text") or slug)
+        mode = "images" if any(i["kind"] == "image" for i in items) else ("video" if any(i["kind"] == "video" for i in items) else "model")
+        c = library.add_creation(provider=provider.id, mode=mode, body={"model": slug, "prompt": prompt_txt}, params=None, tool="explorer")
+        library.finish_creation(c, media=[i["url"] for i in items])
+        return {"status": "completed", "model": slug, "data": items}
+    job_id = str(res["job_id"])
+    prompt_txt = str(inputs.get("prompt") or inputs.get("text") or slug)
+    library.add_creation(provider=provider.id, mode="model", body={"model": slug, "prompt": prompt_txt}, params=None, tool="explorer", job_id=job_id)
+    return {"id": job_id, "status": "queued", "model": slug}
+
+
+@app.get("/studio/api/generate/model/{job_id:path}")
+async def generate_model_status(request: Request, job_id: str):
+    provider, key = need_key(request)
+    creation = library.creation_by_job(provider.id, job_id)
+    if not creation:
+        return error(404, "That job is not in your library")
+    if creation["media"]:
+        items = []
+        for u in creation["media"]:
+            low = u.lower().split("?", 1)[0]
+            k = "image" if low.endswith((".png", ".jpg", ".jpeg", ".webp")) else ("video" if low.endswith((".mp4", ".webm", ".mov")) else ("audio" if low.endswith((".mp3", ".wav", ".ogg", ".m4a")) else ("3d" if low.endswith((".glb", ".gltf", ".obj", ".usdz")) else "file")))
+            items.append({"url": u, "kind": k})
+        return {"id": job_id, "status": "completed", "data": items}
+    if creation["status"] >= 400:
+        return {"id": job_id, "status": "failed", "error": creation["error"]}
+    st = await provider.model_status(key, job_id) if hasattr(provider, "model_status") else await provider.video_status(key, job_id)
+    if st.state == "done":
+        items = await _store_generic_outputs(st.outputs or [])
+        library.finish_creation(creation["id"], media=[i["url"] for i in items])
+        return {"id": job_id, "status": "completed", "data": items}
+    if st.state == "failed":
+        library.finish_creation(creation["id"], error=st.error or "Generation failed", status=502)
+        return {"id": job_id, "status": "failed", "error": st.error or "Generation failed"}
+    return {"id": job_id, "status": "queued"}
 
 
 # ── library ──────────────────────────────────────────────────────────────────────────────

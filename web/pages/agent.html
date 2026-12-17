@@ -2855,6 +2855,10 @@ function agResumeSession(sessionId) {
 }
 
 function agInitFromPath() {
+  var qModel = new URLSearchParams(location.search).get("model");
+  if (qModel) {
+    AG.agentModel = qModel;
+  }
   agLoadSkills(function() {
     agLoadSessions();
     var m = location.pathname.match(/^\/studio\/agent\/(\d+)$/);

@@ -52,9 +52,36 @@ curl -s https://app.rita.studio/health
 
 # Platform engine + live catalog
 curl -s https://app.rita.studio/studio/api/providers
-curl -s "https://app.rita.studio/studio/api/catalog?kind=image" | head -c 400
+# Quota status for current workspace
+curl -s https://app.rita.studio/studio/api/quota
 ```
 
-## 5. Backups
+## 5. Spend Protection, Quotas & Access Codes
 
-All creations, uploads, Brand Kits, `@Elements`, workflows, and Client Review shares (`shares.db`) live inside the `rita_data` volume (`/data`). Back up `/data` daily with `docker run --rm -v rita_data:/data ...`.
+When `OH_HOSTED=1`, RITA STUDIO automatically protects the platform `RITA_ENGINE_API_KEY` via `quota.db` inside `DATA_DIR`:
+
+- `RITA_DAILY_LIMIT_USD` (default `5.0`): per-workspace daily allowance in USD (resets at `00:00 UTC`).
+- `RITA_GLOBAL_DAILY_LIMIT_USD` (default `50.0`): global daily circuit breaker across all visitors.
+- `RITA_RPM_LIMIT` (default `20`): per-workspace generations per minute burst limit.
+- `RITA_ACCESS_CODES` (optional, comma-separated): when set, visitors enter an invite code in **Settings** (`POST /studio/api/access`) before generating.
+- `RITA_ADMIN_TOKEN` (optional): enables admin usage inspection and per-workspace quota overrides:
+
+```bash
+# Inspect today's global & per-workspace spend
+curl -H "Authorization: Bearer $RITA_ADMIN_TOKEN" https://app.rita.studio/studio/api/admin/usage
+
+# Raise or reset a workspace's daily cap
+curl -X POST -H "Authorization: Bearer $RITA_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"tenant_id":"<id>","daily_limit_usd":25.0,"reset_today":true}' \
+  https://app.rita.studio/studio/api/admin/quota
+```
+
+## 6. Backups
+
+All creations, uploads, Brand Kits, `@Elements`, workflows, Client Review shares (`shares.db`), and quota logs (`quota.db`) live inside the `rita_data` volume (`/data`). Back up `/data` daily:
+
+```bash
+docker run --rm -v rita_data:/data -v "$PWD/backups":/backup alpine \
+  tar czf "/backup/rita-data-$(date -u +%Y%m%d).tar.gz" -C /data .
+```

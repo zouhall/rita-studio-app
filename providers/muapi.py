@@ -265,17 +265,35 @@ def _priority_rank(slug: str, order: list[str]) -> tuple[int, str]:
 
 def _extract_outputs(data: dict, default_ct: str = "") -> list[Output]:
     out: list[Output] = []
+    _url_keys = (
+        "url", "audio_url", "video_url", "image_url",
+        "glb_url", "model_url", "mesh_url", "model_mesh", "file_url",
+        "lora_url", "weights_url", "diffusers_lora_file",
+    )
     raw = data.get("outputs")
     if isinstance(raw, list):
         for item in raw:
             if isinstance(item, str) and item.startswith("http"):
                 out.append(Output(url=item, content_type=default_ct))
             elif isinstance(item, dict):
-                u = item.get("url") or item.get("audio_url") or item.get("video_url") or item.get("image_url")
-                if u:
-                    out.append(Output(url=str(u), content_type=str(item.get("content_type") or default_ct)))
-    for k in ("output", "url", "image_url", "video_url", "audio_url"):
+                for uk in _url_keys:
+                    u = item.get(uk)
+                    if isinstance(u, dict):
+                        u = u.get("url")
+                    if isinstance(u, str) and u.startswith("http"):
+                        out.append(Output(url=u, content_type=str(item.get("content_type") or default_ct)))
+                        break
+    elif isinstance(raw, dict):
+        for uk in _url_keys:
+            u = raw.get(uk)
+            if isinstance(u, dict):
+                u = u.get("url")
+            if isinstance(u, str) and u.startswith("http") and not any(o.url == u for o in out):
+                out.append(Output(url=u, content_type=default_ct))
+    for k in ("output",) + _url_keys:
         v = data.get(k)
+        if isinstance(v, dict):
+            v = v.get("url")
         if isinstance(v, str) and v.startswith("http") and not any(o.url == v for o in out):
             out.append(Output(url=v, content_type=default_ct))
     return out
@@ -717,20 +735,44 @@ class RitaEngine(Provider):
         self._load()
         return list(self._tools.get(tool, []))
 
+    def model_meta(self, slug: str) -> Optional[dict]:
+        self._load()
+        raw = self._by_name.get(slug)
+        if not raw:
+            return None
+        creator, label = _pretty_label(slug)
+        return {
+            "id": slug,
+            "slug": slug,
+            "name": label,
+            "creator": creator,
+            "family": raw.get("family") or creator,
+            "category": raw.get("category") or "other",
+            "price": _usd(raw.get("cost")),
+            "cost": raw.get("cost"),
+            "description": _scrub_vendor(str(raw.get("description") or "").strip())[:240],
+            "input_fields": sorted(raw.get("input_fields") or []),
+            "required_fields": sorted(raw.get("required_fields") or []),
+        }
+
     def all_models(self) -> dict:
         """Complete live catalog grouped by domain for bijection checks and unified pickers."""
         self._load()
         flat = []
         for slug, raw in sorted(self._by_name.items()):
-            label, family = _pretty_label(slug)
+            creator, label = _pretty_label(slug)
             flat.append({
                 "id": slug,
                 "slug": slug,
                 "name": label,
-                "family": raw.get("family") or family,
+                "creator": creator,
+                "family": raw.get("family") or creator,
                 "category": raw.get("category") or "other",
                 "price": _usd(raw.get("cost")),
                 "cost": raw.get("cost"),
+                "description": _scrub_vendor(str(raw.get("description") or "").strip())[:240],
+                "input_fields": sorted(raw.get("input_fields") or []),
+                "required_fields": sorted(raw.get("required_fields") or []),
             })
         return {
             "total": len(flat),
@@ -789,8 +831,16 @@ class RitaEngine(Provider):
         return response.status_code, data
 
     async def _submit(self, key: str, slug: str, payload: dict) -> dict:
-        endpoint = f"/api/v1/{quote(slug, safe='')}"
+        self._load()
+        meta = self._by_name.get(slug) or {}
+        ep_url = str(meta.get("endpoint_url") or "").strip().lstrip("/")
+        if ep_url.startswith("api/v1/"):
+            ep_url = ep_url[len("api/v1/"):]
+        target = ep_url or slug
+        endpoint = f"/api/v1/{quote(target, safe='/')}"
         status, data = await self._call(key, "POST", endpoint, json=payload)
+        if status == 404 and target != slug:
+            status, data = await self._call(key, "POST", f"/api/v1/{quote(slug, safe='/')}", json=payload)
         if status >= 400:
             raise ProviderError(_message(data, status), status)
         return data
@@ -864,10 +914,23 @@ class RitaEngine(Provider):
                 payload["prompt"] = body.get("prompt") or ""
 
         if body.get("aspect_ratio") not in (None, "", "auto"):
+            ar = str(body["aspect_ratio"])
             if "aspect_ratio" in fields or not fields:
-                payload["aspect_ratio"] = body["aspect_ratio"]
+                payload["aspect_ratio"] = ar
             elif "size" in fields:
-                payload["size"] = body["aspect_ratio"]
+                payload["size"] = ar
+            elif "width" in fields and "height" in fields:
+                w, h = {
+                    "1:1": (1024, 1024),
+                    "16:9": (1344, 768),
+                    "9:16": (768, 1344),
+                    "4:3": (1152, 896),
+                    "3:4": (896, 1152),
+                    "3:2": (1216, 832),
+                    "2:3": (832, 1216),
+                    "21:9": (1536, 640),
+                }.get(ar, (1024, 1024))
+                payload["width"], payload["height"] = w, h
         if body.get("size") and "size" in fields:
             payload["size"] = body["size"]
         if body.get("resolution") and ("resolution" in fields or not fields):
@@ -1262,6 +1325,88 @@ class RitaEngine(Provider):
                 req["model"] = self.chat_models[0]
                 status, data = await self._call(key, "POST", "/v1/chat/completions", bearer=True, json=req)
         return status, data
+
+    # ── generic runner for all 920 live models (3D, LoRA, Audio, Utility, etc.) ──
+    async def run_model(self, key: str, slug: str, inputs: dict) -> dict:
+        self._load()
+        meta = self._by_name.get(slug)
+        if not meta:
+            raise ProviderError(f"Unknown model '{slug}'.", 404)
+        category = str(meta.get("category") or "")
+        if category == "Text-to-Text" or slug in self._text_models:
+            prompt = str(inputs.get("prompt") or inputs.get("text") or "").strip()
+            if not prompt:
+                raise ProviderError("Prompt is required.", 400)
+            status, data = await self.chat(key, {"model": slug, "messages": [{"role": "user", "content": prompt}]})
+            if status >= 400:
+                raise ProviderError(_message(data, status), status)
+            msg = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+            return {"status": "completed", "text": str(msg)}
+
+        fields = set(meta.get("input_fields") or [])
+        required = list(meta.get("required_fields") or [])
+        payload: dict = {}
+        for k, v in (inputs or {}).items():
+            if v is None or v == "" or k == "model":
+                continue
+            if not fields or k in fields:
+                payload[k] = v
+
+        # Map common media aliases when the model expects a list/singular counterpart
+        img_u = inputs.get("image_url")
+        if img_u:
+            if "images_list" in fields and "images_list" not in payload:
+                payload["images_list"] = [img_u] if isinstance(img_u, str) else img_u
+            elif "image_urls" in fields and "image_urls" not in payload:
+                payload["image_urls"] = [img_u] if isinstance(img_u, str) else img_u
+            elif "image_url" in fields and "image_url" not in payload:
+                payload["image_url"] = img_u
+        vid_u = inputs.get("video_url")
+        if vid_u:
+            if "videos_list" in fields and "videos_list" not in payload:
+                payload["videos_list"] = [vid_u] if isinstance(vid_u, str) else vid_u
+            elif "video_url" in fields and "video_url" not in payload:
+                payload["video_url"] = vid_u
+        aud_u = inputs.get("audio_url")
+        if aud_u:
+            if "audios_list" in fields and "audios_list" not in payload:
+                payload["audios_list"] = [aud_u] if isinstance(aud_u, str) else aud_u
+            elif "audio_urls" in fields and "audio_urls" not in payload:
+                payload["audio_urls"] = [aud_u] if isinstance(aud_u, str) else aud_u
+            elif "audio_url" in fields and "audio_url" not in payload:
+                payload["audio_url"] = aud_u
+
+        missing = [r for r in required if r not in payload or payload[r] in (None, "", [])]
+        if missing:
+            raise ProviderError(f"Missing required input(s): {', '.join(missing)}.", 400)
+
+        sub = await self._submit(key, slug, payload)
+        direct = _extract_outputs(sub)
+        if direct:
+            return {"status": "completed", "outputs": direct}
+        req_id = sub.get("request_id") or sub.get("id")
+        if not req_id:
+            raise ProviderError(_message(sub, 502), 502)
+        return {"status": "queued", "job_id": str(req_id)}
+
+    async def model_status(self, key: str, job_id: str) -> VideoStatus:
+        status, data = await self._call(key, "GET", f"/api/v1/predictions/{quote(job_id, safe='')}/result")
+        detail = data.get("detail") if isinstance(data, dict) else None
+        if status in (404, 410) or (
+            status == 400 and isinstance(detail, dict) and str(detail.get("status") or "").lower() in ("failed", "cancelled", "error")
+        ):
+            return VideoStatus("failed", error=_message(data, status))
+        if status >= 400:
+            raise ProviderError(_message(data, status), status)
+        state = str(data.get("status") or "").lower()
+        if state in ("completed", "succeeded", "done"):
+            outputs = _extract_outputs(data)
+            if not outputs:
+                return VideoStatus("failed", error="Generation completed without output URLs.")
+            return VideoStatus("done", outputs=outputs)
+        if state in ("failed", "cancelled", "error"):
+            return VideoStatus("failed", error=_message(data, 502))
+        return VideoStatus("pending")
 
     # ── cost estimates ────────────────────────────────────────────────────────
     def _quote(self, query: dict) -> dict:

@@ -52,9 +52,13 @@ function stWantModel(modelKey, tab) {
       return;
     }
     var g = modelsForMode().find(function(m) {
-      return m.key === modelKey;
+      if (m.key === modelKey) return true;
+      return (m.providers || []).some(function(p) { return p.slug === modelKey; });
     });
-    if (g) stPickModel(g);
+    if (g) {
+      var prov = (g.providers || []).find(function(p) { return p.slug === modelKey; });
+      stPickModel(g, prov);
+    }
   };
   ST.afterApply = f;
 }

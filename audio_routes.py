@@ -17,6 +17,7 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake
 
 import library
+import quota
 import songs
 from common import current, error, json_body, need_key, provider_and_key
 from providers import ProviderError
@@ -57,6 +58,7 @@ async def lipsync_song(request: Request):
     style = next((s for s in songs.STYLES if s["id"] == style_id), None)
     if not style:
         raise ProviderError("Pick a song style.", 400)
+    quota.check_and_record(request, provider=provider, model=songs.MODEL, kind="music")
     output, _ = await provider.music(key, {"model": songs.MODEL, "prompt": style["prompt"]})
     full = await keep(output, "mp3")
     path = library.file_path(full)
@@ -72,6 +74,7 @@ async def text_to_speech(request: Request):
     text, model, voice = (str(body.get(k) or "").strip() for k in ("text", "model", "voice"))
     if not (text and model and voice):
         raise ProviderError("Type a script and pick a voice.", 400)
+    quota.check_and_record(request, provider=provider, model=model, kind="music", body=body)
     creation = library.add_creation(provider=provider.id, mode="audio_speech", body={"model": model, "prompt": text},
                                     params={"voice": voice}, tool="speech", running=True)
     try:
@@ -113,6 +116,8 @@ async def create_voice(request: Request):
     path = library.file_path(sample) if sample.startswith("/files/") else None
     if not name or not path:
         raise ProviderError("Record or upload a voice sample first.", 400)
+    clone_model = (provider.audio().get("clone") or {}).get("model") or "minimax-voice-clone"
+    quota.check_and_record(request, provider=provider, model=clone_model, kind="music")
     voice, model = await provider.clone_voice(key, path, library.content_type_of(path), name)
     return {"id": library.add_voice(provider.id, name, voice, model, sample), "name": name}
 
@@ -143,6 +148,7 @@ async def changer_options(request: Request):
 async def change_voice(request: Request, file: UploadFile, voice: str = Form(...), model: str = Form(...)):
     provider, key = need_key(request)
     content, content_type, filename = await read_audio(file)
+    quota.check_and_record(request, provider=provider, model=model, kind="music")
     output, cost = await provider.change_voice(key, content, filename, content_type, voice, model)
     url = await keep(output, "mp3")
     creation = library.add_creation(provider=provider.id, mode="audio_voice_change",
@@ -282,6 +288,7 @@ async def music_generate(request: Request):
     body = _music_request(raw, meta)
     if sum(j["status"] == "running" for j in _jobs.values()) >= 3:
         raise ProviderError("You already have 3 songs generating — wait for one to finish.", 429)
+    quota.check_and_record(request, provider=provider, model=meta["id"], kind="music", body=body)
     for old in [k for k, j in _jobs.items() if j["status"] != "running" and time.time() - j["created"] > 3600]:
         del _jobs[old]
     creation = library.add_creation(provider=provider.id, mode="audio_music", body=body, params=None, tool="music",

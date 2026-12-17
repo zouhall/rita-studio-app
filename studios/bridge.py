@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from fastapi.responses import JSONResponse, Response
 
 import library
+import quota
 from providers import ProviderError
 from saving import collect_video, keep, publish_local
 
@@ -35,6 +36,7 @@ async def _unpack(req) -> tuple:
 async def images(req, bg=None) -> JSONResponse:
     try:
         provider, key, body = await _unpack(req)
+        quota.check_and_record(req, provider=provider, model=str(body.get("model") or ""), kind="image", body=body)
         creation = library.add_creation(provider=provider.id, mode="images", body=body, params=None, tool="studio",
                                         running=True)
         try:
@@ -55,6 +57,7 @@ async def images(req, bg=None) -> JSONResponse:
 async def video_create(req, bg=None) -> JSONResponse:
     try:
         provider, key, body = await _unpack(req)
+        quota.check_and_record(req, provider=provider, model=str(body.get("model") or ""), kind="video", body=body)
         job_id = await provider.start_video(key, await publish_local(provider, key, body, {}))
     except ProviderError as exc:
         return _error(exc)
@@ -83,6 +86,7 @@ async def video_status(job_id: str, req) -> JSONResponse:
 async def speech(req, bg=None) -> Response:
     try:
         provider, key, body = await _unpack(req)
+        quota.check_and_record(req, provider=provider, model=str(body.get("model") or ""), kind="music", body=body)
         output = await provider.speech(key, body.get("model"), body.get("voice"), body.get("input"))
     except ProviderError as exc:
         return _error(exc)
@@ -92,6 +96,7 @@ async def speech(req, bg=None) -> Response:
 async def chat(req, bg=None) -> JSONResponse:
     try:
         provider, key, body = await _unpack(req)
+        quota.check_and_record(req, provider=provider, model=str(body.get("model") or ""), kind="chat", body=body)
         cache: dict = {}
         for message in body.get("messages") or []:
             for part in message["content"] if isinstance(message.get("content"), list) else []:
@@ -106,6 +111,7 @@ async def chat(req, bg=None) -> JSONResponse:
 async def lipsync_create(req, bg=None) -> JSONResponse:
     try:
         provider, key, body = await _unpack(req)
+        quota.check_and_record(req, provider=provider, model=str(body.get("model") or ""), kind="video", body=body)
         job_id = await provider.lipsync(key, await publish_local(provider, key, body, {}))
     except ProviderError as exc:
         return _error(exc)

@@ -119,6 +119,86 @@
     fetch('/studio/api/key', {method: 'DELETE'}).then(load);
   };
 
+  var quotaCard = document.getElementById('quotaCard');
+  var quotaSummary = document.getElementById('quotaSummary');
+  var quotaBar = document.getElementById('quotaBar');
+  var quotaMeta = document.getElementById('quotaMeta');
+  var accessCard = document.getElementById('accessCard');
+  var accessBadge = document.getElementById('accessBadge');
+  var accessInputRow = document.getElementById('accessInputRow');
+  var accessCodeInput = document.getElementById('accessCodeInput');
+  var accessError = document.getElementById('accessError');
+
+  function renderQuota(q) {
+    if (!q) return;
+    if (quotaCard) {
+      var showQuota = !!(q.enabled && (q.daily_limit_usd || q.rpm_limit));
+      quotaCard.hidden = !showQuota;
+      if (showQuota) {
+        var used = Number(q.used_today_usd || 0);
+        var limit = Number(q.daily_limit_usd || 0);
+        if (limit > 0) {
+          var pct = Math.min(100, Math.max(0, (used / limit) * 100));
+          quotaSummary.textContent = '$' + used.toFixed(2) + ' / $' + limit.toFixed(2);
+          quotaBar.style.width = pct.toFixed(1) + '%';
+          quotaMeta.textContent = (q.requests_today || 0) + ' ' + t('generations today')
+            + (q.rpm_limit ? (' · ' + q.rpm_limit + '/min ' + t('burst limit')) : '')
+            + ' · ' + t('Resets at 00:00 UTC.');
+        } else {
+          quotaSummary.textContent = '$' + used.toFixed(2) + ' ' + t('today');
+          quotaBar.style.width = '0%';
+          quotaMeta.textContent = (q.requests_today || 0) + ' ' + t('generations today')
+            + (q.rpm_limit ? (' · ' + q.rpm_limit + '/min ' + t('burst limit')) : '');
+        }
+      }
+    }
+    if (accessCard) {
+      accessCard.hidden = !q.access_required;
+      if (q.access_required) {
+        var ok = !!q.access_granted;
+        if (accessBadge) {
+          accessBadge.textContent = ok ? t('Unlocked') : t('Required');
+          accessBadge.style.background = ok ? 'rgba(34,197,94,0.14)' : 'rgba(245,158,11,0.15)';
+          accessBadge.style.color = ok ? '#4ade80' : '#fbbf24';
+          accessBadge.style.border = ok ? '1px solid rgba(34,197,94,0.32)' : '1px solid rgba(245,158,11,0.35)';
+        }
+        if (accessInputRow) accessInputRow.hidden = ok;
+      }
+    }
+  }
+
+  function loadQuota() {
+    fetch('/studio/api/quota').then(function(r) { return r.json(); }).then(renderQuota).catch(function() {});
+  }
+
+  if (accessCard) {
+    accessCard.addEventListener('submit', function(event) {
+      event.preventDefault();
+      if (accessError) accessError.textContent = '';
+      var code = (accessCodeInput && accessCodeInput.value || '').trim();
+      if (!code) {
+        if (accessError) accessError.textContent = t('Enter your access code.');
+        return;
+      }
+      fetch('/studio/api/access', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({code: code})
+      })
+        .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, d: d}; }); })
+        .then(function(res) {
+          if (!res.ok) {
+            if (accessError) accessError.textContent = (res.d.error && res.d.error.message) || t('Invalid access code.');
+            return;
+          }
+          if (accessCodeInput) accessCodeInput.value = '';
+          if (res.d && res.d.quota) renderQuota(res.d.quota);
+          if (next) location.replace(next);
+        })
+        .catch(function() { if (accessError) accessError.textContent = t('The app is not responding.'); });
+    });
+  }
+
   document.getElementById('keyForm').addEventListener('submit', function(event) {
     event.preventDefault();
     var p = providers.filter(function(x) { return x.id === select.value; })[0];
@@ -139,4 +219,5 @@
       .catch(function() { error.textContent = t('The app is not responding.'); });
   });
   load();
+  loadQuota();
 })();

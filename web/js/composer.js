@@ -1360,6 +1360,7 @@ function stToggleDD() {
   stHideFlyout();
   if (!willOpen) return;
   dd.classList.add("open");
+  ST.ddFamily = "all";
   stRenderDDList("");
   dd.querySelector("input").value = "";
   dd.querySelector("input").focus();
@@ -1389,6 +1390,119 @@ document.addEventListener("click", function(e) {
     stCloseMentionPop();
   }
 });
+
+var RITA_FAV_KEY = "rita-fav-models";
+
+function stGetFavModels() {
+  try {
+    var arr = JSON.parse(localStorage.getItem(RITA_FAV_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function stIsFavModel(it) {
+  var favs = stGetFavModels();
+  if (favs.indexOf(it.key) !== -1) return true;
+  return (it.providers || []).some(function(p) {
+    return favs.indexOf(p.slug) !== -1;
+  });
+}
+
+function stToggleFavModel(it, ev) {
+  if (ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+  var slug = (it.providers && it.providers[0] && it.providers[0].slug) || it.key;
+  var favs = stGetFavModels();
+  var has = stIsFavModel(it);
+  if (has) {
+    var drop = {};
+    drop[it.key] = true;
+    (it.providers || []).forEach(function(p) { drop[p.slug] = true; });
+    favs = favs.filter(function(x) { return !drop[x]; });
+  } else {
+    favs.push(slug);
+  }
+  try {
+    localStorage.setItem(RITA_FAV_KEY, JSON.stringify(favs));
+  } catch (e) {}
+  var inp = document.querySelector("#stModelDD input");
+  stRenderDDList(inp ? inp.value : "");
+}
+
+function stModelFamily(it) {
+  var s = ((it.providers && it.providers[0] && it.providers[0].slug) || it.label || "").toLowerCase();
+  var map = [
+    ["nano-banana", "Nano Banana"],
+    ["seedance", "Seedance"],
+    ["seedream", "Seedream"],
+    ["kling", "Kling"],
+    ["veo", "Veo"],
+    ["sora", "Sora"],
+    ["gpt-image", "GPT Image"],
+    ["flux", "Flux"],
+    ["wan", "Wan"],
+    ["midjourney", "Midjourney"],
+    ["hailuo", "Hailuo"],
+    ["minimax", "MiniMax"],
+    ["grok", "Grok"],
+    ["ideogram", "Ideogram"],
+    ["runway", "Runway"],
+    ["pixverse", "PixVerse"],
+    ["vidu", "Vidu"],
+    ["luma", "Luma"],
+    ["recraft", "Recraft"],
+    ["qwen", "Qwen"],
+    ["ltx", "LTX"]
+  ];
+  for (var i = 0; i < map.length; i++) {
+    if (s.indexOf(map[i][0]) !== -1) return map[i][1];
+  }
+  return it.creator || "Other";
+}
+
+function stRenderDDPills(items) {
+  var bar = document.getElementById("stModelPills");
+  if (!bar) return;
+  var counts = {};
+  var favCount = 0;
+  items.forEach(function(it) {
+    if (stIsFavModel(it)) favCount++;
+    var fam = stModelFamily(it);
+    counts[fam] = (counts[fam] || 0) + 1;
+  });
+  var fams = Object.keys(counts).sort(function(a, b) {
+    return counts[b] - counts[a] || a.localeCompare(b);
+  }).slice(0, 10);
+  var active = ST.ddFamily || "all";
+  var pills = [
+    { id: "all", label: "All (" + items.length + ")" },
+    { id: "__fav__", label: "★ Saved" + (favCount ? " (" + favCount + ")" : "") }
+  ].concat(fams.map(function(f) { return { id: f, label: f }; }));
+  bar.innerHTML = pills.map(function(p) {
+    return '<button type="button" class="studio-dd-pill' + (active === p.id ? " on" : "") + '" data-fam="' + escapeHtml(p.id) + '">' + escapeHtml(p.label) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(bar.querySelectorAll(".studio-dd-pill"), function(btn) {
+    btn.onclick = function(ev) {
+      ev.stopPropagation();
+      ST.ddFamily = btn.getAttribute("data-fam") || "all";
+      var inp = document.querySelector("#stModelDD input");
+      stRenderDDList(inp ? inp.value : "");
+    };
+  });
+}
+
+function stOpenExplorerFromDD() {
+  var dd = document.getElementById("stModelDD");
+  if (dd) dd.classList.remove("open");
+  stHideFlyout();
+  if (typeof window.ritaOpenModelExplorer === "function") {
+    window.ritaOpenModelExplorer(ST.kind === "image" ? "image" : "video");
+  }
+}
 
 function stModelIcon(it) {
   var name = it.creator || it.label || "?";
@@ -1444,20 +1558,41 @@ function stRenderDDList(q) {
   q = (q || "").toLowerCase();
   var listEl = document.getElementById("stModelList");
   var items = modelsForMode();
+  stRenderDDPills(items);
+  var fam = ST.ddFamily || "all";
   var filtered = items.filter(function(it) {
-    return (it.label + " " + (it.search_alias || "")).toLowerCase().indexOf(q) !== -1 || q === "local" && stHasLocalHost(it);
+    if (fam === "__fav__" && !stIsFavModel(it)) return false;
+    if (fam !== "all" && fam !== "__fav__" && stModelFamily(it) !== fam) return false;
+    var hay = (it.label + " " + (it.creator || "") + " " + (it.search_alias || "") + " " + (it.providers || []).map(function(p) { return p.slug; }).join(" ")).toLowerCase();
+    return !q || hay.indexOf(q) !== -1 || q === "local" && stHasLocalHost(it);
   });
+  if (!q && fam === "all") {
+    filtered = filtered.slice().sort(function(a, b) {
+      var af = stIsFavModel(a) ? 0 : 1, bf = stIsFavModel(b) ? 0 : 1;
+      return af - bf;
+    });
+  }
   stHideFlyout();
   if (!filtered.length) {
-    listEl.innerHTML = '<div class="studio-dd-empty">No matches</div>';
+    listEl.innerHTML = '<div class="studio-dd-empty">' + (fam === "__fav__" ? "No saved models yet — click ★ on any model" : "No matches") + "</div>";
     return;
   }
   listEl.innerHTML = filtered.map(function(it) {
     var selGroup = ST.model && ST.model.key === it.key;
-    return '<div class="studio-dd-item has-sub' + (selGroup ? " sel" : "") + '" data-k="' + it.key + '">' + stModelIcon(it) + '<div class="studio-dd-main"><div class="studio-dd-name">' + escapeHtml(it.label) + "</div>" + '<div class="studio-dd-chips">' + stModelChips(it) + "</div></div>" + '<svg class="studio-dd-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';
+    var fav = stIsFavModel(it);
+    return '<div class="studio-dd-item has-sub' + (selGroup ? " sel" : "") + '" data-k="' + it.key + '">' + stModelIcon(it) + '<div class="studio-dd-main"><div class="studio-dd-name">' + escapeHtml(it.label) + "</div>" + '<div class="studio-dd-chips">' + stModelChips(it) + '</div></div><button type="button" class="studio-dd-fav' + (fav ? " on" : "") + '" data-fav-k="' + it.key + '" title="' + (fav ? "Remove favorite" : "Save favorite") + '" aria-label="Favorite">' + (fav ? "★" : "☆") + '</button><svg class="studio-dd-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';
   }).join("");
+  Array.prototype.forEach.call(listEl.querySelectorAll(".studio-dd-fav"), function(btn) {
+    btn.onclick = function(ev) {
+      var g = modelsForMode().find(function(m) {
+        return m.key === btn.getAttribute("data-fav-k");
+      });
+      if (g) stToggleFavModel(g, ev);
+    };
+  });
   Array.prototype.forEach.call(listEl.querySelectorAll(".studio-dd-item"), function(el) {
-    el.onclick = function() {
+    el.onclick = function(ev) {
+      if (ev.target && ev.target.closest(".studio-dd-fav")) return;
       var g = modelsForMode().find(function(m) {
         return m.key === el.getAttribute("data-k");
       });
