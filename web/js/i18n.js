@@ -216,4 +216,12 @@
     menu.appendChild(label);
   }
   }
+  if (!window.__ritaAuthBarLoaded && document.head) {
+    window.__ritaAuthBarLoaded = true;
+    var ab = document.createElement("script");
+    ab.src = "/js/auth-bar.js";
+    ab.defer = true;
+    document.head.appendChild(ab);
+  }
 })();
+

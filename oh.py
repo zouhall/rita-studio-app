@@ -65,19 +65,25 @@ class OhError(Exception):
 
 
 # ── talking to the app ───────────────────────────────────────────────────────────────────
-def _cookies() -> str:
+def _auth_headers() -> dict:
     key = (os.environ.get("RITA_API_KEY") or os.environ.get("OH_API_KEY") or "").strip()
     provider = os.environ.get("OH_PROVIDER", "").strip()
+    headers = {}
+    if key.startswith("rita_sk_"):
+        headers["Authorization"] = f"Bearer {key}"
+        if provider:
+            headers["Cookie"] = f"oh_provider={provider}"
+        return headers
     if provider and not key:
-        return f"oh_provider={provider}"
-    if key:
-        return f"oh_provider={provider or 'rita'}; oh_key_{provider or 'rita'}={key}"
-    return ""
+        headers["Cookie"] = f"oh_provider={provider}"
+    elif key:
+        headers["Cookie"] = f"oh_provider={provider or 'rita'}; oh_key_{provider or 'rita'}={key}"
+    return headers
 
 
 def call(method: str, path: str, body=None, form: tuple = None, timeout: float = 900, fields: dict = None, raw: bool = False):
     """JSON in, JSON out. `form` is a file to upload (with text `fields`); `raw` answers (bytes, headers) instead."""
-    headers, data = {"Cookie": _cookies()} if _cookies() else {}, None
+    headers, data = _auth_headers(), None
     if form:
         boundary = uuid.uuid4().hex
         name, content, content_type = form

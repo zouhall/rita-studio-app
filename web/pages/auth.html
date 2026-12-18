@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RITA STUDIO · Sign In</title>
+<link rel="icon" type="image/png" href="/assets/brand/favicon-96.png"/>
+<style>
+:root{
+  --bg:#09090d;--card:#13131b;--surface:#1a1a25;--border:rgba(255,255,255,.10);
+  --text:#f5f5f7;--muted:#9a9ab0;--accent:#ff0099;--lime:#e3ff32;--err:#ff5c7c;--ok:#4ade80;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh;background:radial-gradient(900px 540px at 50% -10%,rgba(255,0,153,.18),transparent 62%),var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.auth-wrap{width:100%;max-width:420px}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px;text-decoration:none;color:var(--text)}
+.auth-brand img{width:40px;height:40px;border-radius:12px;object-fit:cover;box-shadow:0 8px 24px rgba(255,0,153,.28)}
+.auth-brand span{font-size:19px;font-weight:800;letter-spacing:.08em}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--surface);border-radius:12px;margin-bottom:20px}
+.auth-tabs button{border:0;background:transparent;color:var(--muted);font:600 13.5px/1 inherit;padding:10px 12px;border-radius:9px;cursor:pointer;transition:.15s}
+.auth-tabs button.on{background:var(--card);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.auth-banner{padding:11px 13px;border-radius:12px;background:rgba(227,255,50,.09);border:1px solid rgba(227,255,50,.28);color:var(--lime);font-size:12.5px;margin-bottom:16px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.fld input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:11px;padding:11px 13px;font:14px/1.3 inherit;outline:none;transition:border-color .15s}
+.fld input:focus{border-color:var(--accent)}
+.btn-main{width:100%;border:0;border-radius:12px;padding:12px 16px;font:700 14px/1 inherit;cursor:pointer;background:linear-gradient(95deg,var(--accent),#ff4db8);color:#fff;margin-top:6px;transition:transform .12s,opacity .15s}
+.btn-main:hover{opacity:.94}
+.btn-main:disabled{opacity:.5;cursor:not-allowed}
+.auth-err{min-height:18px;margin-top:12px;font-size:13px;color:var(--err)}
+.auth-foot{margin-top:16px;text-align:center;font-size:12.5px;color:var(--muted)}
+.auth-foot a{color:var(--text);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.25)}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <a class="auth-brand" href="/studio">
+    <img src="/assets/brand/favicon-96.png" alt="RITA STUDIO"/>
+    <span>RITA STUDIO</span>
+  </a>
+  <div class="auth-card">
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" id="tabLogin" class="on">Sign in</button>
+      <button type="button" id="tabRegister">Create account</button>
+    </div>
+    <div class="auth-banner" id="firstAdminBanner" hidden>
+      First-time setup: the first account created on this instance automatically becomes the <strong>Admin</strong>.
+    </div>
+    <form id="authForm">
+      <div class="fld" id="fldName" hidden>
+        <label for="inpName">Full name</label>
+        <input id="inpName" type="text" autocomplete="name" placeholder="Your name"/>
+      </div>
+      <div class="fld">
+        <label for="inpEmail">Email</label>
+        <input id="inpEmail" type="email" required autocomplete="email" placeholder="you@domain.com"/>
+      </div>
+      <div class="fld">
+        <label for="inpPass">Password</label>
+        <input id="inpPass" type="password" required minlength="8" autocomplete="current-password" placeholder="••••••••"/>
+      </div>
+      <div class="fld" id="fldInvite" hidden>
+        <label for="inpInvite">Invite code</label>
+        <input id="inpInvite" type="text" autocomplete="off" placeholder="RITA-XXXXXXXX"/>
+      </div>
+      <button type="submit" class="btn-main" id="authSubmit">Sign in</button>
+      <div class="auth-err" id="authErr"></div>
+    </form>
+  </div>
+  <div class="auth-foot" id="authFoot">920 live AI models · Brand Kits · Remote MCP · Cloudflare Edge</div>
+</div>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var nextUrl = params.get("next") || "/studio";
+  if (!nextUrl.startsWith("/") || nextUrl.startsWith("//")) nextUrl = "/studio";
+  var mode = location.pathname.endsWith("/register") ? "register" : "login";
+  var signupMode = "open";
+  var userCount = 1;
+
+  var tabLogin = document.getElementById("tabLogin");
+  var tabReg = document.getElementById("tabRegister");
+  var fldName = document.getElementById("fldName");
+  var fldInvite = document.getElementById("fldInvite");
+  var banner = document.getElementById("firstAdminBanner");
+  var inpName = document.getElementById("inpName");
+  var inpEmail = document.getElementById("inpEmail");
+  var inpPass = document.getElementById("inpPass");
+  var inpInvite = document.getElementById("inpInvite");
+  var submitBtn = document.getElementById("authSubmit");
+  var errEl = document.getElementById("authErr");
+
+  function render(){
+    tabLogin.classList.toggle("on", mode === "login");
+    tabReg.classList.toggle("on", mode === "register");
+    fldName.hidden = mode !== "register";
+    fldInvite.hidden = !(mode === "register" && signupMode === "invite" && userCount > 0);
+    inpPass.autocomplete = mode === "register" ? "new-password" : "current-password";
+    submitBtn.textContent = mode === "register" ? (userCount === 0 ? "Create Admin Account" : "Create account") : "Sign in";
+    errEl.textContent = "";
+    if (signupMode === "closed" && userCount > 0) {
+      tabReg.hidden = true;
+      if (mode === "register") { mode = "login"; render(); }
+    } else {
+      tabReg.hidden = false;
+    }
+  }
+
+  tabLogin.onclick = function(){ mode = "login"; render(); };
+  tabReg.onclick = function(){ mode = "register"; render(); };
+
+  fetch("/api/auth/me").then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.authenticated) { location.replace(nextUrl); return; }
+    signupMode = (d && d.signup_mode) || "open";
+    userCount = typeof d.user_count === "number" ? d.user_count : 1;
+    if (userCount === 0) {
+      mode = "register";
+      banner.hidden = false;
+    }
+    render();
+  }).catch(render);
+
+  document.getElementById("authForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    errEl.textContent = "";
+    submitBtn.disabled = true;
+    var endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+    var payload = { email: inpEmail.value.trim(), password: inpPass.value };
+    if (mode === "register") {
+      payload.name = inpName.value.trim();
+      if (!fldInvite.hidden) payload.invite_code = inpInvite.value.trim();
+    }
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().then(function(d){ return { ok: r.ok, d: d }; });
+    }).then(function(res){
+      submitBtn.disabled = false;
+      if (!res.ok) {
+        errEl.textContent = (res.d && res.d.error && res.d.error.message) || "Authentication failed.";
+        return;
+      }
+      location.replace(nextUrl);
+    }).catch(function(){
+      submitBtn.disabled = false;
+      errEl.textContent = "Server unreachable. Try again.";
+    });
+  });
+})();
+</script>
+</body>
+</html>

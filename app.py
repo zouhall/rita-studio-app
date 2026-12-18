@@ -19,14 +19,18 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 import audio_routes
+import accounts as auth
 import clipping
+import db
 import vibe
 import hosted
 import layers
 import library
 import localgen
+import mcp_server
 import portrait
 import quota
+import storage
 from common import (
     PLATFORM_MISSING_MSG,
     cookie_key,
@@ -54,8 +58,12 @@ POLL_SECONDS = float(os.environ.get("POLL_SECONDS", "15"))
 log = logging.getLogger("rita-studio")
 
 # Static/public paths that do not need to mint a visitor workspace cookie
-_STATIC_PREFIXES = ("/assets/", "/js/", "/files/", "/samples/", "/share/", "/studio/api/share/public/")
+_STATIC_PREFIXES = (
+    "/assets/", "/js/", "/files/", "/samples/", "/share/",
+    "/studio/api/share/public/", "/api/public/", "/.well-known/",
+)
 _STATIC_EXTS = (".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".woff", ".woff2", ".mp4", ".mp3")
+_PUBLIC_PATHS = {"/health", "/login", "/register", "/oh.py", "/mcp", "/.well-known/mcp.json"}
 
 # what calls a model (and costs money): without a key the page is sent to Settings (or 503 if platform key missing)
 NEEDS_KEY = re.compile(
@@ -65,10 +73,16 @@ NEEDS_KEY = re.compile(
     r"|^GET /studio/api/shorts/voice-preview$")
 
 
+def _is_public_path(path: str) -> bool:
+    if path in _PUBLIC_PATHS or path.startswith(_STATIC_PREFIXES) or path.startswith("/api/auth/"):
+        return True
+    return path.endswith(_STATIC_EXTS)
+
+
 def _needs_workspace(path: str) -> bool:
     if path == "/health" or path.startswith(_STATIC_PREFIXES):
         return False
-    if path.startswith("/studio/api/"):
+    if path.startswith("/studio/api/") or path == "/mcp":
         return True
     return not path.endswith(_STATIC_EXTS)
 
@@ -116,6 +130,7 @@ async def collector() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     library.init()
+    auth.init_db()
     studios_app.init(f"http://127.0.0.1:{PORT}")
     library.ensure_tenant(hosted.NO_KEY)
     task = asyncio.create_task(collector())
@@ -128,9 +143,9 @@ COOKIE = {"max_age": YEAR, "httponly": True, "samesite": "strict", "secure": hos
           "path": hosted.BASE or "/"}
 
 
-def _cookie_opts(request: Request, *, samesite: str = "strict") -> dict:
+def _cookie_opts(request: Request, *, samesite: str = "strict", max_age: int = YEAR) -> dict:
     return {
-        "max_age": YEAR,
+        "max_age": max_age,
         "httponly": True,
         "samesite": samesite,
         "secure": hosted.is_https(request),
@@ -154,43 +169,64 @@ def platform_key_missing() -> JSONResponse:
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    """Other websites open in the same browser must not be able to use your session or read your library."""
+    """Enforce host/origin checks, user authentication, personal API keys, and workspace isolation."""
     host = request.headers.get("host", "")
     if LOOPBACK and not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:\d+)?", host):
         return error(403, "Forbidden host")
+    has_bearer = bool(auth.extract_bearer(request))
     origin = request.headers.get("origin")
-    if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc != host:
+    if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc != host and not has_bearer and request.url.path != "/mcp":
         return error(403, "Cross-origin request refused")
+
+    user = await run_in_threadpool(auth.authenticate_request, request)
+    user_token = auth.current_user_var.set(user)
     mint_sid: Optional[str] = None
-    if hosted.HOSTED:
-        if _needs_workspace(request.url.path):
-            sid = request.cookies.get(hosted.SESSION_COOKIE) or ""
-            if hosted.SESSION_RE.fullmatch(sid):
-                owner = hosted.tenant_of(f"sid:{sid}")
-            else:
-                legacy_key = cookie_key(request.cookies)
-                if legacy_key:
-                    owner = hosted.tenant_of(legacy_key)
-                else:
-                    mint_sid = hosted.new_session_id()
-                    owner = hosted.tenant_of(f"sid:{mint_sid}")
+    try:
+        path = request.url.path
+        if auth.require_auth() and user is None and not _is_public_path(path):
+            if path.startswith(("/studio/api/", "/api/")):
+                return JSONResponse(status_code=401, content={"error": {"message": "Sign in required.", "code": "auth_required"}})
+            nxt = path + (f"?{request.url.query}" if request.url.query else "")
+            from urllib.parse import quote
+            return RedirectResponse(f"{hosted.BASE}/login?next={quote(nxt, safe='/?=&')}", status_code=302)
+
+        if user is not None:
+            owner = auth.tenant_for_user(user)
             library.tenant.set(owner)
             seen_tenants.add(owner)
             await run_in_threadpool(library.ensure_tenant, owner)
-        else:
-            library.tenant.set(hosted.NO_KEY)
-    if NEEDS_KEY.match(f"{request.method} {request.url.path}"):
-        provider, key = current(request)
-        if not key:
-            return platform_key_missing() if is_platform_provider(provider.id) else key_required()
-        if not quota.access_granted(request):
-            return error(403, "An invite access code is required to generate. Enter your code in Settings.")
-    response = await call_next(request)
-    if mint_sid:
-        response.set_cookie(hosted.SESSION_COOKIE, mint_sid, **_cookie_opts(request, samesite="lax"))
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-    return response
+        elif hosted.HOSTED:
+            if _needs_workspace(path):
+                sid = request.cookies.get(hosted.SESSION_COOKIE) or ""
+                if hosted.SESSION_RE.fullmatch(sid):
+                    owner = hosted.tenant_of(f"sid:{sid}")
+                else:
+                    legacy_key = cookie_key(request.cookies)
+                    if legacy_key:
+                        owner = hosted.tenant_of(legacy_key)
+                    else:
+                        mint_sid = hosted.new_session_id()
+                        owner = hosted.tenant_of(f"sid:{mint_sid}")
+                library.tenant.set(owner)
+                seen_tenants.add(owner)
+                await run_in_threadpool(library.ensure_tenant, owner)
+            else:
+                library.tenant.set(hosted.NO_KEY)
+
+        if NEEDS_KEY.match(f"{request.method} {path}"):
+            provider, key = current(request)
+            if not key:
+                return platform_key_missing() if is_platform_provider(provider.id) else key_required()
+            if not quota.access_granted(request):
+                return error(403, "An invite access code is required to generate. Enter your code in Settings.")
+        response = await call_next(request)
+        if mint_sid:
+            response.set_cookie(hosted.SESSION_COOKIE, mint_sid, **_cookie_opts(request, samesite="lax"))
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        return response
+    finally:
+        auth.current_user_var.reset(user_token)
 
 
 app.add_middleware(hosted.PathPrefix)   # added last, so it is the outermost: it sees what the guard sends and gets
@@ -320,16 +356,268 @@ async def provider_balance(request: Request):
     return {"supported": True, "has_key": True, "provider": provider.id, "balance": bal, "raw": raw}
 
 
-# ── quota, access codes & admin usage ───────────────────────────────────────────────────
+# ── quota, access codes, user auth & admin management ────────────────────────────────────
 def _check_admin(request: Request) -> Optional[JSONResponse]:
+    u = auth.current_user()
+    if u and u.get("role") == "admin" and u.get("status") == "active":
+        return None
     token = quota.admin_token()
-    if not token:
-        return error(503, "Admin API is disabled (RITA_ADMIN_TOKEN is not set).")
-    auth = (request.headers.get("authorization") or "").strip()
-    supplied = auth[7:].strip() if auth.lower().startswith("bearer ") else (request.headers.get("x-rita-admin-token") or "").strip()
-    if not supplied or not hmac.compare_digest(supplied, token):
-        return error(403, "Invalid admin token.")
-    return None
+    if token:
+        auth_hdr = (request.headers.get("authorization") or "").strip()
+        supplied = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else (request.headers.get("x-rita-admin-token") or "").strip()
+        if supplied and hmac.compare_digest(supplied, token):
+            return None
+    return error(403, "Administrator privileges required.")
+
+
+@app.get("/api/auth/me")
+async def auth_me():
+    u = auth.current_user()
+    return {
+        "authenticated": u is not None,
+        "user": u,
+        "require_auth": auth.require_auth(),
+        "signup_mode": auth.signup_mode(),
+        "user_count": await run_in_threadpool(auth.user_count),
+        "db_mode": "postgres" if db.is_postgres() else "sqlite",
+        "storage_mode": storage.mode(),
+    }
+
+
+@app.post("/api/auth/register")
+async def auth_register(request: Request):
+    body = await json_body(request)
+    try:
+        user = await run_in_threadpool(
+            auth.register_user,
+            email=str(body.get("email") or ""),
+            password=str(body.get("password") or ""),
+            name=str(body.get("name") or ""),
+            invite_code=str(body.get("invite_code") or ""),
+        )
+    except PermissionError as exc:
+        return error(403, str(exc))
+    except ValueError as exc:
+        return error(400, str(exc))
+    tok = await run_in_threadpool(auth.create_session, user["id"], request.headers.get("user-agent") or "")
+    response = JSONResponse({"ok": True, "user": user})
+    response.set_cookie(auth.AUTH_COOKIE, tok, **_cookie_opts(request, samesite="lax", max_age=auth.SESSION_TTL_SECONDS))
+    return response
+
+
+@app.post("/api/auth/login")
+async def auth_login(request: Request):
+    body = await json_body(request)
+    try:
+        user = await run_in_threadpool(
+            auth.authenticate_password,
+            str(body.get("email") or ""),
+            str(body.get("password") or ""),
+        )
+    except PermissionError as exc:
+        return error(403, str(exc))
+    except ValueError as exc:
+        return error(401, str(exc))
+    tok = await run_in_threadpool(auth.create_session, user["id"], request.headers.get("user-agent") or "")
+    response = JSONResponse({"ok": True, "user": user})
+    response.set_cookie(auth.AUTH_COOKIE, tok, **_cookie_opts(request, samesite="lax", max_age=auth.SESSION_TTL_SECONDS))
+    return response
+
+
+@app.post("/api/auth/logout")
+async def auth_logout(request: Request):
+    tok = (request.cookies.get(auth.AUTH_COOKIE) or "").strip()
+    if tok:
+        await run_in_threadpool(auth.revoke_session, tok)
+    response = JSONResponse({"ok": True})
+    response.delete_cookie(auth.AUTH_COOKIE, path=COOKIE["path"])
+    return response
+
+
+@app.post("/api/auth/password")
+async def auth_change_password(request: Request):
+    u = auth.current_user()
+    if not u:
+        return error(401, "Sign in required.")
+    body = await json_body(request)
+    try:
+        await run_in_threadpool(
+            auth.change_password,
+            u["id"],
+            str(body.get("current_password") or ""),
+            str(body.get("new_password") or ""),
+        )
+    except ValueError as exc:
+        return error(400, str(exc))
+    return {"ok": True}
+
+
+@app.get("/api/auth/keys")
+async def auth_list_keys():
+    u = auth.current_user()
+    if not u:
+        return error(401, "Sign in required.")
+    keys = await run_in_threadpool(auth.list_api_keys, u["id"])
+    return {"keys": keys}
+
+
+@app.post("/api/auth/keys")
+async def auth_create_key(request: Request):
+    u = auth.current_user()
+    if not u:
+        return error(401, "Sign in required.")
+    body = await json_body(request)
+    try:
+        created = await run_in_threadpool(
+            auth.create_api_key,
+            u["id"],
+            str(body.get("name") or "MCP & API Key"),
+            str(body.get("scopes") or "all"),
+        )
+    except ValueError as exc:
+        return error(400, str(exc))
+    return {"ok": True, **created}
+
+
+@app.delete("/api/auth/keys/{key_id}")
+async def auth_delete_key(key_id: int):
+    u = auth.current_user()
+    if not u:
+        return error(401, "Sign in required.")
+    ok = await run_in_threadpool(auth.revoke_api_key, u["id"], key_id, is_admin=(u.get("role") == "admin"))
+    if not ok:
+        return error(404, "API key not found.")
+    return {"ok": True}
+
+
+@app.get("/api/admin/overview")
+async def admin_overview(request: Request):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    users = await run_in_threadpool(auth.list_users)
+    usage = await run_in_threadpool(quota.usage_by_tenant_today)
+    summary = await run_in_threadpool(quota.admin_summary)
+    invites = await run_in_threadpool(auth.list_invites)
+    for u in users:
+        t = auth.tenant_for_user(u)
+        st = usage.get(t) or {"used_usd": 0.0, "requests": 0}
+        u["used_today_usd"] = st["used_usd"]
+        u["requests_today"] = st["requests"]
+    return {
+        "db_mode": "postgres" if db.is_postgres() else "sqlite",
+        "storage_mode": storage.mode(),
+        "require_auth": auth.require_auth(),
+        "signup_mode": auth.signup_mode(),
+        "summary": summary,
+        "users": users,
+        "invites": invites,
+    }
+
+
+@app.get("/api/admin/users")
+async def admin_list_users(request: Request):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    return {"users": await run_in_threadpool(auth.list_users)}
+
+
+@app.post("/api/admin/users")
+async def admin_create_user(request: Request):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    body = await json_body(request)
+    try:
+        user = await run_in_threadpool(
+            auth.register_user,
+            email=str(body.get("email") or ""),
+            password=str(body.get("password") or ""),
+            name=str(body.get("name") or ""),
+            role=str(body.get("role") or "user"),
+            bypass_policy=True,
+        )
+        if body.get("daily_limit_usd") not in (None, "") or body.get("rpm_limit") not in (None, ""):
+            user = await run_in_threadpool(
+                auth.update_user_admin,
+                user["id"],
+                {"daily_limit_usd": body.get("daily_limit_usd"), "rpm_limit": body.get("rpm_limit")},
+            )
+    except ValueError as exc:
+        return error(400, str(exc))
+    return {"ok": True, "user": user}
+
+
+@app.patch("/api/admin/users/{user_id}")
+async def admin_patch_user(request: Request, user_id: int):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    body = await json_body(request)
+    try:
+        user = await run_in_threadpool(auth.update_user_admin, user_id, body)
+    except ValueError as exc:
+        return error(400, str(exc))
+    if not user:
+        return error(404, "User not found.")
+    if body.get("reset_today"):
+        await run_in_threadpool(quota.reset_tenant_today, auth.tenant_for_user(user))
+    return {"ok": True, "user": user}
+
+
+@app.delete("/api/admin/users/{user_id}")
+async def admin_delete_user(request: Request, user_id: int):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    me = auth.current_user()
+    if me and int(me["id"]) == user_id:
+        return error(400, "You cannot delete your own admin account.")
+    ok = await run_in_threadpool(auth.delete_user_admin, user_id)
+    if not ok:
+        return error(404, "User not found.")
+    return {"ok": True}
+
+
+@app.get("/api/admin/invites")
+async def admin_list_invites(request: Request):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    return {"invites": await run_in_threadpool(auth.list_invites)}
+
+
+@app.post("/api/admin/invites")
+async def admin_create_invite(request: Request):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    body = await json_body(request)
+    me = auth.current_user()
+    try:
+        inv = await run_in_threadpool(
+            auth.create_invite,
+            created_by=int(me["id"]) if me else 0,
+            note=str(body.get("note") or ""),
+            max_uses=int(body.get("max_uses") if body.get("max_uses") is not None else 5),
+            expires_days=int(body["expires_days"]) if body.get("expires_days") not in (None, "") else None,
+            custom_code=str(body.get("code") or ""),
+        )
+    except (ValueError, TypeError) as exc:
+        return error(400, str(exc))
+    return {"ok": True, "invite": inv}
+
+
+@app.delete("/api/admin/invites/{code}")
+async def admin_delete_invite(request: Request, code: str):
+    denied = _check_admin(request)
+    if denied:
+        return denied
+    ok = await run_in_threadpool(auth.delete_invite, code)
+    if not ok:
+        return error(404, "Invite code not found.")
+    return {"ok": True}
 
 
 @app.get("/studio/api/quota")
@@ -1003,6 +1291,7 @@ app.include_router(clipping.router)
 app.include_router(vibe.router)
 app.include_router(studios_app.router)
 app.include_router(studios_app.public_router)
+app.include_router(mcp_server.router)
 
 
 @app.get("/health")
@@ -1012,12 +1301,32 @@ async def health():
         "default_provider": DEFAULT,
         "hosted": hosted.HOSTED,
         "platform_engine_configured": bool(platform_key(PROVIDERS.get("rita"))),
+        "db_mode": "postgres" if db.is_postgres() else "sqlite",
+        "storage_mode": storage.mode(),
+        "require_auth": auth.require_auth(),
+        "mcp_endpoint": "/mcp",
     }
 
 
 # ── pages ────────────────────────────────────────────────────────────────────────────────
 def page(name: str) -> FileResponse:
     return FileResponse(WEB / name, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/login")
+@app.get("/register")
+async def auth_page():
+    return page("pages/auth.html")
+
+
+@app.get("/admin")
+async def admin_page(request: Request):
+    u = auth.current_user()
+    if not u:
+        return RedirectResponse(f"{hosted.BASE}/login?next=/admin", status_code=302)
+    if u.get("role") != "admin":
+        return error(403, "Administrator access required.")
+    return page("pages/admin.html")
 
 
 @app.get("/settings")

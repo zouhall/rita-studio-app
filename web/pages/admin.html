@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RITA STUDIO · Admin Console</title>
+<link rel="icon" type="image/png" href="/assets/brand/favicon-96.png"/>
+<style>
+:root{
+  --bg:#09090d;--card:#13131b;--surface:#1a1a25;--border:rgba(255,255,255,.10);
+  --text:#f5f5f7;--muted:#9a9ab0;--accent:#ff0099;--lime:#e3ff32;--ok:#4ade80;--warn:#fbbf24;--err:#ff5c7c;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--border);background:rgba(13,13,20,.9);backdrop-filter:blur(12px);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;letter-spacing:.06em}
+.brand img{width:28px;height:28px;border-radius:8px}
+.top-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:7px 13px;font:600 13px/1 inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:rgba(255,255,255,.25)}
+.btn-accent{background:linear-gradient(95deg,var(--accent),#ff4db8);border:0;color:#fff}
+.btn-danger{background:rgba(255,92,124,.14);border-color:rgba(255,92,124,.35);color:var(--err)}
+.btn-sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.head-row h1{margin:0;font-size:24px;font-weight:800}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.pill.ok{color:var(--ok);border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.08)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px}
+.kpi .lbl{font-size:12px;color:var(--muted);margin-bottom:6px}
+.kpi .val{font-size:24px;font-weight:800}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px 20px;margin-bottom:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card-head h2{margin:0;font-size:16px;font-weight:700}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+input,select{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 9px;font:13px/1.2 inherit}
+.num-in{width:76px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.b-admin{background:rgba(255,0,153,.16);color:#ff6cc3;border:1px solid rgba(255,0,153,.35)}
+.b-user{background:rgba(255,255,255,.07);color:var(--muted)}
+.b-active{background:rgba(74,222,128,.14);color:var(--ok)}
+.b-susp{background:rgba(255,92,124,.15);color:var(--err)}
+.inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.msg{font-size:13px;margin-top:8px;min-height:18px}
+.msg.err{color:var(--err)}
+.msg.ok{color:var(--ok)}
+.grid-2{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+@media(max-width:920px){.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/studio">
+    <img src="/assets/brand/favicon-96.png" alt="RITA"/>
+    <span>RITA STUDIO · ADMIN</span>
+  </a>
+  <div class="top-links">
+    <a class="btn" href="/studio">Studio</a>
+    <a class="btn" href="/settings">Settings &amp; MCP</a>
+    <button type="button" class="btn" id="btnRefresh">Refresh</button>
+    <button type="button" class="btn btn-danger" id="btnLogout">Sign out</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head-row">
+    <h1>Platform &amp; User Management</h1>
+    <div class="pills" id="sysPills"></div>
+  </div>
+
+  <section class="kpis" id="kpiRow"></section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Users &amp; Daily Allowances</h2>
+    </div>
+    <form class="inline-form" id="createUserForm">
+      <input type="text" id="cuName" placeholder="Name" style="width:140px"/>
+      <input type="email" id="cuEmail" placeholder="email@domain.com" required style="width:210px"/>
+      <input type="password" id="cuPass" placeholder="Password (8+ chars)" required minlength="8" style="width:170px"/>
+      <select id="cuRole"><option value="user">User</option><option value="admin">Admin</option></select>
+      <input type="number" step="0.5" min="0" id="cuLimit" placeholder="$/day" class="num-in"/>
+      <button type="submit" class="btn btn-accent">+ Create User</button>
+    </form>
+    <div class="msg" id="userMsg"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>User</th><th>Role</th><th>Status</th><th>Spend Today</th><th>Daily Cap ($)</th><th>RPM</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <h2>Invite Codes</h2>
+      </div>
+      <form class="inline-form" id="createInviteForm">
+        <input type="text" id="ciNote" placeholder="Note (e.g. Client Beta)" style="flex:1;min-width:140px"/>
+        <input type="number" id="ciUses" value="5" min="0" title="Max uses (0 = unlimited)" class="num-in"/>
+        <input type="number" id="ciDays" value="30" min="0" title="Expires in days" class="num-in"/>
+        <button type="submit" class="btn btn-accent">+ New Invite</button>
+      </form>
+      <div class="msg" id="invMsg"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Note</th><th>Uses</th><th>Action</th></tr></thead>
+          <tbody id="invitesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Top Models Today</h2>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Model</th><th>Kind</th><th>Calls</th><th>Est. Cost</th></tr></thead>
+          <tbody id="modelsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function money(n){ return "$" + Number(n || 0).toFixed(2); }
+
+  function setMsg(id, txt, isErr){
+    var el = document.getElementById(id);
+    el.textContent = txt || "";
+    el.className = "msg " + (isErr ? "err" : "ok");
+  }
+
+  function load(){
+    fetch("/api/admin/overview").then(function(r){
+      if (r.status === 401 || r.status === 403) { location.href = "/login?next=/admin"; return null; }
+      return r.json();
+    }).then(function(d){
+      if (!d) return;
+      var s = d.summary || {};
+      document.getElementById("sysPills").innerHTML =
+        '<span class="pill ok">DB: ' + esc((d.db_mode || "sqlite").toUpperCase()) + '</span>' +
+        '<span class="pill ok">Storage: ' + esc((d.storage_mode || "local").toUpperCase()) + '</span>' +
+        '<span class="pill">Auth: ' + (d.require_auth ? "Required" : "Optional") + '</span>' +
+        '<span class="pill">Signup: ' + esc(d.signup_mode || "open") + '</span>';
+
+      document.getElementById("kpiRow").innerHTML =
+        '<div class="kpi"><div class="lbl">Total Accounts</div><div class="val">' + (d.users || []).length + '</div><div class="sub">' + (d.users || []).filter(function(u){ return u.status === "active"; }).length + ' active</div></div>' +
+        '<div class="kpi"><div class="lbl">Global Spend Today (' + esc(s.day || "") + ')</div><div class="val">' + money(s.global_used_usd) + '</div><div class="sub">Circuit breaker: ' + (s.global_limit_usd ? money(s.global_limit_usd) : "Unlimited") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">Generations Today</div><div class="val">' + (s.global_requests || 0) + '</div><div class="sub">Default cap: ' + (s.default_tenant_limit_usd ? money(s.default_tenant_limit_usd) + "/day" : "Unlimited") + '</div></div>' +
+        '<div class="kpi"><div class="lbl">Active Invite Codes</div><div class="val">' + (d.invites || []).length + '</div><div class="sub">Burst limit: ' + (s.rpm_limit || "∞") + '/min</div></div>';
+
+      document.getElementById("usersBody").innerHTML = (d.users || []).map(function(u){
+        return '<tr data-uid="' + u.id + '">' +
+          '<td>#' + u.id + '</td>' +
+          '<td><strong>' + esc(u.name) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(u.email) + '</div></td>' +
+          '<td><select class="u-role"><option value="user"' + (u.role==="user"?" selected":"") + '>user</option><option value="admin"' + (u.role==="admin"?" selected":"") + '>admin</option></select></td>' +
+          '<td><select class="u-status"><option value="active"' + (u.status==="active"?" selected":"") + '>active</option><option value="suspended"' + (u.status==="suspended"?" selected":"") + '>suspended</option></select></td>' +
+          '<td><strong>' + money(u.used_today_usd) + '</strong> <span style="color:var(--muted)">(' + (u.requests_today || 0) + ')</span></td>' +
+          '<td><input type="number" step="0.5" min="0" class="num-in u-limit" placeholder="default" value="' + (u.daily_limit_usd != null ? u.daily_limit_usd : "") + '"/></td>' +
+          '<td><input type="number" min="0" class="num-in u-rpm" placeholder="default" value="' + (u.rpm_limit != null ? u.rpm_limit : "") + '"/></td>' +
+          '<td style="white-space:nowrap;display:flex;gap:6px">' +
+            '<button type="button" class="btn btn-sm btn-accent u-save">Save</button>' +
+            '<button type="button" class="btn btn-sm u-reset" title="Reset today spend">Reset</button>' +
+            '<button type="button" class="btn btn-sm btn-danger u-del">Del</button>' +
+          '</td>' +
+        '</tr>';
+      }).join("");
+
+      Array.prototype.forEach.call(document.querySelectorAll("#usersBody tr"), function(tr){
+        var uid = tr.getAttribute("data-uid");
+        tr.querySelector(".u-save").onclick = function(){
+          var lim = tr.querySelector(".u-limit").value;
+          var rpm = tr.querySelector(".u-rpm").value;
+          fetch("/api/admin/users/" + uid, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              role: tr.querySelector(".u-role").value,
+              status: tr.querySelector(".u-status").value,
+              daily_limit_usd: lim === "" ? null : Number(lim),
+              rpm_limit: rpm === "" ? null : Number(rpm)
+            })
+          }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); }).then(function(res){
+            setMsg("userMsg", res.ok ? "Updated user #" + uid : ((res.j.error && res.j.error.message) || "Update failed"), !res.ok);
+            if (res.ok) load();
+          });
+        };
+        tr.querySelector(".u-reset").onclick = function(){
+          fetch("/api/admin/users/" + uid, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reset_today: true })
+          }).then(function(){ setMsg("userMsg", "Reset today's spend for user #" + uid, false); load(); });
+        };
+        tr.querySelector(".u-del").onclick = function(){
+          if (!confirm("Delete user #" + uid + "?")) return;
+          fetch("/api/admin/users/" + uid, { method: "DELETE" })
+            .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+            .then(function(res){
+              setMsg("userMsg", res.ok ? "Deleted user #" + uid : ((res.j.error && res.j.error.message) || "Delete failed"), !res.ok);
+              if (res.ok) load();
+            });
+        };
+      });
+
+      document.getElementById("invitesBody").innerHTML = (d.invites || []).length ? (d.invites || []).map(function(inv){
+        return '<tr><td><code>' + esc(inv.code) + '</code></td><td>' + esc(inv.note || "—") + '</td><td>' + inv.uses + ' / ' + (inv.max_uses || "∞") + '</td>' +
+          '<td><button type="button" class="btn btn-sm btn-danger" data-del-inv="' + esc(inv.code) + '">Revoke</button></td></tr>';
+      }).join("") : '<tr><td colspan="4" style="color:var(--muted)">No invite codes yet.</td></tr>';
+
+      Array.prototype.forEach.call(document.querySelectorAll("[data-del-inv]"), function(b){
+        b.onclick = function(){
+          var code = b.getAttribute("data-del-inv");
+          fetch("/api/admin/invites/" + encodeURIComponent(code), { method: "DELETE" }).then(load);
+        };
+      });
+
+      document.getElementById("modelsBody").innerHTML = (s.top_models || []).length ? (s.top_models || []).map(function(m){
+        return '<tr><td><code>' + esc(m.model) + '</code></td><td>' + esc(m.kind) + '</td><td>' + m.requests + '</td><td>' + money(m.cost_usd) + '</td></tr>';
+      }).join("") : '<tr><td colspan="4" style="color:var(--muted)">No generations yet today.</td></tr>';
+    });
+  }
+
+  document.getElementById("createUserForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var lim = document.getElementById("cuLimit").value;
+    fetch("/api/admin/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("cuName").value.trim(),
+        email: document.getElementById("cuEmail").value.trim(),
+        password: document.getElementById("cuPass").value,
+        role: document.getElementById("cuRole").value,
+        daily_limit_usd: lim === "" ? null : Number(lim)
+      })
+    }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); }).then(function(res){
+      setMsg("userMsg", res.ok ? "Created user " + res.j.user.email : ((res.j.error && res.j.error.message) || "Error"), !res.ok);
+      if (res.ok) { ev.target.reset(); load(); }
+    });
+  });
+
+  document.getElementById("createInviteForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    fetch("/api/admin/invites", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        note: document.getElementById("ciNote").value.trim(),
+        max_uses: Number(document.getElementById("ciUses").value || 0),
+        expires_days: Number(document.getElementById("ciDays").value || 0)
+      })
+    }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); }).then(function(res){
+      setMsg("invMsg", res.ok ? "Created invite: " + res.j.invite.code : ((res.j.error && res.j.error.message) || "Error"), !res.ok);
+      if (res.ok) { document.getElementById("ciNote").value = ""; load(); }
+    });
+  });
+
+  document.getElementById("btnRefresh").onclick = load;
+  document.getElementById("btnLogout").onclick = function(){
+    fetch("/api/auth/logout", { method: "POST" }).then(function(){ location.href = "/login"; });
+  };
+  load();
+})();
+</script>
+</body>
+</html>

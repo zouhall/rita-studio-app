@@ -1,87 +1,78 @@
-# Deploying RITA STUDIO (`app.rita.studio`)
+# Deploying RITA STUDIO in Production
 
-This guide deploys **RITA STUDIO** in production with **RITA Engine** as the platform-managed all-in-one AI engine, isolated per-user workspaces, persistent media storage, and public Client Review links (`/share/{token}`).
+RITA STUDIO runs in production with **RITA Engine** as the platform-managed all-in-one AI engine, **full user accounts & Admin Console**, **per-user personal API keys (`rita_sk_...`)**, a **native Streamable HTTP Remote MCP Server (`/mcp`)**, durable **PlanetScale Postgres**, and durable **Cloudflare R2** media storage.
 
-## 1. Prerequisites
+---
 
-- Docker + Docker Compose v2 (or Python 3.12 + `ffmpeg` for bare-metal runs)
-- Your platform **RITA Engine** API key (one server-side key covers Image, Video, Audio/TTS, Music, Lip Sync, Face Swap, 3D, Layers, and AI Agent)
-- Optional: a Cloudflare Named Tunnel token pointing `app.rita.studio` → `http://rita-studio:8787`
+## Option A: Cloudflare Production (Recommended — Zero VPS / Zero SKHQ)
 
-## 2. Configure `.env`
+Runs 100% on Cloudflare's global edge:
+- **Cloudflare Worker + Cloudflare Containers** (`cloudflare/`) runs the stateless RITA STUDIO Python container on demand with automatic scale-to-zero and WebSocket/HTTP streaming.
+- **Cloudflare R2** (`rita-studio-media`) stores every generated image, video, audio track, upload, Brand Kit asset, and `@Element`. The Worker serves `GET /files/<name>` directly from R2 at the edge with `Range` + `ETag` + `1y immutable` caching (**zero container wake-up, zero egress fee**).
+- **PlanetScale Postgres** (`DATABASE_URL`) stores users, sessions, personal API keys, invite codes, creations, Brand Kits, `@Elements`, Client Review shares, and quotas durably across container restarts.
+
+### 1. Create the R2 bucket & deploy
 
 ```bash
-cp .env.example .env
-python3 -c "import secrets; print('OH_TENANT_SECRET=' + secrets.token_hex(32))"
+chmod +x scripts/deploy_cloudflare.sh
+
+# Create bucket + build/push Docker image + deploy Worker + attach custom domain
+./scripts/deploy_cloudflare.sh --domain app.yourdomain.com
 ```
 
-Edit `.env`:
-- **Platform Engine key (`RITA_ENGINE_API_KEY`)**: configured **once at the platform/server level** in `.env`. End-users never enter an API key and never see the platform key or billing balance.
-- **Hosted multi-user mode (`app.rita.studio`)**: keep `OH_HOSTED=1` and set `OH_TENANT_SECRET`. Every visitor automatically gets an isolated workspace (`DATA_DIR/tenants/<hash>/`) via an `HttpOnly` session cookie (`rita_sid`), while all AI generations run transparently through the platform `RITA_ENGINE_API_KEY`.
-- **Single-user / private team studio**: set `OH_HOSTED=0`, set `RITA_ENGINE_API_KEY` in `.env`, and protect the hostname with Cloudflare Access / Basic Auth if exposed publicly.
+### 2. Set Worker secrets
 
-## 3. Launch with Docker Compose
+```bash
+cd cloudflare
+wrangler secret put DATABASE_URL          # PlanetScale Postgres URI (postgresql://...?sslmode=require)
+wrangler secret put RITA_ENGINE_API_KEY   # Platform RITA Engine key
+wrangler secret put OH_TENANT_SECRET      # python3 -c "import secrets; print(secrets.token_hex(32))"
+# Optional bootstrap admin (otherwise the first user who registers at /register becomes admin):
+wrangler secret put RITA_ADMIN_EMAIL
+wrangler secret put RITA_ADMIN_PASSWORD
+```
 
-### Option A: Behind Caddy / Nginx / Reverse Proxy
+### 3. Verify live production endpoints
+
+```bash
+# Health check (confirms db_mode: "postgres", storage_mode: "r2_bridge", mcp_endpoint: "/mcp")
+curl -s https://app.yourdomain.com/health
+
+# MCP discovery metadata
+curl -s https://app.yourdomain.com/.well-known/mcp.json
+```
+
+### 4. Connect Claude Code / Cursor / Codex to the Remote MCP Server
+
+Sign in at `https://app.yourdomain.com/login`, open **Settings → Personal API Keys**, create a `rita_sk_...` key, and connect any MCP client:
+
+```bash
+claude mcp add --transport http rita-studio https://app.yourdomain.com/mcp \
+  --header "Authorization: Bearer rita_sk_YOUR_KEY"
+```
+
+---
+
+## Option B: Docker Compose (Self-Hosted VPS / On-Prem)
+
+1. Configure `.env` from `.env.example` (set `RITA_ENGINE_API_KEY`, `OH_TENANT_SECRET`, and optionally `DATABASE_URL` + `R2_*` or use local SQLite + `/data` volume).
+2. Start the stack:
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d --build
 curl -fsS http://127.0.0.1:8787/health
 ```
 
-Point your reverse proxy for `app.rita.studio` to `http://127.0.0.1:8787` with:
-- WebSocket / long-running upload support (`client_max_body_size 200M`)
-- `X-Forwarded-Proto https` so `Secure` cookies work cleanly.
+Point Caddy/Nginx (or a Cloudflare Named Tunnel via `--profile tunnel`) to `http://127.0.0.1:8787` with `X-Forwarded-Proto: https` and `client_max_body_size 200M`.
 
-### Option B: Zero-Port Cloudflare Named Tunnel (Recommended)
+---
 
-1. In Cloudflare Zero Trust → **Networks → Tunnels**, create a tunnel named `rita-studio`.
-2. Add a Public Hostname: `app.rita.studio` → Service `HTTP` → URL `rita-studio:8787`.
-3. Paste the tunnel token into `.env` as `CLOUDFLARE_TUNNEL_TOKEN=...`.
-4. Start both services:
+## User Management, Roles & Quotas
 
-```bash
-docker compose -f docker-compose.prod.yml --profile tunnel up -d --build
-```
-
-## 4. Verify Production Readiness
-
-```bash
-# Health check
-curl -s https://app.rita.studio/health
-
-# Platform engine + live catalog
-curl -s https://app.rita.studio/studio/api/providers
-# Quota status for current workspace
-curl -s https://app.rita.studio/studio/api/quota
-```
-
-## 5. Spend Protection, Quotas & Access Codes
-
-When `OH_HOSTED=1`, RITA STUDIO automatically protects the platform `RITA_ENGINE_API_KEY` via `quota.db` inside `DATA_DIR`:
-
-- `RITA_DAILY_LIMIT_USD` (default `5.0`): per-workspace daily allowance in USD (resets at `00:00 UTC`).
-- `RITA_GLOBAL_DAILY_LIMIT_USD` (default `50.0`): global daily circuit breaker across all visitors.
-- `RITA_RPM_LIMIT` (default `20`): per-workspace generations per minute burst limit.
-- `RITA_ACCESS_CODES` (optional, comma-separated): when set, visitors enter an invite code in **Settings** (`POST /studio/api/access`) before generating.
-- `RITA_ADMIN_TOKEN` (optional): enables admin usage inspection and per-workspace quota overrides:
-
-```bash
-# Inspect today's global & per-workspace spend
-curl -H "Authorization: Bearer $RITA_ADMIN_TOKEN" https://app.rita.studio/studio/api/admin/usage
-
-# Raise or reset a workspace's daily cap
-curl -X POST -H "Authorization: Bearer $RITA_ADMIN_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"tenant_id":"<id>","daily_limit_usd":25.0,"reset_today":true}' \
-  https://app.rita.studio/studio/api/admin/quota
-```
-
-## 6. Backups
-
-All creations, uploads, Brand Kits, `@Elements`, workflows, Client Review shares (`shares.db`), and quota logs (`quota.db`) live inside the `rita_data` volume (`/data`). Back up `/data` daily:
-
-```bash
-docker run --rm -v rita_data:/data -v "$PWD/backups":/backup alpine \
-  tar czf "/backup/rita-data-$(date -u +%Y%m%d).tar.gz" -C /data .
-```
+- **Sign Up & First Admin**: When `RITA_REQUIRE_AUTH=1`, visitors sign in at `/login` or register at `/register`. The very first registered account automatically receives `role = admin` (or pre-seed one via `RITA_ADMIN_EMAIL` + `RITA_ADMIN_PASSWORD`).
+- **Signup Modes** (`RITA_SIGNUP_MODE`):
+  - `open`: anyone can create an account.
+  - `invite`: new accounts require an invite code created in `/admin`.
+  - `closed`: only admins can create/invite users.
+- **Admin Console (`/admin`)**: manage users, roles (`admin` / `member`), active/disabled status, per-user daily USD caps, per-user RPM limits, invite codes, and live spend breakdown by model.
+- **Spend Protection**: `RITA_DAILY_LIMIT_USD` (default `$5/user/day`), `RITA_GLOBAL_DAILY_LIMIT_USD` (default `$100/day`), and `RITA_RPM_LIMIT` (default `30 req/min`).

@@ -54,8 +54,9 @@ def is_https(request) -> bool:
 
 # ── links ────────────────────────────────────────────────────────────────────────────────
 # the top-level paths this app serves (routes, and every file and folder in web/ that the pages load)
-_NAMES = sorted({"studio", "files", "samples", "settings", "ads-studio", "faceless-studio", "marketing-studio",
-                 "shorts-studio", *(p.name for p in WEB.iterdir() if p.name not in ("pages", "index.html"))},
+_NAMES = sorted({"studio", "files", "samples", "settings", "login", "register", "admin", "api", "mcp",
+                 "ads-studio", "faceless-studio", "marketing-studio", "shorts-studio",
+                 *(p.name for p in WEB.iterdir() if p.name not in ("pages", "index.html"))},
                 key=len, reverse=True)
 _ALT = "|".join(re.escape(n) for n in _NAMES)
 # out: "/studio/api/x", '/files/a.png', url(/assets/a.svg), href="/", and the regular expressions the pages use

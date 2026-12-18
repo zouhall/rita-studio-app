@@ -75,45 +75,43 @@
   <nav id="ritaMobMenu" aria-label="Navigation" hidden></nav>
 </header>
 <div class="mc">
-  <h1>CLI &amp; MCP</h1>
-  <p class="mc-lead">Use RITA STUDIO from a terminal, from scripts, or from an AI assistant such as Claude Code, Codex and Cursor. Everything they make lands in your library, with the API key and provider you already set up.</p>
+  <h1>Remote MCP &amp; CLI</h1>
+  <p class="mc-lead">Connect Claude Code, Claude Desktop, Cursor, or Codex directly to RITA STUDIO's native Streamable HTTP MCP server at <code>/mcp</code> — zero local files to install. Or use the lightweight Python CLI (<code>oh.py</code>) from any terminal.</p>
 
   <section class="mc-step">
-    <h2><span>1</span>Get the tool</h2>
-    <p>One Python file with nothing to install (Python 3.9 or newer). RITA STUDIO has to be running: the app on your computer, or the hosted site with your API key.</p>
-    <p class="mc-note" id="mcHosted" style="display:none">On the hosted site your API key opens your library, so the commands below include OH_API_KEY. Put your own key there.</p>
-    <div class="mc-code"><pre id="mcGet"></pre><button type="button" class="btn btn-sm" data-copy="mcGet">Copy</button></div>
+    <h2><span>1</span>Remote MCP Server (Recommended · Zero Install)</h2>
+    <p>Create a personal <code>rita_sk_...</code> API key in <a href="/settings">Settings</a>, then connect any MCP client directly to <code id="mcEndpoint"></code>. Every tool call is scoped to your account, Brand Kits, library, and daily allowance.</p>
+    <h3>Claude Code (Streamable HTTP)</h3>
+    <div class="mc-code"><pre id="mcRemoteClaude"></pre><button type="button" class="btn btn-sm" data-copy="mcRemoteClaude">Copy</button></div>
+    <h3>Cursor / Claude Desktop (<code>mcp.json</code>)</h3>
+    <div class="mc-code"><pre id="mcRemoteCursor"></pre><button type="button" class="btn btn-sm" data-copy="mcRemoteCursor">Copy</button></div>
+    <h3>Codex (<code>~/.codex/config.toml</code>)</h3>
+    <div class="mc-code"><pre id="mcRemoteCodex"></pre><button type="button" class="btn btn-sm" data-copy="mcRemoteCodex">Copy</button></div>
   </section>
 
   <section class="mc-step">
-    <h2><span>2</span>Use the command line</h2>
-    <div class="mc-code"><pre id="mcCli"></pre><button type="button" class="btn btn-sm" data-copy="mcCli">Copy</button></div>
-    <p class="mc-note">A video asks before it starts and shows the price. Add --json to any command for scripts.</p>
-  </section>
-
-  <section class="mc-step">
-    <h2><span>3</span>Connect an AI assistant</h2>
-    <p>Register oh.py as an MCP server. Replace /path/to/oh.py with where you saved the file. Other MCP clients use the same settings as Cursor.</p>
-    <h3>Claude Code</h3>
-    <div class="mc-code"><pre id="mcClaude"></pre><button type="button" class="btn btn-sm" data-copy="mcClaude">Copy</button></div>
-    <h3>Codex <code>~/.codex/config.toml</code></h3>
-    <div class="mc-code"><pre id="mcCodex"></pre><button type="button" class="btn btn-sm" data-copy="mcCodex">Copy</button></div>
-    <h3>Cursor <code>.cursor/mcp.json</code></h3>
-    <div class="mc-code"><pre id="mcCursor"></pre><button type="button" class="btn btn-sm" data-copy="mcCursor">Copy</button></div>
-  </section>
-
-  <section class="mc-step">
-    <h2><span>4</span>What the assistant can do</h2>
+    <h2><span>2</span>What Remote MCP Tools &amp; Resources Expose</h2>
     <ul class="mc-tools">
-      <li><b>generate_image</b>Make pictures, or edit with reference pictures. They appear in the chat.</li>
-      <li><b>generate_video</b>Text to video, or animate a picture. Waits about 50 seconds, then hands back an id.</li>
-      <li><b>check_video</b>Collect a video that was not ready yet.</li>
-      <li><b>list_models</b>Models with prices, durations and resolutions.</li>
-      <li><b>recent_creations</b>Your latest work in the library.</li>
-      <li><b>text_to_speech, generate_music, change_voice, clone_voice</b>Read a script aloud, make a song, say a recording in another voice, clone a voice you have the right to use.</li>
-      <li><b>upscale_image, edit_video, extend_video, upscale_video, motion_control, remix_video, lip_sync, face_swap</b>Change, extend and sharpen pictures and videos, move a photo with a video's motion, put someone into a clip, make a photo talk or dub a video, swap a face you have the right to use.</li>
+      <li><b>search_models &amp; get_model_schema</b>Search all 920 live RITA Engine models (Image, Video, 3D, Audio, Lip Sync, LoRA, Text) with live pricing and exact input schemas.</li>
+      <li><b>generate_image &amp; generate_video</b>Generate studio images and videos, saved automatically to your library &amp; Cloudflare R2 with public URLs.</li>
+      <li><b>run_model &amp; check_job</b>Execute ANY of the 920 live models (Meshy/Tripo 3D, LoRA training, upscalers, music, voice, LLMs) and poll async renders.</li>
+      <li><b>list_brand_kits &amp; list_creations</b>Read your Brand Kits (palette, fonts, voice, products) and browse past creations so assistants stay on-brand.</li>
+      <li><b>create_share_link &amp; get_quota</b>Generate client review &amp; approval links (<code>/share/...</code>) and inspect your remaining daily allowance.</li>
+      <li><b>MCP Resources &amp; Prompts</b><code>rita://models/catalog</code>, <code>rita://library/recent</code>, <code>rita://brand-kits</code>, <code>rita://quota</code>, plus <code>brand-campaign-brief</code> and <code>product-ad-concept</code> prompts.</li>
     </ul>
-    <p class="mc-note">Every picture and video is billed to your API key. A video quoted above $5 is refused, so an assistant cannot start one; change the limit with OH_MAX_COST_USD. Files the assistant adds are read from your computer and sent to your API provider, like the Add button in the app.</p>
+  </section>
+
+  <section class="mc-step">
+    <h2><span>3</span>Optional Local CLI &amp; stdio Bridge (<code>oh.py</code>)</h2>
+    <p>One Python file with nothing to install (Python 3.9 or newer). Pass your personal <code>rita_sk_...</code> key via <code>OH_API_KEY</code>.</p>
+    <p class="mc-note" id="mcHosted" style="display:none">On the hosted deployment, set OH_API_KEY to your personal key from Settings.</p>
+    <div class="mc-code"><pre id="mcGet"></pre><button type="button" class="btn btn-sm" data-copy="mcGet">Copy</button></div>
+    <div class="mc-code" style="margin-top:10px"><pre id="mcCli"></pre><button type="button" class="btn btn-sm" data-copy="mcCli">Copy</button></div>
+    <div hidden>
+      <pre id="mcClaude"></pre>
+      <pre id="mcCodex"></pre>
+      <pre id="mcCursor"></pre>
+    </div>
   </section>
 </div>
 </main>

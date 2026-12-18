@@ -8,16 +8,17 @@ or request changes on a shared deliverable even when `OH_HOSTED=1`.
 from __future__ import annotations
 
 import secrets
-import sqlite3
 import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
+import db
 import library
 
-_lock = threading.Lock()
+_lock = threading.RLock()
+_initialized = False
 VALID_STATUSES = ("pending", "approved", "changes_requested")
 
 
@@ -31,55 +32,61 @@ def _db_path() -> Path:
 
 
 @contextmanager
-def _db() -> Iterator[sqlite3.Connection]:
+def _db() -> Iterator[db.PGConnection | db.SQLiteConnection]:
+    if db.is_postgres():
+        with db.connect(_db_path()) as conn:
+            yield conn
+        return
     with _lock:
-        conn = sqlite3.connect(_db_path())
-        conn.row_factory = sqlite3.Row
-        try:
-            with conn:
-                yield conn
-        finally:
-            conn.close()
+        with db.connect(_db_path()) as conn:
+            yield conn
 
 
 def init_db() -> None:
-    with _db() as conn:
-        conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS shares (
-                token TEXT PRIMARY KEY,
-                tenant TEXT NOT NULL DEFAULT '',
-                org_id TEXT NOT NULL DEFAULT 'default',
-                title TEXT NOT NULL DEFAULT 'Campaign Deliverable',
-                client_name TEXT NOT NULL DEFAULT '',
-                note TEXT NOT NULL DEFAULT '',
-                media_url TEXT NOT NULL,
-                media_type TEXT NOT NULL DEFAULT 'image',
-                prompt TEXT NOT NULL DEFAULT '',
-                model TEXT NOT NULL DEFAULT '',
-                brand_name TEXT NOT NULL DEFAULT 'RITA STUDIO',
-                watermark INTEGER NOT NULL DEFAULT 1,
-                allow_download INTEGER NOT NULL DEFAULT 1,
-                status TEXT NOT NULL DEFAULT 'pending',
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS shares_owner ON shares (tenant, org_id, created_at DESC);
-            CREATE TABLE IF NOT EXISTS share_comments (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                token TEXT NOT NULL,
-                author TEXT NOT NULL,
-                body TEXT NOT NULL,
-                decision TEXT,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (token) REFERENCES shares(token) ON DELETE CASCADE
-            );
-            CREATE INDEX IF NOT EXISTS share_comments_token ON share_comments (token, id ASC);
-            """
-        )
+    global _initialized
+    if _initialized:
+        return
+    with _lock:
+        if _initialized:
+            return
+        with _db() as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS shares (
+                    token TEXT PRIMARY KEY,
+                    tenant TEXT NOT NULL DEFAULT '',
+                    org_id TEXT NOT NULL DEFAULT 'default',
+                    title TEXT NOT NULL DEFAULT 'Campaign Deliverable',
+                    client_name TEXT NOT NULL DEFAULT '',
+                    note TEXT NOT NULL DEFAULT '',
+                    media_url TEXT NOT NULL,
+                    media_type TEXT NOT NULL DEFAULT 'image',
+                    prompt TEXT NOT NULL DEFAULT '',
+                    model TEXT NOT NULL DEFAULT '',
+                    brand_name TEXT NOT NULL DEFAULT 'RITA STUDIO',
+                    watermark INTEGER NOT NULL DEFAULT 1,
+                    allow_download INTEGER NOT NULL DEFAULT 1,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS shares_owner ON shares (tenant, org_id, created_at DESC);
+                CREATE TABLE IF NOT EXISTS share_comments (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    token TEXT NOT NULL,
+                    author TEXT NOT NULL,
+                    body TEXT NOT NULL,
+                    decision TEXT,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (token) REFERENCES shares(token) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS share_comments_token ON share_comments (token, id ASC);
+                """
+            )
+        _initialized = True
 
 
-def _row_to_share(row: sqlite3.Row, comments: Optional[list[dict[str, Any]]] = None) -> dict[str, Any]:
+def _row_to_share(row, comments: Optional[list[dict[str, Any]]] = None) -> dict[str, Any]:
     out: dict[str, Any] = {
         "token": row["token"],
         "title": row["title"],

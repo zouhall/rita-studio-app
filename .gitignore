@@ -9,3 +9,6 @@ engine-prebuilt/
 build/
 dist/
 *.dmg
+node_modules/
+.wrangler/
+

@@ -1,4 +1,4 @@
-"""The studios' database, on SQLite. Their queries are written for Postgres; the few differences are translated here."""
+"""The studios' database: runs natively on PlanetScale Postgres (`DATABASE_URL`) or SQLite locally."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import threading
 from contextlib import contextmanager
 from typing import Iterator
 
+import db
 import library
 
 _lock = threading.RLock()
@@ -26,7 +27,7 @@ class _Result:
         return rows
 
 
-class _Connection:
+class _SQLiteConnection:
     def __init__(self, conn: sqlite3.Connection):
         self._conn = conn
 
@@ -51,14 +52,32 @@ class _Connection:
         return _Result(rows, cursor.rowcount if cursor.rowcount >= 0 else len(rows))
 
 
+class _PostgresConnection:
+    """Studio queries are already written in native Postgres syntax (%s, SERIAL, ANY(%s), RETURNING)."""
+
+    def __init__(self, conn: db.PGConnection):
+        self._conn = conn
+
+    def execute(self, sql: str, params=()) -> _Result:
+        res = self._conn.execute(sql, list(params) if params else ())
+        rows = [dict(r) for r in res.fetchall()]
+        return _Result(rows, res.rowcount)
+
+
 @contextmanager
-def connection() -> Iterator[_Connection]:
+def connection() -> Iterator[_SQLiteConnection | _PostgresConnection]:
     """One transaction per block."""
+    if db.is_postgres():
+        with db.connect(library.DATA / "studios.db", raw_pg=True) as pg:
+            yield _PostgresConnection(pg)  # type: ignore[arg-type]
+        return
     with _lock:
-        conn = sqlite3.connect(library.data_dir() / "studios.db")
+        path = library.data_dir() / "studios.db"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(path)
         conn.row_factory = sqlite3.Row
         try:
             with conn:
-                yield _Connection(conn)
+                yield _SQLiteConnection(conn)
         finally:
             conn.close()

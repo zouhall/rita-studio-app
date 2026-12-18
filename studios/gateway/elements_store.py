@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
 import unicodedata
 from datetime import datetime, timezone
 from typing import Iterable, Optional
 
+import db
 import library
 from context import current
 from database import connection
@@ -143,7 +143,7 @@ def create_element(*, org_id: int, user_id: int, name: str, category: str, handl
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING {_COLS}""",
                 (org_id, user_id, name, handle, category, description, json.dumps(list(tags)), cover_key,
                  json.dumps(refs), voice_key, now, now)).fetchone()
-    except sqlite3.IntegrityError as exc:   # a second writer got there first
+    except db.IntegrityError as exc:   # a second writer got there first
         raise HandleTaken(handle) from exc
     return _out(row)
 
@@ -189,7 +189,7 @@ def update_element(org_id: int, element_id: int, *, name=_UNSET, handle=_UNSET, 
                 f"UPDATE studio_elements SET {', '.join(k + ' = %s' for k in sets)} "
                 f"WHERE id = %s AND org_id = %s RETURNING {_COLS}",
                 (*sets.values(), element_id, org_id)).fetchone()
-    except sqlite3.IntegrityError as exc:
+    except db.IntegrityError as exc:
         raise HandleTaken(handle) from exc
     return _out(row)
 

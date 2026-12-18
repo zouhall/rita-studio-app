@@ -218,6 +218,166 @@
       })
       .catch(function() { error.textContent = t('The app is not responding.'); });
   });
+
+  // ── Account, Personal API Keys & Remote MCP ───────────────────────────────────────────
+  var accountSummary = document.getElementById('accountSummary');
+  var accountRoleBadge = document.getElementById('accountRoleBadge');
+  var accountActions = document.getElementById('accountActions');
+  var pwForm = document.getElementById('pwForm');
+  var pwMsg = document.getElementById('pwMsg');
+  var apiKeysCard = document.getElementById('apiKeysCard');
+  var apiKeysList = document.getElementById('apiKeysList');
+  var createKeyForm = document.getElementById('createKeyForm');
+  var newKeyName = document.getElementById('newKeyName');
+  var newKeyReveal = document.getElementById('newKeyReveal');
+  var newKeySecret = document.getElementById('newKeySecret');
+  var copyNewKeyBtn = document.getElementById('copyNewKeyBtn');
+  var mcpSnippet = document.getElementById('mcpSnippet');
+  var copyMcpCmdBtn = document.getElementById('copyMcpCmdBtn');
+  var keysError = document.getElementById('keysError');
+  var latestSecretKey = 'YOUR_RITA_SK_KEY';
+
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function(c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function renderMcpSnippet() {
+    if (!mcpSnippet) return;
+    var endpoint = location.origin + '/mcp';
+    mcpSnippet.textContent =
+      'claude mcp add --transport http rita-studio ' + endpoint +
+      ' \\\n  --header "Authorization: Bearer ' + latestSecretKey + '"';
+  }
+
+  function loadKeys() {
+    if (!apiKeysList) return;
+    fetch('/api/auth/keys').then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+      if (!d || !Array.isArray(d.keys)) return;
+      var active = d.keys.filter(function(k) { return !k.revoked_at; });
+      if (!active.length) {
+        apiKeysList.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted)">No active API keys yet.</div>';
+        return;
+      }
+      apiKeysList.innerHTML = active.map(function(k) {
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2,rgba(255,255,255,.03))">' +
+          '<div><strong style="font-size:13px">' + escHtml(k.name) + '</strong> <code style="font-size:12px;opacity:.8">' + escHtml(k.prefix) + '…</code>' +
+          '<div style="font-size:11.5px;color:var(--text-muted)">Created ' + escHtml((k.created_at || '').slice(0, 10)) +
+          (k.last_used_at ? ' · Last used ' + escHtml(k.last_used_at.slice(0, 10)) : '') + '</div></div>' +
+          '<button type="button" class="btn btn-sm" data-revoke-key="' + k.id + '">Revoke</button></div>';
+      }).join('');
+      Array.prototype.forEach.call(apiKeysList.querySelectorAll('[data-revoke-key]'), function(b) {
+        b.onclick = function() {
+          fetch('/api/auth/keys/' + b.getAttribute('data-revoke-key'), {method: 'DELETE'}).then(loadKeys);
+        };
+      });
+    }).catch(function() {});
+  }
+
+  function loadAccount() {
+    if (!accountSummary) return;
+    fetch('/api/auth/me').then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+      if (!d) return;
+      if (d.authenticated && d.user) {
+        var u = d.user;
+        accountSummary.textContent = 'Signed in as ' + (u.name || u.email) + ' (' + u.email + ').';
+        if (accountRoleBadge) {
+          accountRoleBadge.hidden = false;
+          accountRoleBadge.textContent = (u.role || 'user').toUpperCase();
+        }
+        if (accountActions) {
+          accountActions.innerHTML =
+            (u.role === 'admin' ? '<a class="btn btn-accent" href="/admin" style="text-decoration:none">Open Admin Console</a>' : '') +
+            '<button type="button" class="btn" id="togglePwBtn">Change password</button>' +
+            '<button type="button" class="btn" id="settingsLogoutBtn">Sign out</button>';
+          var tp = document.getElementById('togglePwBtn');
+          if (tp && pwForm) tp.onclick = function() { pwForm.hidden = !pwForm.hidden; };
+          var lo = document.getElementById('settingsLogoutBtn');
+          if (lo) lo.onclick = function() {
+            fetch('/api/auth/logout', {method: 'POST'}).then(function() { location.href = '/login'; });
+          };
+        }
+        if (apiKeysCard) apiKeysCard.hidden = false;
+        renderMcpSnippet();
+        loadKeys();
+      } else {
+        accountSummary.textContent = 'Sign in to sync your library, manage personal API keys, and connect Remote MCP.';
+        if (accountActions) {
+          accountActions.innerHTML = '<a class="btn btn-accent" href="/login?next=/settings" style="text-decoration:none">Sign in / Create account</a>';
+        }
+        if (apiKeysCard) apiKeysCard.hidden = true;
+      }
+    }).catch(function() {});
+  }
+
+  if (pwForm) {
+    pwForm.addEventListener('submit', function(ev) {
+      ev.preventDefault();
+      if (pwMsg) pwMsg.textContent = '';
+      fetch('/api/auth/password', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          current_password: document.getElementById('curPw').value,
+          new_password: document.getElementById('newPw').value
+        })
+      }).then(function(r) { return r.json().then(function(d) { return {ok: r.ok, d: d}; }); }).then(function(res) {
+        if (!res.ok) {
+          if (pwMsg) pwMsg.textContent = (res.d.error && res.d.error.message) || 'Could not update password.';
+          return;
+        }
+        pwForm.reset();
+        pwForm.hidden = true;
+        if (pwMsg) pwMsg.textContent = '';
+      });
+    });
+  }
+
+  if (createKeyForm) {
+    createKeyForm.addEventListener('submit', function(ev) {
+      ev.preventDefault();
+      if (keysError) keysError.textContent = '';
+      fetch('/api/auth/keys', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name: (newKeyName && newKeyName.value.trim()) || 'MCP & API Key'})
+      }).then(function(r) { return r.json().then(function(d) { return {ok: r.ok, d: d}; }); }).then(function(res) {
+        if (!res.ok) {
+          if (keysError) keysError.textContent = (res.d.error && res.d.error.message) || 'Could not create key.';
+          return;
+        }
+        if (newKeyName) newKeyName.value = '';
+        if (res.d && res.d.key) {
+          latestSecretKey = res.d.key;
+          if (newKeySecret) newKeySecret.textContent = res.d.key;
+          if (newKeyReveal) newKeyReveal.hidden = false;
+          renderMcpSnippet();
+        }
+        loadKeys();
+      });
+    });
+  }
+
+  if (copyNewKeyBtn && newKeySecret) {
+    copyNewKeyBtn.onclick = function() {
+      navigator.clipboard && navigator.clipboard.writeText(newKeySecret.textContent).then(function() {
+        copyNewKeyBtn.textContent = 'Copied';
+        setTimeout(function() { copyNewKeyBtn.textContent = 'Copy'; }, 1500);
+      });
+    };
+  }
+  if (copyMcpCmdBtn && mcpSnippet) {
+    copyMcpCmdBtn.onclick = function() {
+      navigator.clipboard && navigator.clipboard.writeText(mcpSnippet.textContent).then(function() {
+        copyMcpCmdBtn.textContent = 'Copied';
+        setTimeout(function() { copyMcpCmdBtn.textContent = 'Copy Claude Code cmd'; }, 1500);
+      });
+    };
+  }
+
   load();
   loadQuota();
+  loadAccount();
 })();
+

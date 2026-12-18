@@ -1,7 +1,7 @@
-"""Platform spend protection, per-tenant daily quotas, RPM rate limiting & optional access codes.
+"""Platform spend protection, per-user/tenant daily quotas, RPM rate limiting & optional access codes.
 
-All state lives in ``DATA_DIR/quota.db`` (shared across hosted tenants) so both
-per-visitor caps and a global daily circuit breaker protect the platform API key.
+All state lives in PlanetScale Postgres when `DATABASE_URL` is configured, or `DATA_DIR/quota.db`
+locally, enforcing both per-user caps and a global daily circuit breaker to protect the platform key.
 """
 
 from __future__ import annotations
@@ -10,12 +10,15 @@ import collections
 import hashlib
 import hmac
 import os
-import sqlite3
 import threading
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Iterator
 
+import accounts as auth
+import db
 import hosted
 import library
 from providers import Provider, ProviderError
@@ -23,7 +26,7 @@ from providers import Provider, ProviderError
 DATA_DIR = Path(os.environ.get("DATA_DIR", Path(__file__).parent / "data"))
 ACCESS_COOKIE = "rita_access"
 
-_LOCK = threading.Lock()
+_LOCK = threading.RLock()
 _RPM_WINDOWS: dict[str, collections.deque[float]] = {}
 _INIT_DONE = False
 
@@ -80,6 +83,9 @@ def sign_access_code(code: str) -> str:
 
 
 def access_granted(request) -> bool:
+    # Authenticated users already passed registration/invite checks
+    if auth.current_user() is not None:
+        return True
     codes = access_codes()
     if not codes:
         return True
@@ -99,33 +105,32 @@ def _db_path() -> Path:
     return DATA_DIR / "quota.db"
 
 
-def _conn() -> sqlite3.Connection:
+@contextmanager
+def _conn() -> Iterator[db.PGConnection | db.SQLiteConnection]:
     global _INIT_DONE
-    c = sqlite3.connect(_db_path(), timeout=10)
-    c.row_factory = sqlite3.Row
-    if not _INIT_DONE:
-        c.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS spend_events (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                day TEXT NOT NULL,
-                tenant_id TEXT NOT NULL,
-                kind TEXT NOT NULL,
-                model TEXT NOT NULL,
-                cost_usd REAL NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS idx_spend_day_tenant ON spend_events(day, tenant_id);
-            CREATE TABLE IF NOT EXISTS tenant_limits (
-                tenant_id TEXT PRIMARY KEY,
-                daily_limit_usd REAL NOT NULL,
-                updated_at INTEGER NOT NULL
-            );
-            """
-        )
-        c.commit()
-        _INIT_DONE = True
-    return c
+    with db.connect(_db_path()) as c:
+        if not _INIT_DONE:
+            c.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS spend_events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    day TEXT NOT NULL,
+                    tenant_id TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    model TEXT NOT NULL,
+                    cost_usd REAL NOT NULL,
+                    created_at INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_spend_day_tenant ON spend_events(day, tenant_id);
+                CREATE TABLE IF NOT EXISTS tenant_limits (
+                    tenant_id TEXT PRIMARY KEY,
+                    daily_limit_usd REAL NOT NULL,
+                    updated_at INTEGER NOT NULL
+                );
+                """
+            )
+            _INIT_DONE = True
+        yield c
 
 
 def _today() -> str:
@@ -133,6 +138,9 @@ def _today() -> str:
 
 
 def _tenant_id(request=None) -> str:
+    u = auth.current_user()
+    if u and u.get("id"):
+        return auth.tenant_for_user(u)
     t = library.tenant.get()
     if t and t != hosted.NO_KEY:
         return t
@@ -144,11 +152,21 @@ def _tenant_id(request=None) -> str:
     return "local"
 
 
-def _effective_tenant_limit(c: sqlite3.Connection, tenant_id: str) -> float:
+def _effective_tenant_limit(c, tenant_id: str) -> float:
+    u = auth.current_user()
+    if u and auth.tenant_for_user(u) == tenant_id and u.get("daily_limit_usd") is not None:
+        return max(0.0, float(u["daily_limit_usd"]))
     row = c.execute("SELECT daily_limit_usd FROM tenant_limits WHERE tenant_id = ?", (tenant_id,)).fetchone()
     if row is not None:
         return max(0.0, float(row["daily_limit_usd"]))
     return daily_limit_usd()
+
+
+def _effective_rpm() -> int:
+    u = auth.current_user()
+    if u and u.get("rpm_limit") is not None:
+        return max(0, int(u["rpm_limit"]))
+    return rpm_limit()
 
 
 def estimate_cost(provider: Provider | None, model: str, kind: str = "image", body: dict | None = None) -> float:
@@ -169,17 +187,16 @@ def estimate_cost(provider: Provider | None, model: str, kind: str = "image", bo
             return max(0.0, float(est["total"]))
     except Exception:
         pass
-    # Safe conservative fallback by kind
     return {"video": 0.10, "3d": 0.25, "music": 0.05, "chat": 0.005}.get(kind, 0.02)
 
 
 def status_for(request) -> dict:
-    """Return current visitor's daily allowance & access state (never exposes global balance)."""
+    """Return current user/visitor's daily allowance & access state."""
     tid = _tenant_id(request)
     day = _today()
+    rpm = _effective_rpm()
     with _LOCK:
-        c = _conn()
-        try:
+        with _conn() as c:
             row = c.execute(
                 "SELECT COALESCE(SUM(cost_usd), 0) AS used, COUNT(*) AS n FROM spend_events WHERE day = ? AND tenant_id = ?",
                 (day, tid),
@@ -187,9 +204,7 @@ def status_for(request) -> dict:
             used = round(float(row["used"] or 0.0), 4)
             reqs = int(row["n"] or 0)
             limit = _effective_tenant_limit(c, tid)
-        finally:
-            c.close()
-    enabled = limit > 0 or global_daily_limit_usd() > 0 or rpm_limit() > 0
+    enabled = limit > 0 or global_daily_limit_usd() > 0 or rpm > 0
     remaining = round(max(0.0, limit - used), 4) if limit > 0 else None
     return {
         "enabled": enabled,
@@ -199,8 +214,8 @@ def status_for(request) -> dict:
         "daily_limit_usd": limit if limit > 0 else None,
         "remaining_usd": remaining,
         "requests_today": reqs,
-        "rpm_limit": rpm_limit() or None,
-        "access_required": bool(access_codes()),
+        "rpm_limit": rpm or None,
+        "access_required": bool(access_codes()) and auth.current_user() is None,
         "access_granted": access_granted(request),
     }
 
@@ -214,10 +229,7 @@ def check_and_record(
     body: dict | None = None,
     cost_usd: float | None = None,
 ) -> float:
-    """Enforce access code, RPM limit, per-tenant daily cap, and global daily circuit breaker.
-
-    Records the estimated USD spend atomically on pass so concurrent bursts cannot bypass limits.
-    """
+    """Enforce access code, RPM limit, per-user/tenant daily cap, and global daily circuit breaker."""
     if not access_granted(request):
         raise ProviderError("An invite access code is required to generate. Enter your code in Settings.", 403)
 
@@ -225,7 +237,7 @@ def check_and_record(
     now = time.monotonic()
     est = float(cost_usd) if cost_usd is not None else estimate_cost(provider, model, kind=kind, body=body)
     day = _today()
-    rpm = rpm_limit()
+    rpm = _effective_rpm()
     g_limit = global_daily_limit_usd()
 
     with _LOCK:
@@ -237,8 +249,7 @@ def check_and_record(
             if len(win) >= rpm:
                 raise ProviderError(f"Rate limit reached ({rpm} generations/min). Wait a moment and try again.", 429)
 
-        c = _conn()
-        try:
+        with _conn() as c:
             t_limit = _effective_tenant_limit(c, tid)
             if t_limit > 0:
                 used = float(
@@ -268,75 +279,91 @@ def check_and_record(
                 "INSERT INTO spend_events (day, tenant_id, kind, model, cost_usd, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                 (day, tid, kind, model or "unknown", round(est, 6), int(time.time())),
             )
-            c.commit()
-            if rpm > 0:
-                _RPM_WINDOWS.setdefault(tid, collections.deque()).append(now)
-        finally:
-            c.close()
+        if rpm > 0:
+            _RPM_WINDOWS.setdefault(tid, collections.deque()).append(now)
     return est
 
 
 def set_tenant_limit(tenant_id: str, limit_usd: float) -> None:
     with _LOCK:
-        c = _conn()
-        try:
+        with _conn() as c:
             c.execute(
                 "INSERT INTO tenant_limits (tenant_id, daily_limit_usd, updated_at) VALUES (?, ?, ?) "
                 "ON CONFLICT(tenant_id) DO UPDATE SET daily_limit_usd = excluded.daily_limit_usd, updated_at = excluded.updated_at",
                 (tenant_id, max(0.0, float(limit_usd)), int(time.time())),
             )
-            c.commit()
-        finally:
-            c.close()
 
 
 def reset_tenant_today(tenant_id: str) -> None:
     day = _today()
     with _LOCK:
-        c = _conn()
-        try:
+        with _conn() as c:
             c.execute("DELETE FROM spend_events WHERE day = ? AND tenant_id = ?", (day, tenant_id))
-            c.commit()
-        finally:
-            c.close()
+
+
+def usage_by_tenant_today() -> dict[str, dict]:
+    day = _today()
+    with _LOCK:
+        with _conn() as c:
+            rows = c.execute(
+                "SELECT tenant_id, ROUND(CAST(SUM(cost_usd) AS NUMERIC), 4) AS used_usd, COUNT(*) AS requests "
+                "FROM spend_events WHERE day = ? GROUP BY tenant_id"
+                if db.is_postgres()
+                else "SELECT tenant_id, ROUND(SUM(cost_usd), 4) AS used_usd, COUNT(*) AS requests "
+                     "FROM spend_events WHERE day = ? GROUP BY tenant_id",
+                (day,),
+            ).fetchall()
+    return {r["tenant_id"]: {"used_usd": float(r["used_usd"] or 0.0), "requests": int(r["requests"] or 0)} for r in rows}
 
 
 def admin_summary() -> dict:
     day = _today()
     with _LOCK:
-        c = _conn()
-        try:
+        with _conn() as c:
             g_row = c.execute(
                 "SELECT COALESCE(SUM(cost_usd), 0) AS total, COUNT(*) AS reqs FROM spend_events WHERE day = ?",
                 (day,),
             ).fetchone()
+            round_expr = "ROUND(CAST(SUM(e.cost_usd) AS NUMERIC), 4)" if db.is_postgres() else "ROUND(SUM(e.cost_usd), 4)"
             tenants = [
                 dict(r)
                 for r in c.execute(
-                    """
+                    f"""
                     SELECT e.tenant_id,
-                           ROUND(SUM(e.cost_usd), 4) AS used_usd,
+                           {round_expr} AS used_usd,
                            COUNT(*) AS requests,
                            COALESCE(l.daily_limit_usd, ?) AS limit_usd
                     FROM spend_events e
                     LEFT JOIN tenant_limits l ON l.tenant_id = e.tenant_id
                     WHERE e.day = ?
-                    GROUP BY e.tenant_id
+                    GROUP BY e.tenant_id, l.daily_limit_usd
                     ORDER BY used_usd DESC
                     LIMIT 50
                     """,
                     (daily_limit_usd(), day),
                 ).fetchall()
             ]
-        finally:
-            c.close()
+            top_models = [
+                dict(r)
+                for r in c.execute(
+                    f"""
+                    SELECT model, kind, COUNT(*) AS requests, {round_expr.replace('e.', '')} AS cost_usd
+                    FROM spend_events
+                    WHERE day = ?
+                    GROUP BY model, kind
+                    ORDER BY requests DESC
+                    LIMIT 15
+                    """,
+                    (day,),
+                ).fetchall()
+            ]
     return {
         "day": day,
         "global_used_usd": round(float(g_row["total"] or 0.0), 4),
-        "global_limit_usd": global_daily_limit_usd() or None,
+        "global_limit_usd": global_daily_limit_usd(),
         "global_requests": int(g_row["reqs"] or 0),
-        "default_tenant_limit_usd": daily_limit_usd() or None,
-        "rpm_limit": rpm_limit() or None,
-        "access_gate_enabled": bool(access_codes()),
+        "default_tenant_limit_usd": daily_limit_usd(),
+        "rpm_limit": rpm_limit(),
         "tenants": tenants,
+        "top_models": top_models,
     }
