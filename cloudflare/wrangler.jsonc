@@ -7,15 +7,14 @@
   "observability": {
     "enabled": true
   },
-  // Custom domain route is attached at deploy time or uncommented below:
-  // "routes": [
-  //   { "pattern": "app.rita.studio", "custom_domain": true }
-  // ],
+  "routes": [
+    { "pattern": "rita.comrad.ai", "custom_domain": true }
+  ],
   "vars": {
     "OH_HOSTED": "1",
     "OH_DEFAULT_PROVIDER": "rita",
     "RITA_REQUIRE_AUTH": "1",
-    "RITA_SIGNUP_MODE": "open",
+    "RITA_SIGNUP_MODE": "invite",
     "RITA_DAILY_LIMIT_USD": "5.0",
     "RITA_GLOBAL_DAILY_LIMIT_USD": "100.0",
     "RITA_RPM_LIMIT": "30",
