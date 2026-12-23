@@ -9,7 +9,7 @@
   },
   "routes": [
     { "pattern": "rita-origin.comrad.work", "custom_domain": true },
-    { "pattern": "*/*", "zone_name": "comrad.work" }
+    { "pattern": "app.rita.studio/*", "zone_name": "comrad.work" }
   ],
   "vars": {
     "OH_HOSTED": "1",

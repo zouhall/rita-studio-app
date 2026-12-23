@@ -33,7 +33,7 @@ _SESSIONS: dict[str, dict[str, Any]] = {}
 
 def _base_url(request: Request) -> str:
     proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "https").split(",")[0].strip()
-    host = request.headers.get("host") or request.url.netloc
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc).split(",")[0].strip()
     return f"{proto}://{host}{hosted.BASE}"
 
 

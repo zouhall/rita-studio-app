@@ -308,8 +308,18 @@ async function tryServeMediaFromEdge(
   return new Response(obj.body, { status: 200, headers });
 }
 
+const ALLOWED_HOSTS = new Set([
+  "app.rita.studio",
+  "rita-origin.comrad.work",
+  "rita.comrad.ai",
+]);
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const host = new URL(request.url).hostname.toLowerCase();
+    if (!ALLOWED_HOSTS.has(host) && !host.endsWith(".workers.dev")) {
+      return fetch(request);
+    }
     const edgeMedia = await tryServeMediaFromEdge(request, env);
     if (edgeMedia) {
       return edgeMedia;
