@@ -117,6 +117,7 @@ export class R2Gateway extends WorkerEntrypoint<Env> {
  */
 export class RitaStudioContainer extends DurableObject<Env> {
   private starting?: Promise<void>;
+  private activeConfigHash?: string;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -169,10 +170,56 @@ export class RitaStudioContainer extends DurableObject<Env> {
     return out;
   }
 
+  private async desiredConfigHash(
+    image: string,
+    instance: string,
+    env: Record<string, string>,
+  ): Promise<string> {
+    const payload = JSON.stringify({ image, instance, env });
+    const buf = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(payload),
+    );
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
   private async startAndWaitForPort(): Promise<void> {
     const container = this.ctx.container;
     if (!container) {
       throw new Error("Container binding unavailable on Durable Object");
+    }
+
+    const requestedInstance = (
+      this.env.CONTAINER_INSTANCE || "standard-1"
+    ).trim();
+    const instance = VALID_INSTANCES.has(requestedInstance)
+      ? requestedInstance
+      : "standard-1";
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const image = String((container as any).images.app);
+    const env = this.containerEnv();
+    const desiredHash = await this.desiredConfigHash(image, instance, env);
+
+    if (container.running && this.activeConfigHash === desiredHash) {
+      await container.setInactivityTimeout(this.inactivityTimeoutMs());
+      return;
+    }
+
+    const storedHash =
+      this.activeConfigHash ??
+      (await this.ctx.storage.get<string>("runningConfigHash"));
+
+    if (container.running && storedHash !== desiredHash) {
+      try {
+        await container.destroy();
+      } catch {
+        // Container may already be stopping
+      }
+      for (let i = 0; i < 40 && container.running; i++) {
+        await scheduler.wait(100);
+      }
     }
 
     if (!container.running) {
@@ -183,24 +230,18 @@ export class RitaStudioContainer extends DurableObject<Env> {
         (this.ctx.exports as any).R2Gateway({ props: {} }),
       );
 
-      const requestedInstance = (
-        this.env.CONTAINER_INSTANCE || "standard-1"
-      ).trim();
-      const instance = VALID_INSTANCES.has(requestedInstance)
-        ? requestedInstance
-        : "standard-1";
-
       // enableInternet: true is REQUIRED for PlanetScale Postgres (TCP 5432) & RITA Engine HTTPS
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (container as any).start({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        image: (container as any).images.app,
+        image,
         instance,
         enableInternet: true,
-        env: this.containerEnv(),
+        env,
       });
+      await this.ctx.storage.put("runningConfigHash", desiredHash);
     }
 
+    this.activeConfigHash = desiredHash;
     await container.setInactivityTimeout(this.inactivityTimeoutMs());
 
     const port = container.getTcpPort(CONTAINER_PORT);
