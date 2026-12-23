@@ -22,6 +22,7 @@ export interface Env {
   RITA_ADMIN_EMAIL?: string;
   RITA_ADMIN_PASSWORD?: string;
   RITA_ADMIN_TOKEN?: string;
+  RITA_ADMIN_INVITE_CODE?: string;
   RITA_ACCESS_CODES?: string;
 }
 
@@ -156,6 +157,7 @@ export class RitaStudioContainer extends DurableObject<Env> {
       "RITA_ADMIN_EMAIL",
       "RITA_ADMIN_PASSWORD",
       "RITA_ADMIN_TOKEN",
+      "RITA_ADMIN_INVITE_CODE",
       "RITA_ACCESS_CODES",
     ];
     for (const key of optionalSecrets) {

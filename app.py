@@ -382,6 +382,7 @@ async def auth_me():
         "require_auth": auth.require_auth(),
         "signup_mode": auth.signup_mode(),
         "user_count": await run_in_threadpool(auth.user_count),
+        "require_invite_for_first_admin": bool(auth.bootstrap_admin_invite_code()),
         "db_mode": "postgres" if db.is_postgres() else "sqlite",
         "storage_mode": storage.mode(),
     }
@@ -603,6 +604,7 @@ async def admin_create_invite(request: Request):
             auth.create_invite,
             created_by=int(me["id"]) if me else 0,
             note=str(body.get("note") or ""),
+            role=str(body.get("role") or "user"),
             max_uses=int(body.get("max_uses") if body.get("max_uses") is not None else 5),
             expires_days=int(body["expires_days"]) if body.get("expires_days") not in (None, "") else None,
             custom_code=str(body.get("code") or ""),

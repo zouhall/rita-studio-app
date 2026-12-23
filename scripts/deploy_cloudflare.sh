@@ -74,5 +74,6 @@ sync_secret OH_TENANT_SECRET
 sync_secret RITA_ADMIN_EMAIL
 sync_secret RITA_ADMIN_PASSWORD
 sync_secret RITA_ADMIN_TOKEN
+sync_secret RITA_ADMIN_INVITE_CODE
 
 echo "==> Deployment complete."

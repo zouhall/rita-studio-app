@@ -150,6 +150,7 @@ def init_db() -> None:
                 CREATE TABLE IF NOT EXISTS invite_codes (
                     code TEXT PRIMARY KEY,
                     note TEXT NOT NULL DEFAULT '',
+                    role TEXT NOT NULL DEFAULT 'user',
                     max_uses INTEGER NOT NULL DEFAULT 1,
                     uses INTEGER NOT NULL DEFAULT 0,
                     created_by INTEGER,
@@ -158,8 +159,18 @@ def init_db() -> None:
                 );
                 """
             )
+            if db.is_postgres():
+                conn.execute("ALTER TABLE invite_codes ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user'")
+            else:
+                cols = {r[1] for r in conn.execute("PRAGMA table_info(invite_codes)").fetchall()}
+                if "role" not in cols:
+                    conn.execute("ALTER TABLE invite_codes ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
         _INIT_DONE = True
     _bootstrap_env_admin()
+
+
+def bootstrap_admin_invite_code() -> str:
+    return (os.environ.get("RITA_ADMIN_INVITE_CODE") or "").strip()
 
 
 def _bootstrap_env_admin() -> None:
@@ -200,24 +211,25 @@ def get_user_by_email(email: str) -> Optional[dict[str, Any]]:
     return _public_user(row)
 
 
-def _consume_invite(conn, code: str) -> bool:
+def _consume_invite(conn, code: str) -> tuple[bool, Optional[str]]:
     code = (code or "").strip()
     if not code:
-        return False
+        return False, None
     # Env RITA_ACCESS_CODES also work as multi-use invite codes
     env_codes = {c.strip() for c in (os.environ.get("RITA_ACCESS_CODES") or "").split(",") if c.strip()}
     if code in env_codes:
-        return True
+        return True, "user"
     row = conn.execute("SELECT * FROM invite_codes WHERE code = ?", (code,)).fetchone()
     if not row:
-        return False
+        return False, None
     now_ts = int(time.time())
     if row["expires_at"] and int(row["expires_at"]) < now_ts:
-        return False
+        return False, None
     if int(row["max_uses"]) > 0 and int(row["uses"]) >= int(row["max_uses"]):
-        return False
+        return False, None
     conn.execute("UPDATE invite_codes SET uses = uses + 1 WHERE code = ?", (code,))
-    return True
+    inv_role = str(dict(row).get("role") or "user")
+    return True, ("admin" if inv_role == "admin" else "user")
 
 
 def register_user(
@@ -240,13 +252,21 @@ def register_user(
     with _db() as conn:
         total = int(conn.execute("SELECT COUNT(*) FROM users").fetchone()[0])
         is_first = total == 0
-        if not bypass_policy and not is_first:
-            mode = signup_mode()
-            if mode == "closed":
-                raise PermissionError("Registrations are closed. Ask an administrator for an account.")
-            if mode == "invite" and not _consume_invite(conn, invite_code):
-                raise PermissionError("A valid invite code is required to register.")
-        assigned_role = role if role in ("admin", "user") else ("admin" if is_first else "user")
+        invite_role: Optional[str] = None
+        if not bypass_policy:
+            if is_first:
+                boot_code = bootstrap_admin_invite_code()
+                if boot_code and not hmac.compare_digest((invite_code or "").strip(), boot_code):
+                    raise PermissionError("A valid admin invite link is required to claim the admin account.")
+            else:
+                mode = signup_mode()
+                if mode == "closed":
+                    raise PermissionError("Registrations are closed. Ask an administrator for an account.")
+                if mode == "invite":
+                    ok, invite_role = _consume_invite(conn, invite_code)
+                    if not ok:
+                        raise PermissionError("A valid invite code is required to register.")
+        assigned_role = role if role in ("admin", "user") else ("admin" if is_first else (invite_role or "user"))
         try:
             uid = db.insert_id(
                 conn,
@@ -491,9 +511,10 @@ def delete_user_admin(user_id: int) -> bool:
 
 
 def create_invite(*, created_by: int, note: str = "", max_uses: int = 1, expires_days: Optional[int] = None,
-                  custom_code: str = "") -> dict[str, Any]:
+                  custom_code: str = "", role: str = "user") -> dict[str, Any]:
     init_db()
-    code = (custom_code or "").strip() or ("RITA-" + secrets.token_hex(4).upper())
+    clean_role = "admin" if str(role or "").strip().lower() == "admin" else "user"
+    code = (custom_code or "").strip() or (("RITA-ADM-" if clean_role == "admin" else "RITA-") + secrets.token_hex(4).upper())
     if len(code) < 4 or len(code) > 48:
         raise ValueError("Invite code must be 4-48 characters.")
     exp = int(time.time()) + int(expires_days) * 86400 if expires_days and int(expires_days) > 0 else None
@@ -501,13 +522,13 @@ def create_invite(*, created_by: int, note: str = "", max_uses: int = 1, expires
     with _db() as conn:
         try:
             conn.execute(
-                "INSERT INTO invite_codes (code, note, max_uses, uses, created_by, created_at, expires_at) "
-                "VALUES (?, ?, ?, 0, ?, ?, ?)",
-                (code, (note or "").strip()[:120], max(0, int(max_uses)), created_by, ts, exp),
+                "INSERT INTO invite_codes (code, note, role, max_uses, uses, created_by, created_at, expires_at) "
+                "VALUES (?, ?, ?, ?, 0, ?, ?, ?)",
+                (code, (note or "").strip()[:120], clean_role, max(0, int(max_uses)), created_by, ts, exp),
             )
         except db.IntegrityError as exc:
             raise ValueError("That invite code already exists.") from exc
-    return {"code": code, "note": note, "max_uses": max(0, int(max_uses)), "uses": 0, "created_at": ts, "expires_at": exp}
+    return {"code": code, "note": note, "role": clean_role, "max_uses": max(0, int(max_uses)), "uses": 0, "created_at": ts, "expires_at": exp}
 
 
 def list_invites() -> list[dict[str, Any]]:

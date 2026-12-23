@@ -107,7 +107,8 @@ input,select{background:var(--surface);border:1px solid var(--border);color:var(
         <h2>Invite Codes</h2>
       </div>
       <form class="inline-form" id="createInviteForm">
-        <input type="text" id="ciNote" placeholder="Note (e.g. Client Beta)" style="flex:1;min-width:140px"/>
+        <input type="text" id="ciNote" placeholder="Note (e.g. Client Beta)" style="flex:1;min-width:120px"/>
+        <select id="ciRole" title="Role granted by this invite"><option value="user">User</option><option value="admin">Admin</option></select>
         <input type="number" id="ciUses" value="5" min="0" title="Max uses (0 = unlimited)" class="num-in"/>
         <input type="number" id="ciDays" value="30" min="0" title="Expires in days" class="num-in"/>
         <button type="submit" class="btn btn-accent">+ New Invite</button>
@@ -115,7 +116,7 @@ input,select{background:var(--surface);border:1px solid var(--border);color:var(
       <div class="msg" id="invMsg"></div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>Code</th><th>Note</th><th>Uses</th><th>Action</th></tr></thead>
+          <thead><tr><th>Code</th><th>Role</th><th>Note</th><th>Uses</th><th>Action</th></tr></thead>
           <tbody id="invitesBody"></tbody>
         </table>
       </div>
@@ -220,9 +221,25 @@ input,select{background:var(--surface);border:1px solid var(--border);color:var(
       });
 
       document.getElementById("invitesBody").innerHTML = (d.invites || []).length ? (d.invites || []).map(function(inv){
-        return '<tr><td><code>' + esc(inv.code) + '</code></td><td>' + esc(inv.note || "—") + '</td><td>' + inv.uses + ' / ' + (inv.max_uses || "∞") + '</td>' +
-          '<td><button type="button" class="btn btn-sm btn-danger" data-del-inv="' + esc(inv.code) + '">Revoke</button></td></tr>';
-      }).join("") : '<tr><td colspan="4" style="color:var(--muted)">No invite codes yet.</td></tr>';
+        var invRole = inv.role || "user";
+        return '<tr><td><code>' + esc(inv.code) + '</code></td><td><span class="pill' + (invRole === "admin" ? ' ok' : '') + '">' + esc(invRole) + '</span></td><td>' + esc(inv.note || "—") + '</td><td>' + inv.uses + ' / ' + (inv.max_uses || "∞") + '</td>' +
+          '<td style="white-space:nowrap;display:flex;gap:6px">' +
+            '<button type="button" class="btn btn-sm btn-accent" data-copy-inv="' + esc(inv.code) + '">Copy Link</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" data-del-inv="' + esc(inv.code) + '">Revoke</button>' +
+          '</td></tr>';
+      }).join("") : '<tr><td colspan="5" style="color:var(--muted)">No invite codes yet.</td></tr>';
+
+      Array.prototype.forEach.call(document.querySelectorAll("[data-copy-inv]"), function(b){
+        b.onclick = function(){
+          var code = b.getAttribute("data-copy-inv");
+          var link = location.origin + "/register?invite=" + encodeURIComponent(code);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(function(){ setMsg("invMsg", "Copied invite link: " + link, false); });
+          } else {
+            setMsg("invMsg", "Invite link: " + link, false);
+          }
+        };
+      });
 
       Array.prototype.forEach.call(document.querySelectorAll("[data-del-inv]"), function(b){
         b.onclick = function(){
@@ -263,12 +280,19 @@ input,select{background:var(--surface);border:1px solid var(--border);color:var(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         note: document.getElementById("ciNote").value.trim(),
+        role: document.getElementById("ciRole").value,
         max_uses: Number(document.getElementById("ciUses").value || 0),
         expires_days: Number(document.getElementById("ciDays").value || 0)
       })
     }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); }).then(function(res){
-      setMsg("invMsg", res.ok ? "Created invite: " + res.j.invite.code : ((res.j.error && res.j.error.message) || "Error"), !res.ok);
-      if (res.ok) { document.getElementById("ciNote").value = ""; load(); }
+      if (res.ok && res.j.invite) {
+        var link = location.origin + "/register?invite=" + encodeURIComponent(res.j.invite.code);
+        setMsg("invMsg", "Invite link created: " + link, false);
+        document.getElementById("ciNote").value = "";
+        load();
+      } else {
+        setMsg("invMsg", (res.j.error && res.j.error.message) || "Error", true);
+      }
     });
   });
 

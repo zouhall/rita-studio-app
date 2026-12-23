@@ -75,9 +75,11 @@ html,body{margin:0;min-height:100vh;background:radial-gradient(900px 540px at 50
   var params = new URLSearchParams(location.search);
   var nextUrl = params.get("next") || "/studio";
   if (!nextUrl.startsWith("/") || nextUrl.startsWith("//")) nextUrl = "/studio";
-  var mode = location.pathname.endsWith("/register") ? "register" : "login";
+  var urlInvite = (params.get("invite") || params.get("code") || "").trim();
+  var mode = (location.pathname.endsWith("/register") || urlInvite) ? "register" : "login";
   var signupMode = "open";
   var userCount = 1;
+  var requireFirstInvite = false;
 
   var tabLogin = document.getElementById("tabLogin");
   var tabReg = document.getElementById("tabRegister");
@@ -90,12 +92,14 @@ html,body{margin:0;min-height:100vh;background:radial-gradient(900px 540px at 50
   var inpInvite = document.getElementById("inpInvite");
   var submitBtn = document.getElementById("authSubmit");
   var errEl = document.getElementById("authErr");
+  if (urlInvite) inpInvite.value = urlInvite;
 
   function render(){
     tabLogin.classList.toggle("on", mode === "login");
     tabReg.classList.toggle("on", mode === "register");
     fldName.hidden = mode !== "register";
-    fldInvite.hidden = !(mode === "register" && signupMode === "invite" && userCount > 0);
+    var needInvite = mode === "register" && ((userCount === 0 && requireFirstInvite) || (userCount > 0 && signupMode === "invite") || Boolean(urlInvite));
+    fldInvite.hidden = !needInvite;
     inpPass.autocomplete = mode === "register" ? "new-password" : "current-password";
     submitBtn.textContent = mode === "register" ? (userCount === 0 ? "Create Admin Account" : "Create account") : "Sign in";
     errEl.textContent = "";
@@ -114,6 +118,7 @@ html,body{margin:0;min-height:100vh;background:radial-gradient(900px 540px at 50
     if (d && d.authenticated) { location.replace(nextUrl); return; }
     signupMode = (d && d.signup_mode) || "open";
     userCount = typeof d.user_count === "number" ? d.user_count : 1;
+    requireFirstInvite = Boolean(d && d.require_invite_for_first_admin);
     if (userCount === 0) {
       mode = "register";
       banner.hidden = false;
