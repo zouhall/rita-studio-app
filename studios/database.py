@@ -76,8 +76,13 @@ def connection() -> Iterator[_SQLiteConnection | _PostgresConnection]:
         path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(path)
         conn.row_factory = sqlite3.Row
+        changed = False
         try:
+            before = conn.total_changes
             with conn:
                 yield _SQLiteConnection(conn)
+            changed = conn.total_changes > before
         finally:
             conn.close()
+        if changed:
+            db.sync_sqlite_to_r2(path)

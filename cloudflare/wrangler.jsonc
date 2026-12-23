@@ -8,7 +8,8 @@
     "enabled": true
   },
   "routes": [
-    { "pattern": "rita.comrad.ai", "custom_domain": true }
+    { "pattern": "rita-origin.comrad.work", "custom_domain": true },
+    { "pattern": "*/*", "zone_name": "comrad.work" }
   ],
   "vars": {
     "OH_HOSTED": "1",

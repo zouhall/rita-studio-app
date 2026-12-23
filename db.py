@@ -216,6 +216,107 @@ def insert_id(conn: PGConnection | SQLiteConnection, sql: str, params: Any = ())
     return int(conn.execute(sql, params).lastrowid or 0)
 
 
+_SYNC_LOCKS_GUARD = threading.Lock()
+_SYNC_LOCKS: dict[str, threading.Lock] = {}
+_DATA_ROOT: Path | None = None
+
+
+def _r2_sync_enabled() -> bool:
+    return (not is_postgres()) and bool((os.environ.get("R2_BRIDGE_URL") or "").strip())
+
+
+def _db_r2_key(sqlite_path: Path) -> str | None:
+    root = _DATA_ROOT or Path(os.environ.get("DATA_DIR") or sqlite_path.parent).resolve()
+    try:
+        rel = sqlite_path.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return None
+    if not rel.endswith(".db") or ".." in rel:
+        return None
+    return f"_db/{rel}"
+
+
+def _sync_lock_for(key: str) -> threading.Lock:
+    with _SYNC_LOCKS_GUARD:
+        lock = _SYNC_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _SYNC_LOCKS[key] = lock
+        return lock
+
+
+def hydrate_sqlite_from_r2(data_dir: Path) -> int:
+    """On container cold-start (without DATABASE_URL), restore persisted SQLite DBs from R2."""
+    global _DATA_ROOT
+    _DATA_ROOT = data_dir.resolve()
+    if not _r2_sync_enabled():
+        return 0
+    bridge = (os.environ.get("R2_BRIDGE_URL") or "").strip().rstrip("/")
+    try:
+        import httpx
+        import storage
+
+        r = httpx.get(f"{bridge}/_db_list", timeout=15.0)
+        if r.status_code != 200:
+            return 0
+        keys = r.json().get("keys") or []
+        restored = 0
+        for key in keys:
+            if not isinstance(key, str) or not key.startswith("_db/") or ".." in key:
+                continue
+            rel = key[len("_db/"):]
+            dest = (_DATA_ROOT / rel).resolve()
+            if _DATA_ROOT not in dest.parents:
+                continue
+            if dest.is_file() and dest.stat().st_size > 0:
+                continue
+            data = storage.get_bytes(key)
+            if not data:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dest.with_name(dest.name + ".hydrate")
+            tmp.write_bytes(data)
+            tmp.replace(dest)
+            restored += 1
+        return restored
+    except Exception:
+        return 0
+
+
+def sync_sqlite_to_r2(sqlite_path: Path) -> bool:
+    """Create a consistent SQLite backup snapshot and push it to Cloudflare R2."""
+    if not _r2_sync_enabled():
+        return False
+    key = _db_r2_key(sqlite_path)
+    if not key or not sqlite_path.is_file():
+        return False
+    lock = _sync_lock_for(key)
+    with lock:
+        tmp = sqlite_path.with_name(f".{sqlite_path.name}.snap")
+        try:
+            import storage
+
+            src = sqlite3.connect(sqlite_path, timeout=15)
+            dst = sqlite3.connect(tmp)
+            try:
+                src.backup(dst)
+            finally:
+                dst.close()
+                src.close()
+            data = tmp.read_bytes()
+            if data:
+                storage.put_bytes(key, data, "application/x-sqlite3")
+                return True
+        except Exception:
+            return False
+        finally:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+    return False
+
+
 @contextmanager
 def connect(sqlite_path: Path, *, raw_pg: bool = False) -> Iterator[PGConnection | SQLiteConnection]:
     """Open a transactional connection to Postgres (if `DATABASE_URL` is set) or SQLite."""
@@ -228,8 +329,13 @@ def connect(sqlite_path: Path, *, raw_pg: bool = False) -> Iterator[PGConnection
     sqlite_path.parent.mkdir(parents=True, exist_ok=True)
     sq_conn = sqlite3.connect(sqlite_path, timeout=15)
     sq_conn.row_factory = sqlite3.Row
+    changed = False
     try:
+        before = sq_conn.total_changes
         with sq_conn:
             yield SQLiteConnection(sq_conn)
+        changed = sq_conn.total_changes > before
     finally:
         sq_conn.close()
+    if changed:
+        sync_sqlite_to_r2(sqlite_path)

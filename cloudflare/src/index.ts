@@ -37,15 +37,38 @@ const VALID_INSTANCES = new Set([
   "standard-4",
 ]);
 
+const DB_KEY_RE = /^_db\/[A-Za-z0-9_.\-\/]+\.db$/;
+
 /**
  * Outbound HTTP bridge intercepted from inside the container (`http://rita.r2/<key>`).
- * Gives Python `storage.py` direct zero-credential access to Cloudflare R2.
+ * Gives Python `storage.py` and `db.py` direct zero-credential access to Cloudflare R2.
  */
 export class R2Gateway extends WorkerEntrypoint<Env> {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const key = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
-    if (!key || key.includes("..") || key.includes("/")) {
+
+    if (request.method === "GET" && key === "_db_list") {
+      const keys: string[] = [];
+      let cursor: string | undefined;
+      do {
+        const listed = await this.env.MEDIA_BUCKET.list({
+          prefix: "_db/",
+          cursor,
+        });
+        for (const obj of listed.objects) {
+          if (DB_KEY_RE.test(obj.key)) {
+            keys.push(obj.key);
+          }
+        }
+        cursor = listed.truncated ? listed.cursor : undefined;
+      } while (cursor);
+      return Response.json({ keys });
+    }
+
+    const isDbKey = DB_KEY_RE.test(key) && !key.includes("..");
+    const isMediaKey = Boolean(key) && !key.includes("..") && !key.includes("/");
+    if (!isDbKey && !isMediaKey) {
       return new Response("Invalid key", { status: 400 });
     }
 
@@ -70,7 +93,9 @@ export class R2Gateway extends WorkerEntrypoint<Env> {
       await this.env.MEDIA_BUCKET.put(key, request.body, {
         httpMetadata: {
           contentType,
-          cacheControl: "public, max-age=31536000, immutable",
+          cacheControl: isDbKey
+            ? "private, no-store"
+            : "public, max-age=31536000, immutable",
         },
       });
       return new Response("ok", { status: 200 });

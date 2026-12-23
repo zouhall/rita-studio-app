@@ -28,6 +28,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 cd "$CF_DIR"
+export PATH="$CF_DIR/node_modules/.bin:$PATH"
 
 echo "==> Checking Cloudflare auth..."
 wrangler whoami >/dev/null

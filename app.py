@@ -129,6 +129,9 @@ async def collector() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    restored = db.hydrate_sqlite_from_r2(library.DATA)
+    if restored:
+        log.info("Hydrated %d SQLite store(s) from Cloudflare R2", restored)
     library.init()
     auth.init_db()
     studios_app.init(f"http://127.0.0.1:{PORT}")
