@@ -3,6 +3,7 @@ import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 export interface Env {
   MEDIA_BUCKET: R2Bucket;
   RITA_CONTAINER: DurableObjectNamespace<RitaStudioContainer>;
+  CF_VERSION_METADATA?: { id: string; tag?: string; timestamp?: string };
 
   // Public runtime vars (wrangler.jsonc)
   OH_HOSTED?: string;
@@ -171,11 +172,12 @@ export class RitaStudioContainer extends DurableObject<Env> {
   }
 
   private async desiredConfigHash(
+    version: string,
     image: string,
     instance: string,
     env: Record<string, string>,
   ): Promise<string> {
-    const payload = JSON.stringify({ image, instance, env });
+    const payload = JSON.stringify({ version, image, instance, env });
     const buf = await crypto.subtle.digest(
       "SHA-256",
       new TextEncoder().encode(payload),
@@ -198,9 +200,15 @@ export class RitaStudioContainer extends DurableObject<Env> {
       ? requestedInstance
       : "standard-1";
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const image = String((container as any).images.app);
+    const imageRef = (container as any).images.app;
+    const version = this.env.CF_VERSION_METADATA?.id || "";
     const env = this.containerEnv();
-    const desiredHash = await this.desiredConfigHash(image, instance, env);
+    const desiredHash = await this.desiredConfigHash(
+      version,
+      String(imageRef),
+      instance,
+      env,
+    );
 
     if (container.running && this.activeConfigHash === desiredHash) {
       await container.setInactivityTimeout(this.inactivityTimeoutMs());
@@ -233,7 +241,7 @@ export class RitaStudioContainer extends DurableObject<Env> {
       // enableInternet: true is REQUIRED for PlanetScale Postgres (TCP 5432) & RITA Engine HTTPS
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (container as any).start({
-        image,
+        image: imageRef,
         instance,
         enableInternet: true,
         env,
