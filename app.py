@@ -174,11 +174,13 @@ def platform_key_missing() -> JSONResponse:
 async def guard(request: Request, call_next):
     """Enforce host/origin checks, user authentication, personal API keys, and workspace isolation."""
     host = request.headers.get("host", "")
+    fwd_host = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+    allowed_hosts = {h.lower() for h in (host, fwd_host) if h}
     if LOOPBACK and not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:\d+)?", host):
         return error(403, "Forbidden host")
     has_bearer = bool(auth.extract_bearer(request))
     origin = request.headers.get("origin")
-    if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc != host and not has_bearer and request.url.path != "/mcp":
+    if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc.lower() not in allowed_hosts and not has_bearer and request.url.path != "/mcp":
         return error(403, "Cross-origin request refused")
 
     user = await run_in_threadpool(auth.authenticate_request, request)
